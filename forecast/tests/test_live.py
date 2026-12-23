@@ -36,6 +36,9 @@ def test_makes_a_call_the_log_accepts(evening: tuple[Demand, pd.DataFrame], tmp_
     assert call["hours_of_today_estimated"] == 4
     assert 0 <= call["chance"] <= 1
     assert abs(call["forecast_peak_mw"] / call["ercot_forecast_peak_mw"] - 1) < 0.15
+    assert max(call["hourly_forecast_mw"]) == call["forecast_peak_mw"]
+    assert (len(call["hourly_forecast_mw"]), len(call["ahead_mw"]), call["range_percent"]) == (24, 6, 80)
+    assert all(low < middle < high for low, middle, high in [*call["ahead_mw"], call["later_mw"]])
     ledger.append(tmp_path / "calls.jsonl", call)
 
 
