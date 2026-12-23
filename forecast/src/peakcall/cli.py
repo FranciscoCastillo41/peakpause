@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from peakcall import backtest, ledger, live, store
+from peakcall.correction import correct_by_month
 from peakcall.fetch import fetch_all
 from peakcall.score import score_month
 from peakcall.tables import ZONE, day_by_hour
@@ -73,8 +74,13 @@ def _score(args: argparse.Namespace) -> None:
 def _backtest(args: argparse.Namespace) -> None:
     inputs = store.build_inputs(store.load_history(args.data), store.load_weather(args.data))
     forecasts = backtest.walk_forward(inputs, args.last)
-    days = backtest.replay(forecasts, inputs.load, args.first, args.last)
-    report = backtest.summarise(days, PEAK_VALUE_PER_MW)
+    raw = backtest.replay(forecasts, inputs.load, backtest.FIRST_REPLAY_MONTH, args.last)
+    scored = correct_by_month(raw)[args.first.start_time :]
+    correction = {
+        "chance_shift": backtest.chance_shift(raw),
+        "peaks_expected_uncorrected": round(float(raw.loc[scored.index, "chance"].sum()), 1),
+    }
+    report = correction | backtest.summarise(scored, PEAK_VALUE_PER_MW)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     _print(report)

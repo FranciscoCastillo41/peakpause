@@ -4,12 +4,14 @@ import numpy as np
 import pandas as pd
 
 from peakcall import load_model, policy
+from peakcall.correction import fit_shift
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.policy import Site
 from peakcall.tables import daily_peak, values_on
 
 FIRST_FORECAST_MONTH = pd.Period("2022-04", "M")
+FIRST_REPLAY_MONTH = pd.Period("2022-08", "M")
 PAUSE_COSTS = (40, 100, 250, 500)
 RULE_SETTINGS = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04)
 CHANCE_BINS = [0, 0.02, 0.05, 0.1, 0.2, 0.4, 1.0]
@@ -65,6 +67,10 @@ def _judge(load: pd.DataFrame, day: pd.Timestamp) -> dict[str, Any]:
         "actual_peak": float(whole_month[day]),
         "highest_hour": int(np.argmax(values_on(load, day))),
     }
+
+
+def chance_shift(raw: pd.DataFrame) -> float:
+    return round(fit_shift(raw["chance"].to_numpy(np.float64), int(raw["is_peak"].sum())), 3)
 
 
 def summarise(days: pd.DataFrame, peak_value_per_mw: float) -> dict[str, Any]:

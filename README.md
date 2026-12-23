@@ -12,11 +12,11 @@ A backtest over 45 months, January 2023 to November 2026. Each day used only wha
 
 | Cost of pausing | Method | Peaks caught | Hours paused a year | Net per MW a year |
 |---|---|---|---|---|
-| $40 per MWh | This forecast | 36 of 45 | 247 | $50,227 |
+| $40 per MWh | This forecast | 36 of 45 | 236 | $50,653 |
 | | Best simple rule | 37 of 45 | 289 | $50,211 |
-| $100 per MWh | This forecast | 34 of 45 | 179 | $38,898 |
+| $100 per MWh | This forecast | 34 of 45 | 163 | $40,445 |
 | | Best simple rule | 37 of 45 | 289 | $32,867 |
-| $250 per MWh | This forecast | 29 of 45 | 110 | $20,950 |
+| $250 per MWh | This forecast | 28 of 45 | 90 | $24,214 |
 | | Best simple rule | 13 of 45 | 61 | $6,504 |
 
 The simple rule pauses when tomorrow's forecast is close to the month's high so far. It got its best setting for each cost, picked with hindsight. So where pausing is cheap, the forecast adds nothing over the rule, and it helps more as pausing gets costlier. Every number is in [`reports/backtest.json`](reports/backtest.json).
@@ -25,7 +25,7 @@ What to keep in mind:
 
 - The method was chosen while looking at these same months. Only the live record will be a fair test.
 - It scores the hourly public number. The official peak is a half-hour that leaves out exports and storage charging.
-- It is too confident. Its chances add up to 61 peaks where there were 45.
+- The chances are corrected. Raw, they added up to 61 peaks where there were 45. Each month's correction is learned from the months before it, starting after a year. That brings the total to 52, so it is still slightly too confident.
 - December 2023 and January 2024 are missing because the archived weather forecasts have a gap.
 - It treats the previous evening's demand and weather as fully known, and uses ERCOT's settled demand. Live, forecasts fill in the evening's remaining hours, and recent demand is preliminary.
 - Texas adopted billing on 12 monthly peaks in December 2026. Utilities have until June 2027 to apply for rates that use it, so savings reach bills later.
@@ -46,7 +46,7 @@ bash ../scripts/check.sh                 # every check a pull request must pass
 
 1. `fetch` downloads hourly demand and demand forecasts from ERCOT's public reports, and archived temperature forecasts for five cities.
 2. A gradient-boosted model forecasts demand for the next six days.
-3. A simulation replays a year of past forecast errors 4,000 times over the rest of the month, and counts how often tomorrow ends up highest.
+3. A simulation replays a year of past forecast errors 4,000 times over the rest of the month, and counts how often tomorrow ends up highest. That chance is then lowered by the amount past chances were too high.
 4. The call compares the expected saving with the cost of pausing, for three reference sites.
 5. The call goes into a log where each entry carries the hash of the one before it, so later edits show. The checks also compare the log with the previous version, so dropping or altering an entry fails them. The time a call was pushed is the proof that it came before the window.
 

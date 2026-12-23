@@ -7,6 +7,8 @@ from peakcall.tables import Floats
 WINDOW_HOURS = 2
 # Rounded from window_hit_rate_on_peak_days in the backtest report.
 WINDOW_HIT_RATE = 0.85
+# Rounded from chance_shift in the backtest report. The raw chances add up to too many peaks.
+CHANCE_SHIFT = -0.36
 
 
 @dataclass(frozen=True)
