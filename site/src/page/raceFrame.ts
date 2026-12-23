@@ -1,5 +1,5 @@
 import type { DayHours, Range } from '../data/hours.ts';
-import type { Day } from '../data/record.ts';
+import type { RaceDay } from '../data/record.ts';
 import { padded } from './scale.ts';
 
 export type RaceFrame = {
@@ -14,7 +14,7 @@ export type RaceFrame = {
   days: Range[];
 };
 
-type Moment = { days: Day[]; tomorrow: number; hours: DayHours; revealed: boolean };
+type Moment = { days: RaceDay[]; tomorrow: number; hours: DayHours; revealed: boolean };
 
 const exactly = (value: number): Range => [value, value, value];
 
@@ -23,8 +23,8 @@ export function raceFrame(moment: Moment, steady?: [number, number]): RaceFrame 
   const { ahead, later } = hours;
   const [low, high] = steady ?? raceSpan(days, [hours]);
   const rest = later ?? exactly(low);
-  const range = ({ peak }: Day, index: number) =>
-    revealed || index < tomorrow ? exactly(peak) : (ahead[index - tomorrow] ?? rest);
+  const range = ({ peak }: RaceDay, index: number) =>
+    revealed || index < tomorrow ? exactly(peak ?? low) : (ahead[index - tomorrow] ?? rest);
   return {
     low,
     high,
@@ -37,9 +37,9 @@ export function raceFrame(moment: Moment, steady?: [number, number]): RaceFrame 
   };
 }
 
-export function raceSpan(days: Day[], evenings: DayHours[]): [number, number] {
+export function raceSpan(days: RaceDay[], evenings: DayHours[]): [number, number] {
   const ranges = evenings.flatMap(({ ahead, later }) => (later ? [...ahead, later] : ahead));
-  return padded([...days.map(({ peak }) => peak), ...ranges.flat()]);
+  return padded([...days.flatMap(({ peak }) => peak ?? []), ...ranges.flat()]);
 }
 
 export const toNumbers = ({ rest, days, ...frame }: RaceFrame): number[] => [

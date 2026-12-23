@@ -1,28 +1,30 @@
 import { ViewTransition } from 'react';
 import { hoursOn, type MonthHours } from '../data/hours.ts';
-import type { Day, Month } from '../data/record.ts';
+import type { CallDay, RaceDay } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
 import { Key } from '../ui/Key.tsx';
 import { useDrag } from '../ui/useDrag.ts';
 import { monthName, shortDay } from '../ui/words.ts';
 import css from './Race.module.css';
 import { RaceChart } from './RaceChart.tsx';
+import type { RaceMonth } from './evenings.ts';
 import { gigawatts, slotCenter } from './scale.ts';
 
 type Props = {
-  month: Month;
-  day: Day;
+  month: RaceMonth;
+  day: CallDay;
+  dayName: string;
   hours: MonthHours;
   revealed: boolean;
-  pointed: Day | null;
+  pointed: RaceDay | null;
   playing: boolean;
-  onReplay: () => void;
-  onPoint: (day: Day | null) => void;
-  onDay: (day: Day) => void;
+  onReplay: (() => void) | null;
+  onPoint: (day: RaceDay | null) => void;
+  onDay: (day: RaceDay) => void;
 };
 
 export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
-  const { month, day, hours, revealed, pointed } = race;
+  const { month, day, pointed } = race;
   const { days, key } = month;
   const name = monthName(key);
   const at = (part: number) => days[Math.min(days.length - 1, Math.max(0, Math.floor(part)))];
@@ -46,23 +48,17 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
           {when} <span className={css.value}>{value}</span>
         </span>
         <div className={css.replay}>
-          <Button shortcut="R" icon={playing ? stopIcon : playIcon} onPress={onReplay}>
-            {playing ? 'Stop' : 'Replay'}
-          </Button>
+          {onReplay && (
+            <Button shortcut="R" icon={playing ? stopIcon : playIcon} onPress={onReplay}>
+              {playing ? 'Stop' : 'Replay'}
+            </Button>
+          )}
         </div>
       </figcaption>
       <div className={css.field}>
         <ViewTransition name={key} default="none" share="big">
           <div className={css.plot} {...drag}>
-            <RaceChart
-              key={key}
-              month={month}
-              day={day}
-              pointed={pointed}
-              hours={hours}
-              revealed={revealed}
-              playing={playing}
-            />
+            <RaceChart key={key} {...race} playing={playing} />
             <input
               type="range"
               className={css.picker}
@@ -89,8 +85,8 @@ const marks = [
 const playIcon = <path d="M5 3.5v9l7.5-4.5z" />;
 const stopIcon = <path d="M4.5 4.5h7v7h-7z" />;
 
-function Dates({ days, chosen }: { days: Day[]; chosen: Day }) {
-  const look = (day: Day) => {
+function Dates({ days, chosen }: { days: RaceDay[]; chosen: RaceDay }) {
+  const look = (day: RaceDay) => {
     if (day === chosen) return css.chosen;
     const crowded = Math.abs(day.dayOfMonth - chosen.dayOfMonth) < 3;
     return day.dayOfMonth % 7 === 1 && !crowded ? undefined : css.minor;
@@ -108,9 +104,10 @@ function Dates({ days, chosen }: { days: Day[]; chosen: Day }) {
 
 type Known = Pick<Props, 'day' | 'hours' | 'revealed'>;
 
-function describe(day: Day, { day: tomorrow, hours, revealed }: Known) {
+function describe(day: RaceDay, { day: tomorrow, hours, revealed }: Known) {
   const when = shortDay(day.date);
-  if (revealed || day.date < tomorrow.date) return { when, value: `${gigawatts(day.peak)} GW` };
+  if (day.peak !== null && (revealed || day.date < tomorrow.date))
+    return { when, value: `${gigawatts(day.peak)} GW` };
   const { ahead, later } = hoursOn(hours, tomorrow.date);
   const range = ahead[day.dayOfMonth - tomorrow.dayOfMonth];
   const likely = range ?? later;

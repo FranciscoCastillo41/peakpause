@@ -1,4 +1,4 @@
-import type { Day } from '../data/record.ts';
+import type { CallDay } from '../data/record.ts';
 import { Meter } from '../ui/Meter.tsx';
 import { Row, Rows } from '../ui/Rows.tsx';
 import { Section } from '../ui/Section.tsx';
@@ -15,7 +15,7 @@ import {
   type Site,
 } from './policy.ts';
 
-type Props = { day: Day; site: Site; onChange: (site: Partial<Site>) => void };
+type Props = { day: CallDay; site: Site; onChange: (site: Partial<Site>) => void };
 
 export function Worth({ day, site, onChange }: Props) {
   const saving = likelySaving(day, site);
@@ -34,7 +34,7 @@ export function Worth({ day, site, onChange }: Props) {
             megawatts: `A caught peak saves ${dollars(peakValue * site.megawatts)}`,
             costPerMwh:
               flipsAt < siteLimits.costPerMwh.min
-                ? 'Never cheap enough to switch off tomorrow'
+                ? 'Never cheap enough to switch off'
                 : `Worth switching off below ${dollars(flipsAt)}/MWh`,
           }}
         />

@@ -3,17 +3,17 @@ import type { Evening } from './useEvening.ts';
 
 export const pace = 320;
 
-export function useReplay({ day, month, show, reveal }: Evening) {
+export function useReplay({ day, inMonth, ending, show, reveal }: Evening) {
   const [playing, setPlaying] = useState(false);
 
   const step = useEffectEvent(() => {
-    const next = month.days[month.days.indexOf(day) + 1];
+    const next = inMonth[inMonth.indexOf(day.date) + 1];
     if (next) {
-      void show(next);
+      void show({ date: next });
     } else {
       setPlaying(false);
       reveal(true);
-      void show(month.peak);
+      if (ending) void show(ending.peak);
     }
   });
   useEffect(() => {
@@ -23,11 +23,11 @@ export function useReplay({ day, month, show, reveal }: Evening) {
   }, [playing]);
 
   const play = () => {
-    const [first] = month.days;
-    if (!first) return;
+    const [first] = inMonth;
+    if (!first || inMonth.length < 2) return;
     reveal(false);
     setPlaying(true);
-    void show(first);
+    void show({ date: first });
   };
   return { playing, play, stop: () => setPlaying(false) };
 }

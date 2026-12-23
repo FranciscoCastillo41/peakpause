@@ -10,19 +10,21 @@ import { pauseHours } from './policy.ts';
 import { padded, scaleBetween, share } from './scale.ts';
 import { pace } from './useReplay.ts';
 
-type PastDay = { day: Day; actual: number[] };
+export type PastDay = { day: Day; actual: number[] };
 type Props = {
   start: number;
+  dayName: string;
   forecast: DayHours['forecast'];
   paused: boolean;
   past: PastDay | null;
   playing: boolean;
 };
 
-export function Hours({ start, forecast, paused, past, playing }: Props) {
+export function Hours({ start, dayName, forecast, paused, past, playing }: Props) {
   const window = fromTo(start, pauseHours);
   const actualHours = past?.actual ?? forecast;
   const { low, high, from, line, actual } = useDrawnHours(start, forecast, actualHours, playing);
+  const forecastKey = ['line', `${dayName}’s forecast, GW`] as const;
   const y = scaleBetween(low, high);
   const path = (values: number[]) =>
     values.map((value, hour) => `${hour ? 'L' : 'M'}${hour + 0.5} ${y(value)}`).join('');
@@ -35,7 +37,7 @@ export function Hours({ start, forecast, paused, past, playing }: Props) {
         <svg
           className={css.canvas}
           role="img"
-          aria-label={`Tomorrow's demand by hour, highest around ${window}.`}
+          aria-label={`${dayName}'s demand by hour, highest around ${window}.`}
         >
           <Grid low={low} high={high} y={y} />
           <rect
@@ -66,8 +68,6 @@ function useDrawnHours(start: number, forecast: number[], actual: number[], play
   const hours = lines.length / 2;
   return { low, high, from, line: lines.slice(0, hours), actual: lines.slice(hours) };
 }
-
-const forecastKey = ['line', 'Tomorrow’s forecast, GW'] as const;
 
 function Times() {
   return (

@@ -1,69 +1,68 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadMonth } from '../data/load.ts';
-import type { MonthHours } from '../data/hours.ts';
-import { monthKey, type Day, type History, type Month } from '../data/record.ts';
-
-type Opened = { day: Day; month: Month; hours: MonthHours; revealed: boolean };
+import type { LiveCall } from '../data/calls.ts';
+import type { History, Month, RaceDay } from '../data/record.ts';
+import { listEvenings, openEvening, type Opened } from './evenings.ts';
 
 export type Evening = Opened & {
+  revealed: boolean;
   isFirst: boolean;
   isLast: boolean;
   failed: boolean;
-  show: (day: Day) => Promise<boolean>;
+  inMonth: string[];
+  show: (day: Pick<RaceDay, 'date'>) => Promise<boolean>;
   step: (by: 1 | -1) => void;
   reveal: (revealed: boolean) => void;
 };
 
-export function useEvening(history: History, startDate: string, startHours: MonthHours): Evening {
-  const [opened, setOpened] = useState(() => openEvening(history, startHours, startDate));
+export function useEvening(history: History, calls: LiveCall[], start: Opened): Evening {
+  const [opened, setOpened] = useState({ ...start, revealed: false });
   const [failed, setFailed] = useState(false);
-  const wanted = useRef(startDate);
-  const index = history.days.indexOf(opened.day);
-  useNeighbours(history.months, opened.month);
+  const wanted = useRef(start.day.date);
+  const dates = listEvenings(history, calls);
+  const { day, month } = opened;
+  const index = dates.indexOf(day.date);
+  useNeighbours(history.months, month.key);
 
-  const show = async ({ date }: Day) => {
+  const show = async ({ date }: Pick<RaceDay, 'date'>) => {
+    // A live month also has days without a call.
+    if (!dates.includes(date)) return false;
     wanted.current = date;
-    const hours = await loadMonth(monthKey(date)).catch(() => null);
+    const next = await openEvening(history, calls, date).catch(() => null);
     if (wanted.current !== date) return false;
-    setFailed(hours === null);
-    if (!hours) {
-      wanted.current = opened.day.date;
+    setFailed(next === null);
+    if (!next) {
+      wanted.current = day.date;
       return false;
     }
-    const next = openEvening(history, hours, date);
-    setOpened((now) => ({ ...next, revealed: now.revealed && now.month === next.month }));
+    setOpened((now) => ({ ...next, revealed: now.revealed && now.month.key === next.month.key }));
     return true;
   };
 
   // Counts from the day last asked for, so fast presses don't get lost while one is being drawn.
   const step = (by: 1 | -1) => {
-    const from = history.days.findIndex(({ date }) => date === wanted.current);
-    const next = history.days[from + by];
-    if (next) void show(next);
+    const date = dates[dates.indexOf(wanted.current) + by];
+    if (date) void show({ date });
   };
 
   return {
     ...opened,
     isFirst: index === 0,
-    isLast: index === history.days.length - 1,
+    isLast: index === dates.length - 1,
     failed,
+    inMonth: dates.filter((date) => date.startsWith(month.key)),
     show,
     step,
-    reveal: (revealed) => setOpened((now) => ({ ...now, revealed })),
+    reveal: (revealed) =>
+      setOpened((now) => ({ ...now, revealed: revealed && now.ending !== null })),
   };
 }
 
-function useNeighbours(months: Month[], month: Month) {
+function useNeighbours(months: Month[], key: string) {
   useEffect(() => {
-    const at = months.indexOf(month);
+    const found = months.findIndex((month) => month.key === key);
+    const at = found < 0 ? months.length : found;
     for (const neighbour of [months[at - 1], months[at + 1]])
       if (neighbour) loadMonth(neighbour.key).catch(() => {});
-  }, [months, month]);
-}
-
-function openEvening(history: History, hours: MonthHours, date: string): Opened {
-  const month = history.months.find(({ key }) => key === monthKey(date));
-  const day = month?.days.find((each) => each.date === date);
-  if (!month || !day) throw new Error(`no evening before ${date}`);
-  return { day, month, hours, revealed: false };
+  }, [months, key]);
 }

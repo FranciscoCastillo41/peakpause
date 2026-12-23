@@ -6,3 +6,9 @@
   font-size: var(--text-small);
   line-height: var(--leading-body);
 }
+
+.strong {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}

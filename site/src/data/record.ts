@@ -2,14 +2,16 @@ import type recordFile from '../../public/data/record.json';
 
 export type RecordFile = typeof recordFile;
 
-export type Day = {
+export type RaceDay = {
   date: string;
   dayOfMonth: number;
-  chance: number;
-  start: number;
+  peak: number | null;
+  monthHigh: number | null;
+};
+export type CallDay = RaceDay & { chance: number; start: number };
+export type Day = CallDay & {
   highest: number;
   peak: number;
-  monthHigh: number | null;
   isPeak: boolean;
   ercotForecast: number | null;
   ercotWindowHeldPeak: boolean;

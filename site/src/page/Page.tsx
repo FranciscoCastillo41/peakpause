@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { MonthHours } from '../data/hours.ts';
+import type { LiveCall, LiveFile } from '../data/calls.ts';
 import type { History } from '../data/record.ts';
 import { Sheet } from '../ui/Sheet.tsx';
 import { monthAndYear } from '../ui/words.ts';
@@ -9,19 +9,28 @@ import { Commands, type Command } from './Commands.tsx';
 import css from './Page.module.css';
 import { Tomorrow } from './Tomorrow.tsx';
 import { TrackRecord } from './TrackRecord.tsx';
+import type { Opened } from './evenings.ts';
 import type { Place } from './link.ts';
+import { noCalls } from './start.ts';
 import { useKeys } from './useKeys.ts';
 import { useScreen, type Screen } from './useScreen.ts';
 import { useTheme, type Theme } from './useTheme.ts';
 
-type Props = { history: History; start: Place; startHours: MonthHours };
+type Props = {
+  history: History;
+  // Null when there are live calls but they didn't load.
+  live: LiveFile | null;
+  place: Place;
+  opened: Opened;
+};
 
-export function Page({ history, start, startHours }: Props) {
-  const screen = useScreen(history, start, startHours);
-  const { evening, shown, site, see, show, step, changeSite } = screen;
+export function Page({ history, live, place, opened }: Props) {
+  const { calls } = live ?? noCalls;
+  const screen = useScreen(history, live ?? noCalls, place, opened);
+  const { site, see, step } = screen;
   const theme = useTheme();
   const [sheet, setSheet] = useState<'about' | 'commands' | null>(null);
-  const actions = listActions(screen, theme, () => setSheet('about'));
+  const actions = listActions(screen, theme, calls.at(-1), () => setSheet('about'));
   useKeys({
     ...Object.fromEntries(actions.map(({ key, run }) => [key?.toLowerCase(), run])),
     ArrowLeft: () => step(-1),
@@ -32,30 +41,10 @@ export function Page({ history, start, startHours }: Props) {
   return (
     <div className={css.page}>
       <Bar view={screen.view} theme={theme} onView={see} onSheet={setSheet} />
-      <main key={shown} className={css.surface} data-evidence="backtest">
-        <output className={css.failed}>
-          {evening.failed && 'That month didn’t load. Check your connection and try again.'}
-        </output>
-        {shown === 'record' ? (
-          <TrackRecord
-            history={history}
-            site={site}
-            onSite={changeSite}
-            onOpen={(day) => void screen.open(day)}
-          />
-        ) : (
-          <Tomorrow
-            {...screen}
-            onReplay={screen.replay}
-            onSite={changeSite}
-            onDay={show}
-            onStep={step}
-          />
-        )}
-      </main>
+      <Main history={history} live={live} screen={screen} />
       {sheet === 'about' && (
         <Sheet title="About" onClose={() => setSheet(null)}>
-          <About months={history.months.length} />
+          <About months={history.months.length} firstCall={live?.first ?? null} />
         </Sheet>
       )}
       {sheet === 'commands' && (
@@ -72,12 +61,47 @@ export function Page({ history, start, startHours }: Props) {
   );
 }
 
+type MainProps = Pick<Props, 'history' | 'live'> & { screen: Screen };
+
+function Main({ history, live, screen }: MainProps) {
+  const { evening, shown, site, show, step, changeSite } = screen;
+  const evidence = shown === 'record' || evening.ending ? 'backtest' : 'live';
+  return (
+    <main key={shown} className={css.surface} data-evidence={evidence}>
+      <output className={css.failed}>
+        {live === null && 'The live call didn’t load, so this is a backtest. Reload to try again.'}
+        {evening.failed && 'That month didn’t load. Check your connection and try again.'}
+      </output>
+      {shown === 'record' ? (
+        <TrackRecord
+          history={history}
+          live={live ?? noCalls}
+          site={site}
+          onSite={changeSite}
+          onOpen={(day) => void screen.open(day)}
+        />
+      ) : (
+        <Tomorrow
+          {...screen}
+          latest={live?.calls.at(-1)}
+          onReplay={screen.replay}
+          onSite={changeSite}
+          onDay={show}
+          onStep={step}
+        />
+      )}
+    </main>
+  );
+}
+
 function listActions(
-  { evening, replay, reveal, see }: Screen,
+  { evening, open, replay, reveal, see }: Screen,
   theme: Theme,
+  latest: LiveCall | undefined,
   openAbout: () => void,
 ): Command[] {
   return [
+    ...(latest ? [{ name: 'Latest live call', key: 'L', run: () => void open(latest) }] : []),
     { name: `Replay ${monthAndYear(evening.month.key)}`, key: 'R', run: replay },
     { name: 'Show or hide what happened', key: 'W', run: reveal },
     { name: 'Tomorrow', key: '1', run: () => see('tomorrow') },

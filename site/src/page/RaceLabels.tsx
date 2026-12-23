@@ -1,12 +1,20 @@
-import type { Day, Month } from '../data/record.ts';
+import type { CallDay, Day } from '../data/record.ts';
 import { monthName, shortDay } from '../ui/words.ts';
 import css from './RaceLabels.module.css';
 import type { RaceFrame } from './raceFrame.ts';
+import type { RaceMonth } from './evenings.ts';
 import { gigawatts, share, slotCenter, type Scale } from './scale.ts';
 
-type Props = { frame: RaceFrame; y: Scale; month: Month; day: Day; revealed: boolean };
+type Props = {
+  frame: RaceFrame;
+  y: Scale;
+  month: RaceMonth;
+  day: CallDay;
+  dayName: string;
+  revealed: boolean;
+};
 
-export function RaceLabels({ frame, y, month, day, revealed }: Props) {
+export function RaceLabels({ frame, y, month, day, dayName, revealed }: Props) {
   const { days, peak, key } = month;
   const count = days.length;
   const { tomorrow, restFrom, rest } = frame;
@@ -19,9 +27,9 @@ export function RaceLabels({ frame, y, month, day, revealed }: Props) {
         y="-8"
         textAnchor={anchorAt(tomorrow, count)}
       >
-        Tomorrow
+        {dayName}
       </text>
-      {revealed ? (
+      {revealed && peak ? (
         <Peak peak={peak} index={days.indexOf(peak)} count={count} y={y} />
       ) : (
         day.monthHigh !== null && (

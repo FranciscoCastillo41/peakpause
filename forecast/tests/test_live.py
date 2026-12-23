@@ -8,7 +8,7 @@ from peakcall import ledger, live, load_model, store
 from peakcall.forecasts import predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.store import Demand
-from peakcall.tables import ZONE
+from peakcall.tables import ZONE, daily_peak, day_by_hour
 
 AUGUST = pd.Period("2023-08", "M")
 NOW = pd.Timestamp("2023-08-14 20:10", tz=ZONE)
@@ -40,6 +40,41 @@ def test_makes_a_call_the_log_accepts(evening: tuple[Demand, pd.DataFrame], tmp_
     assert (len(call["hourly_forecast_mw"]), len(call["ahead_mw"]), call["range_percent"]) == (24, 6, 80)
     assert all(low < middle < high for low, middle, high in [*call["ahead_mw"], call["later_mw"]])
     ledger.append(tmp_path / "calls.jsonl", call)
+
+
+def test_logs_what_the_page_reads(evening: tuple[Demand, pd.DataFrame]) -> None:
+    call = live.call_tomorrow(*evening, NOW, 6260.84)
+    # `readLog` in site/src/data/calls.ts. The log only grows, so a field missing from an entry stays missing.
+    page_reads = {"day", "chance", "window_start", "hourly_forecast_mw", "ahead_mw", "later_mw"}
+    assert page_reads | {"peaks_so_far_mw", "highest_hours_so_far"} <= call.keys()
+    assert len(call["peaks_so_far_mw"]) == len(call["highest_hours_so_far"]) == NOW.day
+    assert max(call["peaks_so_far_mw"]) == call["month_high_mw"]
+
+
+def test_the_last_evening_of_a_month_logs_the_whole_month(evening: tuple[Demand, pd.DataFrame]) -> None:
+    demand, _ = evening
+    by_day = day_by_hour(demand.actual)
+    logged = live._describe_month_so_far(by_day, pd.Timestamp("2023-07-31"))  # pyright: ignore[reportPrivateUsage]
+    assert logged["peaks_so_far_mw"] == [
+        round(peak) for peak in daily_peak(by_day["2023-07-01":"2023-07-31"])
+    ]
+    assert len(logged["highest_hours_so_far"]) == 31
+
+
+def test_a_day_with_missing_hours_does_not_cost_the_first_call_of_a_month(
+    evening: tuple[Demand, pd.DataFrame],
+) -> None:
+    demand, weather = evening
+    now = pd.Timestamp("2023-07-31 20:10", tz=ZONE)
+    actual = demand.actual[: now - pd.Timedelta(hours=1)].copy()
+    actual[pd.Timestamp("2023-07-05 09:00", tz=ZONE) : pd.Timestamp("2023-07-05 15:00", tz=ZONE)] = float(
+        "nan"
+    )
+    week = demand.actual[now - pd.Timedelta(days=1) : now + pd.Timedelta(days=9)]
+    call = live.call_tomorrow(Demand(actual, week, week, demand.ercot_day_ahead), weather, now, 6260.84)
+    assert call["day"] == "2023-08-01"
+    assert [day for day, peak in enumerate(call["peaks_so_far_mw"], 1) if peak is None] == [5]
+    assert [day for day, hour in enumerate(call["highest_hours_so_far"], 1) if hour is None] == [5]
 
 
 def test_waits_for_the_evening(evening: tuple[Demand, pd.DataFrame]) -> None:

@@ -2,7 +2,8 @@ export type Range = readonly [low: number, middle: number, high: number];
 
 export type DayHours = {
   forecast: number[];
-  actual: number[];
+  // Live calls are logged the evening before, so they have none.
+  actual?: number[];
   ahead: Range[];
   later: Range | null;
 };
