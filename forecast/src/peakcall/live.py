@@ -82,7 +82,7 @@ def _require_ercot_forecasts(ercot: pd.DataFrame, tomorrow: pd.Timestamp) -> Non
     if tomorrow not in ercot.index:
         raise ValueError(f"ERCOT's afternoon forecast for {tomorrow:%Y-%m-%d} is missing")
     recent = pd.date_range(end=tomorrow, periods=RECENT_DAYS)
-    missing = len(recent.difference(ercot.index))
+    missing = int((~recent.isin(ercot.index)).sum())
     if missing > MAX_RECENT_DAYS_MISSING:
         raise ValueError(f"ERCOT's forecast is missing for {missing} of the last {RECENT_DAYS} days")
 
