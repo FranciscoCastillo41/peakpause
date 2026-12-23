@@ -1,0 +1,29 @@
+name: image
+on:
+  push:
+    branches: [main]
+    paths: [Dockerfile, .dockerignore, forecast/**, .github/workflows/image.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image
+
+jobs:
+  publish:
+    # GitHub's free minutes and packages are for public repositories, and Azure pulls without a login.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - run: docker build --tag "$IMAGE:latest" --tag "$IMAGE:$GITHUB_SHA" .
+      - run: docker push --all-tags "$IMAGE"

@@ -1,0 +1,20 @@
+# Runs on GitHub, so it still speaks up when Azure is the part that stopped. GitHub emails a failure.
+name: watch
+on:
+  schedule:
+    - cron: "17 3 * * *" # after the last evening run, before midnight Central
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv run --locked peakcall watch
+        working-directory: forecast

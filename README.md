@@ -50,6 +50,8 @@ bash ../scripts/check.sh                 # every check a pull request must pass
 4. The call compares the expected saving with the cost of pausing, for three reference sites.
 5. The call goes into a log where each entry carries the hash of the one before it, so later edits show. The checks also compare the log with the previous version, so dropping or altering an entry fails them. The time a call was pushed is the proof that it came before the window.
 
+[`infra/`](infra/README.md) holds the setup for an Azure job that does this every evening and commits the call here. It is not switched on yet.
+
 ## Data
 
 Demand data comes from the public reports of ERCOT, the Texas grid operator. This project isn't affiliated with or endorsed by ERCOT. Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0.
