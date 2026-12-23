@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -67,6 +68,14 @@ def _judge(load: pd.DataFrame, day: pd.Timestamp) -> dict[str, Any]:
         "actual_peak": float(whole_month[day]),
         "highest_hour": int(np.argmax(values_on(load, day))),
     }
+
+
+def write_days(days: pd.DataFrame, path: Path) -> None:
+    whole = ["forecast_peak", "month_high", "actual_peak"]
+    flags = ["is_peak", "in_window"]
+    table = days.round({"chance": 6}).astype(dict.fromkeys(whole + flags, int))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(path)
 
 
 def chance_shift(raw: pd.DataFrame) -> float:

@@ -55,6 +55,7 @@ def _parse_args() -> argparse.Namespace:
     replay.add_argument("--first", type=pd.Period, default=pd.Period("2023-01"))
     replay.add_argument("--last", type=pd.Period, required=True, help="last finished month")
     replay.add_argument("--out", type=Path, default=Path("../reports/backtest.json"))
+    replay.add_argument("--days-out", type=Path, default=Path("../site/backtest-days.csv"))
     replay.set_defaults(run=_backtest)
     return parser.parse_args()
 
@@ -112,6 +113,7 @@ def _backtest(args: argparse.Namespace) -> None:
     report = correction | backtest.summarise(scored, PEAK_VALUE_PER_MW)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    backtest.write_days(scored, args.days_out)
     _print(report)
 
 
