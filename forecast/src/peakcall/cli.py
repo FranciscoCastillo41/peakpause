@@ -76,7 +76,11 @@ def _backtest(args: argparse.Namespace) -> None:
     forecasts = backtest.walk_forward(inputs, args.last)
     raw = backtest.replay(forecasts, inputs.load, backtest.FIRST_REPLAY_MONTH, args.last)
     scored = correct_by_month(raw)[args.first.start_time :]
-    report = {"chance_shift": backtest.chance_shift(raw)} | backtest.summarise(scored, PEAK_VALUE_PER_MW)
+    correction = {
+        "chance_shift": backtest.chance_shift(raw),
+        "peaks_expected_uncorrected": round(float(raw.loc[scored.index, "chance"].sum()), 1),
+    }
+    report = correction | backtest.summarise(scored, PEAK_VALUE_PER_MW)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     _print(report)

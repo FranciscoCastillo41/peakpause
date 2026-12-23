@@ -1,5 +1,6 @@
 {
   "chance_shift": -0.358,
+  "peaks_expected_uncorrected": 61.1,
   "months": 45,
   "skipped_months": [
     "2023-12",
