@@ -1,10 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from peakcall import load_model, policy, store
+from peakcall.correction import shift_chance
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.peak_day import Outlook, simulate_peak_chance
@@ -43,10 +44,11 @@ def call_tomorrow(
     today = local.tz_localize(None).normalize()
     load, estimated_hours = fill_unmeasured_hours(demand, today)
     inputs = store.build_inputs(load, temperature)
-    ours = assess(_forecast(inputs, today + ONE_DAY), daily_peak(inputs.load), today + ONE_DAY)
+    raw = assess(_forecast(inputs, today + ONE_DAY), daily_peak(inputs.load), today + ONE_DAY)
+    ours = replace(raw, chance=_correct(raw.chance))
     ercot = _ercot_outlook(demand.ercot_week, ours.outlook)
     # ERCOT's old forecasts are not archived, so the size of our own errors stands in for theirs.
-    ercot_chance = simulate_peak_chance(ercot, ours.past_runs, ours.later_ratios)
+    ercot_chance = _correct(simulate_peak_chance(ercot, ours.past_runs, ours.later_ratios))
     return {
         "day": f"{ours.outlook.day:%Y-%m-%d}",
         "made_at": local.isoformat(timespec="seconds"),
@@ -65,6 +67,10 @@ def call_tomorrow(
             for name, reference in REFERENCE_SITES.items()
         },
     }
+
+
+def _correct(chance: float) -> float:
+    return float(shift_chance(np.array([chance]), policy.CHANCE_SHIFT)[0])
 
 
 def _call_site(

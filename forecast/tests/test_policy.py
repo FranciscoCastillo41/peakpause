@@ -1,6 +1,10 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from peakcall import policy
 from peakcall.policy import Site, expected_net_per_mw, should_pause, simple_rule_pauses, window_start
 
 
@@ -27,3 +31,9 @@ def test_full_price_gpus_never_pause() -> None:
 def test_simple_rule_pauses_on_the_first_day() -> None:
     assert simple_rule_pauses(50_000, month_high=0, closeness=0.96)
     assert not simple_rule_pauses(50_000, month_high=60_000, closeness=0.96)
+
+
+def test_settings_match_the_backtest_report() -> None:
+    report = json.loads((Path(__file__).parents[2] / "reports/backtest.json").read_text(encoding="utf-8"))
+    assert pytest.approx(report["chance_shift"], abs=0.01) == policy.CHANCE_SHIFT
+    assert pytest.approx(report["window_hit_rate_on_peak_days"], abs=0.01) == policy.WINDOW_HIT_RATE
