@@ -1,6 +1,7 @@
 # Checks
 
-- Everything CI runs: `bash scripts/check.sh`
+- The forecast: `bash scripts/check.sh`
+- The public page: `cd site && pnpm install && pnpm check`, rules in `site/STANDARDS.md`
 - One test file: `cd forecast && uv run pytest tests/test_policy.py`
 - Real data, about a minute the first time: `cd forecast && uv run peakcall fetch`
 
