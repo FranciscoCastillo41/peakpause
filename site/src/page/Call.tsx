@@ -1,20 +1,22 @@
-import type { Day, Month } from '../data/record.ts';
+import type { CallDay } from '../data/record.ts';
 import { Headline } from '../ui/Headline.tsx';
 import { hours, monthName } from '../ui/words.ts';
 import css from './Call.module.css';
 import { pauseHours } from './policy.ts';
 
-export function Call({ day, month, paused }: { day: Day; month: Month; paused: boolean }) {
+type Props = { day: CallDay; when: 'today' | 'tomorrow'; paused: boolean };
+
+export function Call({ day, when, paused }: Props) {
   const chances = paused ? 'It could be' : 'It’s unlikely to be';
   return (
     <header className={css.call}>
-      <Headline then={`${chances} the Texas grid’s busiest day of ${monthName(month.key)}.`}>
+      <Headline then={`${chances} the Texas grid’s busiest day of ${monthName(day.date)}.`}>
         {paused ? (
           <>
-            Switch off tomorrow, <span className={css.hours}>{hours(day.start, pauseHours)}</span>.
+            Switch off {when}, <span className={css.hours}>{hours(day.start, pauseHours)}</span>.
           </>
         ) : (
-          'Keep running tomorrow.'
+          `Keep running ${when}.`
         )}
       </Headline>
       <p className={css.stake}>

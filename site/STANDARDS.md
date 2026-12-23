@@ -90,7 +90,17 @@ WCAG 2.2 AA, checked by axe in light and dark, on phone and desktop. Also checke
 4. VoiceOver reads the label, the call and the chance in a sensible order.
 5. The rules marked "a person" above.
 
-## Checks to add with the first live call
+## Live calls
 
-- A test that moves the clock: after its window, a call must say "Out of date", even when the page was built before that. A missing call says "No call".
-- A live evening is labelled Live, and never counted into the backtest.
+The build reads `ledger/calls.jsonl` and keeps the last 62 calls for the page. Without a log, only the backtest shows.
+
+| Rule                                                                                                        | Check                          |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| A plain link opens the newest call, labelled Live                                                           | `live.spec.ts`                 |
+| Its words follow the clock in Texas: tomorrow, today, "Out of date" once its hours are over                 | `live.test.ts`, `live.spec.ts` |
+| At 10 PM without a call for the next day, the page says "No call" and shows no advice                       | `live.test.ts`, `live.spec.ts` |
+| A log that doesn't load is said, and a replayed evening never passes for a live one                         | `live.spec.ts`                 |
+| Live calls are never counted into the backtest, and missed evenings are counted                             | `live.spec.ts`                 |
+| Without JavaScript the page stays a replayed evening, because plain HTML can't know that a call has expired | A person                       |
+
+Still to come: scoring a live month on the page, once one is over. `peakcall score` does it until then.

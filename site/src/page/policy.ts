@@ -1,6 +1,6 @@
 import backtest from '../../../reports/backtest.json';
 import policy from '../data/policy.json';
-import type { Day, History, Month } from '../data/record.ts';
+import type { CallDay, Day, History, Month } from '../data/record.ts';
 
 export const pauseHours = policy.window_hours;
 export const peakValue = backtest.peak_value_per_mw;
@@ -22,13 +22,16 @@ export type Result = { caught: number; hoursAYear: number; dollarsAYear: number 
 
 export const pauseCost = ({ megawatts, costPerMwh }: Site) => pauseHours * costPerMwh * megawatts;
 
-export const likelySaving = (day: Day, { megawatts }: Pick<Site, 'megawatts'>) =>
-  day.chance * windowHitRate * peakValue * megawatts;
+export const likelySaving = (
+  day: Pick<CallDay, 'chance'>,
+  { megawatts }: Pick<Site, 'megawatts'>,
+) => day.chance * windowHitRate * peakValue * megawatts;
 
-export const shouldPause = (day: Day, costPerMwh: number) =>
+export const shouldPause = (day: Pick<CallDay, 'chance'>, costPerMwh: number) =>
   likelySaving(day, { megawatts: 1 }) > pauseCost({ megawatts: 1, costPerMwh });
 
-export const breakEvenCost = (day: Day) => likelySaving(day, { megawatts: 1 }) / pauseHours;
+export const breakEvenCost = (day: Pick<CallDay, 'chance'>) =>
+  likelySaving(day, { megawatts: 1 }) / pauseHours;
 
 const windowHeldPeak = ({ start, highest }: Day) =>
   highest >= start && highest < start + pauseHours;

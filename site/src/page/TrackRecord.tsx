@@ -1,10 +1,11 @@
+import type { LiveFile } from '../data/calls.ts';
 import type { Day, History } from '../data/record.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Headline } from '../ui/Headline.tsx';
 import { Key } from '../ui/Key.tsx';
 import { Rows } from '../ui/Rows.tsx';
 import { Section } from '../ui/Section.tsx';
-import { dollars, signedDollars } from '../ui/words.ts';
+import { dollars, shortDay, signedDollars } from '../ui/words.ts';
 import { MonthTile } from './MonthTile.tsx';
 import { OutcomeMark } from './OutcomeMark.tsx';
 import { SiteSliders } from './SiteSliders.tsx';
@@ -22,12 +23,13 @@ import {
 
 type Props = {
   history: History;
+  live: LiveFile;
   site: Site;
   onSite: (site: Partial<Site>) => void;
   onOpen: (day: Day) => void;
 };
 
-export function TrackRecord({ history, site, onSite, onOpen }: Props) {
+export function TrackRecord({ history, live, site, onSite, onOpen }: Props) {
   const ours = ourResult(history, site.costPerMwh);
   const yearly = dollars(ours.dollarsAYear * site.megawatts);
   const results = history.months.map((month) => monthResult(month, site));
@@ -58,7 +60,7 @@ export function TrackRecord({ history, site, onSite, onOpen }: Props) {
             </Rows>
           </Section>
         </div>
-        <Comparison history={history} site={site} ours={ours} />
+        <Comparison history={history} live={live} site={site} ours={ours} />
       </div>
     </div>
   );
@@ -124,9 +126,9 @@ function Years({ results, site, onOpen }: YearsProps) {
   );
 }
 
-type ComparisonProps = Pick<Props, 'history' | 'site'> & { ours: Result };
+type ComparisonProps = Pick<Props, 'history' | 'live' | 'site'> & { ours: Result };
 
-function Comparison({ history, site, ours }: ComparisonProps) {
+function Comparison({ history, live, site, ours }: ComparisonProps) {
   const rule = ercotRuleResult(history, site.costPerMwh);
   const rows = [
     ['peakpause', 'Backtest, not live calls yet', ours],
@@ -160,8 +162,15 @@ function Comparison({ history, site, ours }: ComparisonProps) {
       </table>
       <p className={css.caution}>
         The rule is tuned in hindsight, and our method was chosen while looking at these same
-        months. Only live calls will settle it.
+        months. Only live calls will settle it. {describeCalls(live)}
       </p>
     </section>
   );
+}
+
+function describeCalls({ first, made, missed }: LiveFile) {
+  if (!first) return 'None have been made yet.';
+  const calls = made === 1 ? 'One has been made' : `${made} have been made`;
+  const gaps = missed === 1 ? '1 evening was missed' : `${missed} evenings were missed`;
+  return `${calls} since ${shortDay(first)}, and ${missed ? gaps : 'no evening was missed'}.`;
 }

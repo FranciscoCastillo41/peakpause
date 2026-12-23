@@ -1,12 +1,12 @@
 import backtest from '../../../reports/backtest.json';
 import policy from '../data/policy.json';
-import { monthAndYear } from '../ui/words.ts';
+import { monthAndYear, shortDay } from '../ui/words.ts';
 import css from './About.module.css';
 import { leadMayBeLuckBelow } from './policy.ts';
 
 const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
 
-export function About({ months }: { months: number }) {
+export function About({ months, firstCall }: { months: number; firstCall: string | null }) {
   return (
     <div className={css.about}>
       <p>
@@ -18,7 +18,8 @@ export function About({ months }: { months: number }) {
       <ul>
         <li>
           The method was chosen while looking at these same {months} months. Only live calls will be
-          a fair test, and they haven&rsquo;t started.
+          a fair test, and they{' '}
+          {firstCall ? `started with the one for ${shortDay(firstCall)}` : 'haven’t started'}.
         </li>
         <li>
           Scored on the public hourly number. The official peak is a half-hour that leaves out
@@ -61,6 +62,7 @@ const keys = [
   ['← →', 'Evening before, next evening'],
   ['W', 'Show or hide what happened'],
   ['R', 'Replay the month, or stop'],
+  ['L', 'Latest live call, once there is one'],
   ['1 2', 'Tomorrow, track record'],
   ['⌘K or Ctrl K', 'Jump to a month, a miss or a setting'],
 ] as const;

@@ -18,7 +18,7 @@ type Props = {
   actions: Command[];
   history: History;
   site: Site;
-  onOpen: (day: Day) => void;
+  onOpen: (day: Pick<Day, 'date'>) => void;
   onClose: () => void;
 };
 

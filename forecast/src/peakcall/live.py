@@ -71,6 +71,7 @@ def call_tomorrow(
         "month_high_mw": round(ours.outlook.month_high),
         "hourly_forecast_mw": _whole(values_on(forecasts.hourly_evening_before, tomorrow)),
         **_describe_ranges(ours),
+        **_describe_month_so_far(values_by_day=inputs.load, today=today),
         "hours_of_today_estimated": estimated_hours,
         "peak_value_per_mw": peak_value_per_mw,
         "sites": {
@@ -86,6 +87,15 @@ def _describe_ranges(ours: Assessment) -> dict[str, Any]:
         "range_percent": LIKELY[-1] - LIKELY[0],
         "ahead_mw": [_whole(day_range) for day_range in ahead],
         "later_mw": None if later is None else _whole(later),
+    }
+
+
+def _describe_month_so_far(values_by_day: pd.DataFrame, today: pd.Timestamp) -> dict[str, Any]:
+    # Today's month, not tomorrow's, so the entry on a month's last evening holds the whole month.
+    so_far = values_by_day.loc[today.replace(day=1) : today]
+    return {
+        "peaks_so_far_mw": _whole(daily_peak(so_far).to_numpy(np.float64)),
+        "highest_hours_so_far": [int(hour) for hour in so_far.idxmax(axis=1)],
     }
 
 

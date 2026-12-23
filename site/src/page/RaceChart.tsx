@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { hoursOn, type MonthHours } from '../data/hours.ts';
-import type { Day, Month } from '../data/record.ts';
+import type { CallDay, RaceDay } from '../data/record.ts';
 import { useGlide } from '../ui/useGlide.ts';
 import { monthName } from '../ui/words.ts';
 import { Grid } from './Grid.tsx';
@@ -8,19 +8,21 @@ import css from './RaceChart.module.css';
 import { RaceDays } from './RaceDays.tsx';
 import { RaceLabels } from './RaceLabels.tsx';
 import { fromNumbers, raceFrame, raceSpan, toNumbers } from './raceFrame.ts';
+import type { RaceMonth } from './evenings.ts';
 import { gigawatts, scaleBetween, share } from './scale.ts';
 import { pace } from './useReplay.ts';
 
 type Props = {
-  month: Month;
-  day: Day;
-  pointed: Day | null;
+  month: RaceMonth;
+  day: CallDay;
+  dayName: string;
+  pointed: RaceDay | null;
   hours: MonthHours;
   revealed: boolean;
   playing: boolean;
 };
 
-export function RaceChart({ month, day, pointed, hours, revealed, playing }: Props) {
+export function RaceChart({ month, day, dayName, pointed, hours, revealed, playing }: Props) {
   const { days, key } = month;
   const count = days.length;
   const tomorrow = days.indexOf(day);
@@ -50,7 +52,14 @@ export function RaceChart({ month, day, pointed, hours, revealed, playing }: Pro
           y2={share(y(frame.line))}
         />
       )}
-      <RaceLabels frame={frame} y={y} month={month} day={day} revealed={revealed} />
+      <RaceLabels
+        frame={frame}
+        y={y}
+        month={month}
+        day={day}
+        dayName={dayName}
+        revealed={revealed}
+      />
     </svg>
   );
 }

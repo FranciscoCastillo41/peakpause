@@ -1,4 +1,4 @@
-import type { Day } from '../data/record.ts';
+import type { CallDay } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
 import { clock, monthName, shortDay, signedDollars } from '../ui/words.ts';
 import css from './After.module.css';
@@ -6,7 +6,7 @@ import { OutcomeMark } from './OutcomeMark.tsx';
 import { pauseCost, peakValue, type MonthResult, type Site } from './policy.ts';
 
 type Props = {
-  day: Day;
+  day: CallDay;
   result: MonthResult;
   site: Site;
   revealed: boolean;
@@ -23,7 +23,7 @@ export function After({ day, result, site, revealed, onReveal }: Props) {
   const { month, outcome } = result;
   const { peak, key } = month;
   const name = monthName(key);
-  const when = day === peak ? 'that day' : shortDay(peak.date);
+  const when = day.date === peak.date ? 'that day' : shortDay(peak.date);
   return (
     <section className={css.after} aria-live="polite">
       <h2 className={css.title}>What happened</h2>
@@ -41,6 +41,17 @@ export function After({ day, result, site, revealed, onReveal }: Props) {
       <Button shortcut="W" onPress={() => onReveal(!revealed)}>
         {revealed ? 'Hide' : `Show ${name}’s peak`}
       </Button>
+    </section>
+  );
+}
+
+export function NotYet({ month }: { month: string }) {
+  return (
+    <section className={css.after}>
+      <h2 className={css.title}>What happened</h2>
+      <p className={css.story}>
+        Nobody knows yet. The peak of {monthName(month)} is only certain once the month is over.
+      </p>
     </section>
   );
 }
