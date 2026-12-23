@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -19,11 +20,14 @@ def _hourly(table: pd.DataFrame) -> pd.Series:
 
 
 @pytest.fixture(scope="module")
-def evening(grid: Inputs) -> tuple[Demand, pd.DataFrame]:
-    load = _hourly(grid.load)
+def evening(grid_with_ercot: Inputs) -> tuple[Demand, pd.DataFrame]:
+    load = _hourly(grid_with_ercot.load)
     week = load[NOW - pd.Timedelta(days=1) : NOW + pd.Timedelta(days=9)]
-    weather = pd.DataFrame({lead: _hourly(table) for lead, table in grid.temps.items()})
-    return Demand(load[: NOW - pd.Timedelta(hours=1)], week, week), weather
+    weather = pd.DataFrame({lead: _hourly(table) for lead, table in grid_with_ercot.temps.items()})
+    known_today = _hourly(grid_with_ercot.ercot)[
+        : pd.Timestamp("2023-08-16", tz=ZONE) - pd.Timedelta(hours=1)
+    ]
+    return Demand(load[: NOW - pd.Timedelta(hours=1)], week, week, known_today), weather
 
 
 def test_makes_a_call_the_log_accepts(evening: tuple[Demand, pd.DataFrame], tmp_path: Path) -> None:
@@ -42,7 +46,7 @@ def test_waits_for_the_evening(evening: tuple[Demand, pd.DataFrame]) -> None:
 
 def test_refuses_a_stale_feed(evening: tuple[Demand, pd.DataFrame]) -> None:
     demand, weather = evening
-    stale = Demand(demand.actual[: NOW - pd.Timedelta(hours=12)], demand.ercot_today, demand.ercot_week)
+    stale = replace(demand, actual=demand.actual[: NOW - pd.Timedelta(hours=12)])
     with pytest.raises(ValueError, match="stale"):
         live.call_tomorrow(stale, weather, NOW, 6260.84)
 
@@ -56,16 +60,16 @@ def test_refuses_missing_weather(evening: tuple[Demand, pd.DataFrame]) -> None:
 def test_estimates_fill_only_the_hours_not_measured_yet(evening: tuple[Demand, pd.DataFrame]) -> None:
     demand, _ = evening
     today = NOW.tz_localize(None).normalize()
-    wild = Demand(demand.actual, demand.ercot_today * 0 + 1.0, demand.ercot_week)
+    wild = replace(demand, ercot_today=demand.ercot_today * 0 + 1.0)
     load, estimated = live.fill_unmeasured_hours(wild, today)
     assert estimated == 4
     assert (load.iloc[-4:] == 1.0).all()
     pd.testing.assert_series_equal(load.iloc[:-4], demand.actual, check_freq=False)
 
 
-def test_live_and_replayed_calls_agree(grid: Inputs, evening: tuple[Demand, pd.DataFrame]) -> None:
+def test_live_and_replayed_calls_agree(grid_with_ercot: Inputs, evening: tuple[Demand, pd.DataFrame]) -> None:
     call = live.call_tomorrow(*evening, NOW, 6260.84)
-    inputs = store.build_inputs(_hourly(grid.load), evening[1])
+    inputs = store.build_inputs(_hourly(grid_with_ercot.load), evening[1], _hourly(grid_with_ercot.ercot))
     rows = load_model.build_rows(inputs)
     replayed = to_forecasts(predict_months(rows, AUGUST, AUGUST))
     day = pd.Timestamp(call["day"])
@@ -77,4 +81,11 @@ def test_a_missing_day_of_demand_stops_the_call(evening: tuple[Demand, pd.DataFr
     demand, weather = evening
     gap = demand.actual.drop(demand.actual.index[-100:-93])
     with pytest.raises(ValueError, match="missing demand"):
-        live.call_tomorrow(Demand(gap, demand.ercot_today, demand.ercot_week), weather, NOW, 6260.84)
+        live.call_tomorrow(replace(demand, actual=gap), weather, NOW, 6260.84)
+
+
+def test_refuses_without_ercots_afternoon_forecast(evening: tuple[Demand, pd.DataFrame]) -> None:
+    demand, weather = evening
+    late = replace(demand, ercot_day_ahead=demand.ercot_day_ahead[: NOW + pd.Timedelta(hours=3)])
+    with pytest.raises(ValueError, match="afternoon forecast for 2023-08-15 is missing"):
+        live.call_tomorrow(late, weather, NOW, 6260.84)

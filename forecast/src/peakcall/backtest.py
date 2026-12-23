@@ -14,6 +14,7 @@ FIRST_FORECAST_MONTH = pd.Period("2022-04", "M")
 FIRST_REPLAY_MONTH = pd.Period("2022-08", "M")
 PAUSE_COSTS = (40, 100, 250, 500)
 RULE_SETTINGS = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04)
+RESAMPLES = 20_000
 CHANCE_BINS = [0, 0.02, 0.05, 0.1, 0.2, 0.4, 1.0]
 
 
@@ -72,7 +73,7 @@ def _judge(load: pd.DataFrame, day: pd.Timestamp) -> dict[str, Any]:
 def add_ercot_forecast(days: pd.DataFrame, ercot: pd.DataFrame) -> pd.DataFrame:
     """What ERCOT's own forecast said the afternoon before. Days it is missing for never lead to a pause."""
     table = ercot.reindex(days.index)
-    starts = [policy.window_start(row) for row in table.fillna(0).to_numpy(np.float64)]
+    starts = [policy.ercot_rule_window_start(row) for row in table.fillna(0).to_numpy(np.float64)]
     covered = [
         policy.window_covers(start, policy.WINDOW_HOURS, hour)
         for start, hour in zip(starts, days["highest_hour"], strict=True)
@@ -105,6 +106,9 @@ def summarise(days: pd.DataFrame, peak_value_per_mw: float) -> dict[str, Any]:
         "brier": round(float(((days["chance"] - days["is_peak"]) ** 2).mean()), 4),
         "peaks_expected": round(float(days["chance"].sum()), 1),
         "calibration": _calibrate(days),
+        "lead_over_ercot_rule": [
+            _lead_over_ercot_rule(days, Site(peak_value_per_mw, c)) for c in PAUSE_COSTS
+        ],
         "policies": policies,
     }
 
@@ -114,7 +118,7 @@ def _peak_error(days: pd.DataFrame, forecast: str) -> float:
 
 
 def _compare_methods(days: pd.DataFrame, site: Site, years: float) -> list[dict[str, Any]]:
-    ours = pd.Series([policy.should_pause(float(c), site) for c in days["chance"]], index=days.index)
+    ours = _our_pauses(days, site)
     setting, rule = _best_rule(days, "forecast_peak", days["in_window"], site)
     ercot_setting, ercot_rule = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
     methods = {
@@ -132,6 +136,30 @@ def _compare_methods(days: pd.DataFrame, site: Site, years: float) -> list[dict[
         }
         for method, (pauses, in_window) in methods.items()
     ]
+
+
+def _our_pauses(days: pd.DataFrame, site: Site) -> pd.Series:
+    return pd.Series([policy.should_pause(float(c), site) for c in days["chance"]], index=days.index)
+
+
+def _lead_over_ercot_rule(days: pd.DataFrame, site: Site) -> dict[str, Any]:
+    """The range the lead falls in for 90% of random redraws of the months. Across zero, it may be luck."""
+    _, rule = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
+    month = pd.DatetimeIndex(days.index).to_period("M")
+    leads = np.array(
+        [
+            _net_dollars(_our_pauses(group, site), group["in_window"], site)
+            - _net_dollars(rule[group.index], group["ercot_in_window"], site)
+            for _, group in days.groupby(month)
+        ]
+    )
+    redraws = np.random.default_rng(0).choice(leads, (RESAMPLES, len(leads))).mean(axis=1)
+    low, high = np.quantile(redraws * 12, [0.05, 0.95])
+    return {
+        "pause_cost_per_mwh": site.pause_cost_per_mwh,
+        "net_dollars_per_mw_year": round(float(leads.mean() * 12)),
+        "range_90": [round(float(low)), round(float(high))],
+    }
 
 
 def _best_rule(

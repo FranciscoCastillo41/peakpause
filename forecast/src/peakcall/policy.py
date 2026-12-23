@@ -6,9 +6,9 @@ from peakcall.tables import Floats
 
 WINDOW_HOURS = 2
 # Rounded from window_hit_rate_on_peak_days in the backtest report.
-WINDOW_HIT_RATE = 0.85
+WINDOW_HIT_RATE = 0.89
 # Rounded from chance_shift in the backtest report. The raw chances add up to too many peaks.
-CHANCE_SHIFT = -0.36
+CHANCE_SHIFT = -0.27
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,11 @@ class Site:
 def window_start(hourly_forecast: Floats) -> int:
     totals = np.convolve(hourly_forecast, np.ones(WINDOW_HOURS), mode="valid")
     return int(np.argmax(totals))
+
+
+def ercot_rule_window_start(hourly_forecast: Floats) -> int:
+    # Starting at the highest hour did best for this rule in the backtest, so the opponent gets that.
+    return min(int(np.argmax(hourly_forecast)), len(hourly_forecast) - WINDOW_HOURS)
 
 
 def expected_net_per_mw(peak_chance: float, site: Site) -> float:

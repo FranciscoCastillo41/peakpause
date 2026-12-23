@@ -1,6 +1,6 @@
 {
-  "chance_shift": -0.358,
-  "peaks_expected_uncorrected": 61.1,
+  "chance_shift": -0.272,
+  "peaks_expected_uncorrected": 56.3,
   "months": 45,
   "skipped_months": [
     "2023-12",
@@ -9,98 +9,161 @@
   "first_day": "2023-01-01",
   "last_day": "2026-11-30",
   "peak_value_per_mw": 6260.84,
-  "day_ahead_peak_error": 0.0312,
-  "window_hit_rate_on_peak_days": 0.844,
-  "brier": 0.0258,
-  "peaks_expected": 52.4,
+  "day_ahead_peak_error": 0.0283,
+  "ercot_day_ahead_peak_error": 0.0237,
+  "window_hit_rate_on_peak_days": 0.889,
+  "brier": 0.0244,
+  "peaks_expected": 50.9,
   "calibration": [
     {
-      "days": 976,
+      "days": 989,
       "said": 0.003,
-      "was": 0.004
+      "was": 0.003
     },
     {
-      "days": 127,
-      "said": 0.033,
-      "was": 0.039
+      "days": 116,
+      "said": 0.032,
+      "was": 0.026
     },
     {
-      "days": 105,
-      "said": 0.074,
-      "was": 0.038
+      "days": 111,
+      "said": 0.073,
+      "was": 0.063
     },
     {
-      "days": 96,
-      "said": 0.14,
-      "was": 0.115
+      "days": 89,
+      "said": 0.135,
+      "was": 0.112
     },
     {
-      "days": 42,
-      "said": 0.286,
-      "was": 0.238
+      "days": 40,
+      "said": 0.287,
+      "was": 0.2
     },
     {
-      "days": 22,
-      "said": 0.547,
-      "was": 0.5
+      "days": 23,
+      "said": 0.559,
+      "was": 0.609
+    }
+  ],
+  "lead_over_ercot_rule": [
+    {
+      "pause_cost_per_mwh": 40,
+      "net_dollars_per_mw_year": 1621,
+      "range_90": [
+        -6236,
+        9522
+      ]
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "net_dollars_per_mw_year": 5296,
+      "range_90": [
+        -4918,
+        15564
+      ]
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "net_dollars_per_mw_year": 20220,
+      "range_90": [
+        8336,
+        32029
+      ]
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "net_dollars_per_mw_year": 29554,
+      "range_90": [
+        18400,
+        40513
+      ]
     }
   ],
   "policies": [
     {
       "pause_cost_per_mwh": 40,
       "method": "forecast",
-      "peaks_caught": 36,
-      "hours_paused_per_year": 236,
-      "net_dollars_per_mw_year": 50653
+      "peaks_caught": 39,
+      "hours_paused_per_year": 222,
+      "net_dollars_per_mw_year": 56238
     },
     {
       "pause_cost_per_mwh": 40,
       "method": "simple rule at 96%",
-      "peaks_caught": 37,
-      "hours_paused_per_year": 289,
-      "net_dollars_per_mw_year": 50211
+      "peaks_caught": 39,
+      "hours_paused_per_year": 294,
+      "net_dollars_per_mw_year": 53337
+    },
+    {
+      "pause_cost_per_mwh": 40,
+      "method": "ERCOT's forecast with a simple rule at 98%",
+      "peaks_caught": 39,
+      "hours_paused_per_year": 262,
+      "net_dollars_per_mw_year": 54617
     },
     {
       "pause_cost_per_mwh": 100,
+      "method": "forecast",
+      "peaks_caught": 37,
+      "hours_paused_per_year": 158,
+      "net_dollars_per_mw_year": 45987
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "simple rule at 98%",
+      "peaks_caught": 37,
+      "hours_paused_per_year": 227,
+      "net_dollars_per_mw_year": 39054
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "ERCOT's forecast with a simple rule at 100%",
+      "peaks_caught": 36,
+      "hours_paused_per_year": 194,
+      "net_dollars_per_mw_year": 40691
+    },
+    {
+      "pause_cost_per_mwh": 250,
       "method": "forecast",
       "peaks_caught": 34,
-      "hours_paused_per_year": 163,
-      "net_dollars_per_mw_year": 40445
-    },
-    {
-      "pause_cost_per_mwh": 100,
-      "method": "simple rule at 96%",
-      "peaks_caught": 37,
-      "hours_paused_per_year": 289,
-      "net_dollars_per_mw_year": 32867
-    },
-    {
-      "pause_cost_per_mwh": 250,
-      "method": "forecast",
-      "peaks_caught": 28,
       "hours_paused_per_year": 90,
-      "net_dollars_per_mw_year": 24214
+      "net_dollars_per_mw_year": 34365
     },
     {
       "pause_cost_per_mwh": 250,
-      "method": "simple rule at 104%",
-      "peaks_caught": 13,
-      "hours_paused_per_year": 61,
-      "net_dollars_per_mw_year": 6504
+      "method": "simple rule at 100%",
+      "peaks_caught": 33,
+      "hours_paused_per_year": 162,
+      "net_dollars_per_mw_year": 14695
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "method": "ERCOT's forecast with a simple rule at 102%",
+      "peaks_caught": 27,
+      "hours_paused_per_year": 124,
+      "net_dollars_per_mw_year": 14145
     },
     {
       "pause_cost_per_mwh": 500,
       "method": "forecast",
-      "peaks_caught": 19,
-      "hours_paused_per_year": 37,
-      "net_dollars_per_mw_year": 13322
+      "peaks_caught": 25,
+      "hours_paused_per_year": 38,
+      "net_dollars_per_mw_year": 22539
     },
     {
       "pause_cost_per_mwh": 500,
       "method": "simple rule at 104%",
-      "peaks_caught": 13,
-      "hours_paused_per_year": 61,
-      "net_dollars_per_mw_year": -8696
+      "peaks_caught": 15,
+      "hours_paused_per_year": 62,
+      "net_dollars_per_mw_year": -5890
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "method": "ERCOT's forecast with a simple rule at 104%",
+      "peaks_caught": 18,
+      "hours_paused_per_year": 74,
+      "net_dollars_per_mw_year": -7015
     }
   ]
 }

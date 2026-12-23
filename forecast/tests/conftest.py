@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -24,3 +26,9 @@ def grid() -> Inputs:
     for lead in range(1, 8):
         temps[lead] = table(actual + rng.normal(0, 0.4 * lead, (len(days), 1)))
     return Inputs(table(load), temps)
+
+
+@pytest.fixture(scope="session")
+def grid_with_ercot(grid: Inputs) -> Inputs:
+    error = np.random.default_rng(8).normal(0, 900, (len(grid.load), 1))
+    return replace(grid, ercot=grid.load + error)
