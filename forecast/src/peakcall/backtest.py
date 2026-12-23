@@ -1,14 +1,13 @@
-from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from peakcall import load_model, peak_day, policy
+from peakcall import load_model, policy
+from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
-from peakcall.peak_day import Outlook
 from peakcall.policy import Site
-from peakcall.tables import ONE_DAY, values_on
+from peakcall.tables import daily_peak, values_on
 
 FIRST_FORECAST_MONTH = pd.Period("2022-04", "M")
 PAUSE_COSTS = (40, 100, 250, 500)
@@ -16,102 +15,75 @@ RULE_SETTINGS = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04)
 CHANCE_BINS = [0, 0.02, 0.05, 0.1, 0.2, 0.4, 1.0]
 
 
-@dataclass(frozen=True)
-class Forecasts:
-    hourly: pd.DataFrame
-    """Made the evening before: one row per target day, one column per hour."""
-    daily_peak: pd.DataFrame
-    """One row per target day, one column per lead."""
-
-
 def walk_forward(inputs: Inputs, last_month: pd.Period) -> Forecasts:
     rows = load_model.build_rows(inputs)
     return to_forecasts(predict_months(rows, FIRST_FORECAST_MONTH, last_month))
 
 
-def predict_months(rows: pd.DataFrame, first: pd.Period, last: pd.Period) -> pd.DataFrame:
-    """Each month is predicted by a model trained only on the months before it."""
-    day = pd.DatetimeIndex(rows.index.get_level_values(0))
-    predictions: list[pd.DataFrame] = []
-    for month in pd.period_range(first, last, freq="M"):
-        target = rows[(day >= month.start_time) & (day <= month.end_time)]
-        if not target.empty:
-            model = load_model.fit(rows[day < month.start_time])
-            predictions.append(load_model.predict(model, target))
-    return pd.concat(predictions)
-
-
-def to_forecasts(predictions: pd.DataFrame) -> Forecasts:
-    evening_before = predictions[predictions["lead"] == 1]
-    return Forecasts(
-        hourly=evening_before.pivot_table(index="day", columns="hour", values="load"),
-        daily_peak=predictions.pivot_table(index="day", columns="lead", values="load", aggfunc="max"),
-    )
-
-
-def build_outlook(forecasts: Forecasts, actual_peak: pd.Series, day: pd.Timestamp) -> Outlook:
-    yesterday = day - ONE_DAY
-    month_so_far = actual_peak[day.replace(day=1) : yesterday]
-    week = actual_peak[day - 7 * ONE_DAY : yesterday]
-    ahead = min(peak_day.FORECAST_DAYS, peak_day.days_left(day))
-    peaks = np.array([float(forecasts.daily_peak[i + 1].loc[day + i * ONE_DAY]) for i in range(ahead)])
-    if np.isnan(peaks).any() or month_so_far.isna().any() or week.isna().any():
-        raise ValueError(f"missing demand or forecast around {day:%Y-%m-%d}")
-    month_high = float(month_so_far.max()) if len(month_so_far) else 0.0
-    return Outlook(day, peaks, month_high, float(week.mean()))
-
-
 def replay(forecasts: Forecasts, load: pd.DataFrame, first: pd.Period, last: pd.Period) -> pd.DataFrame:
-    """One row per day. A month with a missing day is left out, since its peak can't be judged fairly."""
-    actual_peak = load.max(axis=1)
-    records: list[dict[str, Any]] = []
-    for month in pd.period_range(first, last, freq="M"):
-        days = pd.date_range(month.start_time, periods=month.days_in_month)
-        try:
-            records += [_replay_day(forecasts, load, actual_peak, day) for day in days]
-        except (KeyError, ValueError):
-            continue
-    return pd.DataFrame(records).set_index("day")
+    """One row per day. Months with missing data are left out, since their peak can't be judged fairly."""
+    actual_peak = daily_peak(load)
+    records = [
+        _describe(assess(forecasts, actual_peak, day)) | _judge(load, day)
+        for month in pd.period_range(first, last, freq="M")
+        if _is_complete(forecasts, actual_peak, month)
+        for day in _days_of(month)
+    ]
+    days = pd.DataFrame(records).set_index("day")
+    in_window = [
+        policy.window_covers(start, policy.WINDOW_HOURS, hour)
+        for start, hour in zip(days["window_start"], days["highest_hour"], strict=True)
+    ]
+    days["in_window"] = days["is_peak"] & np.array(in_window)
+    return days
 
 
-def _replay_day(
-    forecasts: Forecasts, load: pd.DataFrame, actual_peak: pd.Series, day: pd.Timestamp
-) -> dict[str, Any]:
-    known = actual_peak[: day - ONE_DAY]
-    outlook = build_outlook(forecasts, known, day)
-    runs = peak_day.collect_past_runs(forecasts.daily_peak[: day - ONE_DAY], known, day)
-    start = policy.window_start(values_on(forecasts.hourly, day))
-    decided = {
-        "day": day,
-        "chance": peak_day.peak_chance(outlook, runs, peak_day.later_month_ratios(known, day)),
-        "forecast_peak": float(outlook.daily_peaks[0]),
-        "month_high": outlook.month_high,
-        "window_start": start,
+def _is_complete(forecasts: Forecasts, actual_peak: pd.Series, month: pd.Period) -> bool:
+    days = _days_of(month)
+    forecast_there = forecasts.daily_peak_by_lead.reindex(days).notna().all(axis=None)
+    return bool(forecast_there and actual_peak.reindex(days).notna().all())
+
+
+def _days_of(month: pd.Period) -> pd.DatetimeIndex:
+    return pd.date_range(month.start_time, periods=month.days_in_month)
+
+
+def _describe(found: Assessment) -> dict[str, Any]:
+    return {
+        "day": found.outlook.day,
+        "chance": found.chance,
+        "forecast_peak": float(found.outlook.daily_peaks[0]),
+        "month_high": found.outlook.month_high,
+        "window_start": found.window_start,
     }
-    whole_month = actual_peak[day.replace(day=1) : day + pd.offsets.MonthEnd(0)]
-    is_peak = bool(whole_month.idxmax() == day)
-    hour = int(np.argmax(values_on(load, day)))
-    outcome = {
-        "is_peak": is_peak,
-        "in_window": is_peak and start <= hour < start + policy.WINDOW_HOURS,
-        "forecast_error": float(outlook.daily_peaks[0] / actual_peak[day] - 1),
+
+
+def _judge(load: pd.DataFrame, day: pd.Timestamp) -> dict[str, Any]:
+    whole_month = daily_peak(load.loc[day.replace(day=1) : day + pd.offsets.MonthEnd(0)])
+    return {
+        "is_peak": bool(whole_month.idxmax() == day),
+        "actual_peak": float(whole_month[day]),
+        "highest_hour": int(np.argmax(values_on(load, day))),
     }
-    return decided | outcome
 
 
 def summarise(days: pd.DataFrame, peak_value_per_mw: float) -> dict[str, Any]:
-    months = int(pd.DatetimeIndex(days.index).to_period("M").nunique())
+    scored = pd.DatetimeIndex(days.index).to_period("M").unique()
+    skipped = pd.period_range(scored[0], scored[-1], freq="M").difference(scored)
     policies = [
         result
         for cost in PAUSE_COSTS
-        for result in _compare_methods(days, Site(peak_value_per_mw, cost), years=months / 12)
+        for result in _compare_methods(days, Site(peak_value_per_mw, cost), years=len(scored) / 12)
     ]
     return {
-        "months": months,
+        "months": len(scored),
+        "skipped_months": [str(month) for month in skipped],
         "first_day": f"{days.index[0]:%Y-%m-%d}",
         "last_day": f"{days.index[-1]:%Y-%m-%d}",
         "peak_value_per_mw": peak_value_per_mw,
-        "day_ahead_peak_error": round(float(days["forecast_error"].abs().mean()), 4),
+        "day_ahead_peak_error": round(
+            float((days["forecast_peak"] / days["actual_peak"] - 1).abs().mean()), 4
+        ),
         "window_hit_rate_on_peak_days": round(float(days["in_window"].sum() / days["is_peak"].sum()), 3),
         "brier": round(float(((days["chance"] - days["is_peak"]) ** 2).mean()), 4),
         "peaks_expected": round(float(days["chance"].sum()), 1),

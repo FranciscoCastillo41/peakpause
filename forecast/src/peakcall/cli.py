@@ -67,7 +67,7 @@ def _verify(args: argparse.Namespace) -> None:
 def _score(args: argparse.Namespace) -> None:
     calls = [entry["call"] for entry in ledger.read(args.ledger)]
     load = day_by_hour(store.load_history(args.data))
-    _print([score_month(calls, load, args.month, site) for site in live.REFERENCE_COSTS_PER_MWH])
+    _print([score_month(calls, load, args.month, site) for site in live.REFERENCE_SITES])
 
 
 def _backtest(args: argparse.Namespace) -> None:

@@ -15,6 +15,7 @@ def _call(day: int, **changes: str | float) -> dict[str, Any]:
         "day": f"2027-02-{day:02d}",
         "made_at": f"2027-02-{day - 1:02d}T19:00:00-06:00",
         "window_opens": f"2027-02-{day:02d}T07:00:00-06:00",
+        "window_start": 7,
         "chance": 0.1,
     } | changes
 
@@ -56,6 +57,18 @@ def test_a_call_made_after_the_window_opens_is_refused(log: Path, made_at: str) 
     with pytest.raises(BrokenLedgerError, match="after its window opened"):
         ledger.append(log, _call(5, made_at=made_at))
     assert log.read_bytes() == before
+
+
+def test_the_opening_time_has_to_match_the_window(log: Path) -> None:
+    for wrong in ("2027-12-31T07:00:00-06:00", "2027-02-05T09:00:00-06:00"):
+        with pytest.raises(BrokenLedgerError, match="does not match"):
+            ledger.append(log, _call(5, window_opens=wrong))
+
+
+def test_a_second_hidden_value_for_a_field_is_caught(log: Path) -> None:
+    log.write_text(log.read_text().replace('"chance": 0.1', '"chance": 0.9, "chance": 0.1', 1))
+    with pytest.raises(BrokenLedgerError, match="wrong fields"):
+        ledger.read(log)
 
 
 def test_a_day_gets_one_call(log: Path) -> None:

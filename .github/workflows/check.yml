@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0 # check.sh compares the call log with the one on main
+          fetch-depth: 0 # check.sh compares the call log with an earlier commit
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: bash scripts/check.sh
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}

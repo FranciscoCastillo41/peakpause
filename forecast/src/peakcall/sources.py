@@ -29,6 +29,12 @@ CITIES = {
 }
 
 
+OLDEST_WEATHER_FORECAST = 7
+TEMPERATURE_BY_AGE = {0: "temperature_2m"} | {
+    age: f"temperature_2m_previous_day{age}" for age in range(1, OLDEST_WEATHER_FORECAST + 1)
+}
+
+
 def read_yearly_load(workbook: Path) -> pd.Series:
     frame = pd.read_excel(workbook)
     label = str(frame.iloc[0, 0])
@@ -46,8 +52,7 @@ def read_daily_actuals(text: str) -> pd.Series:
     return _sorted({_hour_start(r["OperDay"], r): float(r["TOTAL"]) for r in rows})
 
 
-def read_hourly_actuals(text: str) -> tuple[pd.Series, pd.Series]:
-    """Actual demand so far, and ERCOT's forecast for the same days."""
+def read_actuals_and_forecast(text: str) -> tuple[pd.Series, pd.Series]:
     actual: dict[pd.Timestamp, float] = {}
     forecast: dict[pd.Timestamp, float] = {}
     for row in csv.DictReader(io.StringIO(text)):
@@ -68,11 +73,13 @@ def read_ercot_forecast(text: str) -> pd.Series:
 def read_weather(text: str) -> pd.DataFrame:
     """City average. Column 0 is the newest estimate of each hour, column k the forecast k days before."""
     cities = [place["hourly"] for place in json.loads(text)]
-    names = {0: "temperature_2m"} | {age: f"temperature_2m_previous_day{age}" for age in range(1, 8)}
     weights = np.array([city.weight for city in CITIES.values()])
     index = pd.DatetimeIndex(pd.to_datetime(cities[0]["time"], utc=True))
     # A matrix product keeps an hour empty when any city is missing it.
-    average = {age: weights @ np.array([c[name] for c in cities], dtype=float) for age, name in names.items()}
+    average = {
+        age: weights @ np.array([c[name] for c in cities], dtype=float)
+        for age, name in TEMPERATURE_BY_AGE.items()
+    }
     return pd.DataFrame(average, index=index)
 
 

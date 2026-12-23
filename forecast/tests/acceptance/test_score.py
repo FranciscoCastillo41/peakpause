@@ -21,7 +21,12 @@ def _load() -> pd.DataFrame:
 def _call(day: int, start: int, **pause: bool) -> dict[str, Any]:
     decided = {"forecast": False, "ercot_forecast": False, "simple_rule": False} | pause
     site = {"pause_cost_per_mwh": 100, "pause": decided}
-    call = {"day": f"2027-02-{day:02d}", "window_start": start, "peak_value_per_mw": 6000.0}
+    call = {
+        "day": f"2027-02-{day:02d}",
+        "window_start": start,
+        "window_hours": 2,
+        "peak_value_per_mw": 6000.0,
+    }
     return call | {"sites": {"middle": site}}
 
 

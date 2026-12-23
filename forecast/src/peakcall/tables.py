@@ -15,9 +15,15 @@ def day_by_hour(hourly: pd.Series) -> pd.DataFrame:
         {"value": hourly.to_numpy(), "day": local.normalize().tz_localize(None), "hour": local.hour}
     )
     table = frame.pivot_table(index="day", columns="hour", values="value", aggfunc="mean")
-    # The limit keeps longer gaps empty, so a day with real holes is never used.
-    return table.reindex(columns=range(24)).asfreq("D").interpolate(axis=1, limit=1, limit_area="inside")
+    filled = table.reindex(columns=range(24)).interpolate(axis=1, limit=1, limit_area="inside")
+    # A day with a longer gap is emptied whole, because its highest hour may be one of the missing ones.
+    return filled.dropna().asfreq("D")
 
 
 def values_on(table: pd.DataFrame, day: pd.Timestamp) -> Floats:
     return table.loc[[day]].to_numpy(dtype=np.float64)[0]
+
+
+def daily_peak(load: pd.DataFrame) -> pd.Series:
+    # Not skipping empty hours keeps a day with missing demand from looking like a quiet one.
+    return load.max(axis=1, skipna=False)

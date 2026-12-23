@@ -4,7 +4,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from peakcall.policy import WINDOW_HOURS
+from peakcall.policy import window_covers
 from peakcall.tables import values_on
 
 METHODS = ("forecast", "ercot_forecast", "simple_rule")
@@ -42,9 +42,10 @@ def _score_method(
     pauses = [call for call in calls if call["sites"][site]["pause"][method]]
     caught = [call for call in pauses if _covers(call, peak_day, peak_hour)]
     saved = sum(call["peak_value_per_mw"] for call in caught)
-    spent = sum(WINDOW_HOURS * call["sites"][site]["pause_cost_per_mwh"] for call in pauses)
+    spent = sum(call["window_hours"] * call["sites"][site]["pause_cost_per_mwh"] for call in pauses)
     return {"caught": bool(caught), "pauses": len(pauses), "net_dollars_per_mw": saved - spent}
 
 
 def _covers(call: dict[str, Any], peak_day: pd.Timestamp, peak_hour: int) -> bool:
-    return pd.Timestamp(call["day"]) == peak_day and 0 <= peak_hour - call["window_start"] < WINDOW_HOURS
+    right_day = pd.Timestamp(call["day"]) == peak_day
+    return right_day and window_covers(call["window_start"], call["window_hours"], peak_hour)

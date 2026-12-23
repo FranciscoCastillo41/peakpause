@@ -5,10 +5,8 @@ import numpy as np
 from peakcall.tables import Floats
 
 WINDOW_HOURS = 2
-# The backtest reports the measured share as window_hit_rate_on_peak_days.
-WINDOW_HIT_RATE = 0.9
-# The best setting at $40 and $100 per MWh in the backtest, so the live baseline is a tough one.
-RULE_CLOSENESS = 0.96
+# Rounded from window_hit_rate_on_peak_days in the backtest report.
+WINDOW_HIT_RATE = 0.85
 
 
 @dataclass(frozen=True)
@@ -34,6 +32,10 @@ def should_pause(peak_chance: float, site: Site) -> bool:
     return expected_net_per_mw(peak_chance, site) > 0
 
 
-def simple_rule_pauses(forecast_peak: float, month_high: float) -> bool:
+def window_covers(window_start: int, window_hours: int, hour: int) -> bool:
+    return window_start <= hour < window_start + window_hours
+
+
+def simple_rule_pauses(forecast_peak: float, month_high: float, closeness: float) -> bool:
     """The comparison any site could run by itself, used as the baseline to beat."""
-    return forecast_peak >= RULE_CLOSENESS * month_high
+    return forecast_peak >= closeness * month_high

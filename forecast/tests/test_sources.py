@@ -7,16 +7,17 @@ import pandas as pd
 import pytest
 
 from peakcall import sources, store
-from peakcall.tables import day_by_hour
+from peakcall.tables import day_by_hour, values_on
 
 HEADER = "OperDay,HourEnding,TOTAL,DSTFlag\n"
 
 
 def test_the_repeated_autumn_hour_becomes_two_hours() -> None:
-    text = HEADER + "11/01/2026,02:00,100,N\n11/01/2026,02:00,200,Y\n11/01/2026,03:00,300,N\n"
-    series = sources.read_daily_actuals(text)
-    assert [f"{t:%H:%M}" for t in series.index] == ["06:00", "07:00", "08:00"]
-    assert day_by_hour(series).loc[pd.Timestamp("2026-11-01"), 1] == 150
+    rows = [f"11/01/2026,{hour:02d}:00,100,N" for hour in range(1, 25)]
+    rows.insert(2, "11/01/2026,02:00,200,Y")
+    series = sources.read_daily_actuals(HEADER + "\n".join(rows))
+    assert len(series) == 25
+    assert values_on(day_by_hour(series), pd.Timestamp("2026-11-01"))[:3].tolist() == [100, 150, 100]
 
 
 def test_the_skipped_spring_hour_is_filled_from_its_neighbours() -> None:
@@ -25,10 +26,10 @@ def test_the_skipped_spring_hour_is_filled_from_its_neighbours() -> None:
     assert table.iloc[0].tolist() == [0, 1, 1.5, *range(2, 23)]
 
 
-def test_a_longer_gap_stays_empty() -> None:
-    hours = pd.date_range("2026-06-01", periods=24, freq="h", tz="America/Chicago").tz_convert("UTC")
-    series = pd.Series(1.0, index=hours).drop(hours[5:9])
-    assert (day_by_hour(series)).isna().any(axis=None)
+def test_a_day_with_a_longer_gap_is_emptied_whole() -> None:
+    hours = pd.date_range("2026-06-01", periods=72, freq="h", tz="America/Chicago").tz_convert("UTC")
+    series = pd.Series(1.0, index=hours).drop(hours[29:33])
+    assert day_by_hour(series).isna().all(axis=1).tolist() == [False, True, False]
 
 
 def test_only_the_forecast_model_in_use_is_read() -> None:
@@ -44,7 +45,7 @@ def test_hours_that_have_not_happened_are_not_zero() -> None:
         "DeliveryDate,HourEnding,CurrentDayForecast,ActualLoad,DSTFlag\n"
         "12/22/2026,19,54464.4,54540.4,N\n12/22/2026,20,53974.9,,N\n"
     )
-    actual, forecast = sources.read_hourly_actuals(text)
+    actual, forecast = sources.read_actuals_and_forecast(text)
     assert (len(actual), len(forecast)) == (1, 2)
 
 

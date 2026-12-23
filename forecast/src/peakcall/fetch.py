@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from peakcall.sources import CITIES
+from peakcall.sources import CITIES, TEMPERATURE_BY_AGE
 from peakcall.tables import ZONE
 
 LOAD_PAGE = "https://www.ercot.com/gridinfo/load/load_hist"
@@ -84,11 +84,10 @@ def _is_complete(file: Path, month: pd.Period) -> bool:
 
 
 def _weather_query(start: pd.Timestamp, end: pd.Timestamp) -> dict[str, str]:
-    variables = ["temperature_2m", *(f"temperature_2m_previous_day{k}" for k in range(1, 8))]
     return {
         "latitude": ",".join(str(city.latitude) for city in CITIES.values()),
         "longitude": ",".join(str(city.longitude) for city in CITIES.values()),
-        "hourly": ",".join(variables),
+        "hourly": ",".join(TEMPERATURE_BY_AGE.values()),
         "models": WEATHER_MODEL,
         "start_date": f"{start:%Y-%m-%d}",
         "end_date": f"{end:%Y-%m-%d}",

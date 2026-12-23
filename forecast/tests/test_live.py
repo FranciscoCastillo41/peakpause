@@ -1,14 +1,15 @@
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from peakcall import ledger, live, load_model
+from peakcall import ledger, live, load_model, store
+from peakcall.forecasts import predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.store import Demand
-from peakcall.tables import ONE_DAY, ZONE, values_on
+from peakcall.tables import ZONE
 
+AUGUST = pd.Period("2023-08", "M")
 NOW = pd.Timestamp("2023-08-14 20:10", tz=ZONE)
 
 
@@ -48,7 +49,7 @@ def test_refuses_a_stale_feed(evening: tuple[Demand, pd.DataFrame]) -> None:
 
 def test_refuses_missing_weather(evening: tuple[Demand, pd.DataFrame]) -> None:
     demand, weather = evening
-    with pytest.raises(ValueError, match="no weather forecast"):
+    with pytest.raises(ValueError, match="missing demand or forecast"):
         live.call_tomorrow(demand, weather[: NOW + pd.Timedelta(days=3)], NOW, 6260.84)
 
 
@@ -56,18 +57,24 @@ def test_estimates_fill_only_the_hours_not_measured_yet(evening: tuple[Demand, p
     demand, _ = evening
     today = NOW.tz_localize(None).normalize()
     wild = Demand(demand.actual, demand.ercot_today * 0 + 1.0, demand.ercot_week)
-    load, estimated = live.fill_rest_of_today(wild, today)
+    load, estimated = live.fill_unmeasured_hours(wild, today)
     assert estimated == 4
     assert (load.iloc[-4:] == 1.0).all()
     pd.testing.assert_series_equal(load.iloc[:-4], demand.actual, check_freq=False)
 
 
-def test_coming_days_use_the_newest_forecast_and_past_days_keep_theirs(grid: Inputs) -> None:
-    day = pd.Timestamp("2023-08-15")
-    temps = live.use_newest_weather(grid, day).temps
-    for lead in load_model.LEADS:
-        target = day + (lead - 1) * ONE_DAY
-        assert np.array_equal(values_on(temps[lead], target), values_on(grid.temps[0], target))
-        assert temps[lead].index[-1] == target
-        pd.testing.assert_frame_equal(temps[lead][: target - ONE_DAY], grid.temps[lead][: target - ONE_DAY])
-    assert temps[0].index[-1] == day - ONE_DAY
+def test_live_and_replayed_calls_agree(grid: Inputs, evening: tuple[Demand, pd.DataFrame]) -> None:
+    call = live.call_tomorrow(*evening, NOW, 6260.84)
+    inputs = store.build_inputs(_hourly(grid.load), evening[1])
+    rows = load_model.build_rows(inputs)
+    replayed = to_forecasts(predict_months(rows, AUGUST, AUGUST))
+    day = pd.Timestamp(call["day"])
+    # Live also trains on the running month, so the two agree closely but not exactly.
+    assert call["forecast_peak_mw"] == pytest.approx(replayed.daily_peak_by_lead[1].loc[day], rel=0.02)
+
+
+def test_a_missing_day_of_demand_stops_the_call(evening: tuple[Demand, pd.DataFrame]) -> None:
+    demand, weather = evening
+    gap = demand.actual.drop(demand.actual.index[-100:-93])
+    with pytest.raises(ValueError, match="missing demand"):
+        live.call_tomorrow(Demand(gap, demand.ercot_today, demand.ercot_week), weather, NOW, 6260.84)

@@ -11,7 +11,7 @@ def test_dollars_per_year_by_hand() -> None:
             "month_high": [60.0, 60.0, 70.0, 70.0],
             "is_peak": [False, True, False, False],
             "in_window": [False, True, False, False],
-            "forecast_error": [0.02, -0.02, 0.0, 0.0],
+            "actual_peak": [50.0, 70.0, 70.0, 60.0],
         },
         index=pd.date_range("2027-02-02", periods=4),
     )
@@ -23,4 +23,4 @@ def test_dollars_per_year_by_hand() -> None:
     # A stricter rule skips the second day, which would have been a wasted pause.
     assert rule["method"] == "simple rule at 102%"
     assert rule["net_dollars_per_mw_year"] == 12 * 5800
-    assert report["day_ahead_peak_error"] == 0.01
+    assert report["day_ahead_peak_error"] == 0

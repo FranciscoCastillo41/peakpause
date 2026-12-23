@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from peakcall import backtest, load_model, store
-from peakcall.backtest import Forecasts
+from peakcall.forecasts import Forecasts, build_outlook, predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.tables import ONE_DAY
 
@@ -14,7 +14,7 @@ AUGUST = pd.Period("2023-08", "M")
 
 def _forecast(inputs: Inputs) -> Forecasts:
     rows = load_model.build_rows(inputs)
-    return backtest.to_forecasts(backtest.predict_months(rows, pd.Period("2023-03", "M"), AUGUST))
+    return to_forecasts(predict_months(rows, pd.Period("2023-03", "M"), AUGUST))
 
 
 def _change_everything_from(day: pd.Timestamp, inputs: Inputs) -> Inputs:
@@ -50,7 +50,7 @@ def test_outlook_ends_the_evening_before() -> None:
     peaks = pd.Series(np.arange(len(days), dtype=float), index=days)
     forecasts = Forecasts(pd.DataFrame(), pd.DataFrame({lead: peaks for lead in load_model.LEADS}))
     day = pd.Timestamp("2023-08-10")
-    outlook = backtest.build_outlook(forecasts, peaks, day)
+    outlook = build_outlook(forecasts, peaks, day)
     assert outlook.month_high == peaks[day - ONE_DAY]
     assert outlook.week_average == peaks[day - 7 * ONE_DAY : day - ONE_DAY].mean()
 
@@ -59,5 +59,6 @@ def test_forecasts_published_after_the_call_are_replaced_by_older_ones() -> None
     hours = pd.date_range("2023-08-01 05:00", periods=24, freq="h", tz="UTC")
     by_age = pd.DataFrame({age: float(age) for age in range(8)}, index=hours)
     temps = store.build_inputs(pd.Series(1.0, index=hours), by_age).temps
-    assert temps[1].iloc[0].tolist() == [1.0] * 13 + [2.0] * 11
-    assert temps[6].iloc[0].tolist() == [6.0] * 13 + [7.0] * 11
+    assert {lead: temps[lead].iloc[0].tolist() for lead in load_model.LEADS} == {
+        lead: [float(lead)] * 13 + [lead + 1.0] * 11 for lead in load_model.LEADS
+    }

@@ -1,7 +1,8 @@
 """An append-only log where every entry carries the hash of the one before it.
 
-The chain shows edits inside the file. It can't show that recent entries were cut off or that the
-whole file was rewritten, so scripts/check.sh also compares the log with the one on the main branch.
+The chain shows edits inside the file. It can't show that the end was cut off or the whole file
+rewritten, so scripts/check.sh also compares it with an earlier commit. And `made_at` is only our
+own word: the proof that a call was on time is when it was pushed.
 """
 
 import hashlib
@@ -44,7 +45,7 @@ def append(path: Path, call: Mapping[str, Any]) -> Entry:
     _check_follows(entries, entry)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(entry, sort_keys=True, allow_nan=False) + "\n")
+        file.write(_to_line(entry) + "\n")
     return entry
 
 
@@ -53,7 +54,8 @@ def _parse(line: str, position: int) -> Entry:
         entry: Entry = json.loads(line)
     except ValueError as error:
         raise BrokenLedgerError(f"entry {position} is not JSON") from error
-    if set(entry) != ENTRY_KEYS:
+    # Reading keeps only the last of two equal keys, so a line must also be exactly what we would write.
+    if set(entry) != ENTRY_KEYS or line != _to_line(entry):
         raise BrokenLedgerError(f"entry {position} has the wrong fields")
     return entry
 
@@ -65,8 +67,15 @@ def _check_follows(entries: list[Entry], entry: Entry) -> None:
         raise BrokenLedgerError(f"entry {position} was changed, removed or reordered")
     if entries and call["day"] <= entries[-1]["call"]["day"]:
         raise BrokenLedgerError(f"entry {position}: {call['day']} already has a call")
-    if datetime.fromisoformat(call["made_at"]) >= datetime.fromisoformat(call["window_opens"]):
+    opens = datetime.fromisoformat(call["window_opens"])
+    if (f"{opens:%Y-%m-%d}", opens.hour) != (call["day"], call["window_start"]):
+        raise BrokenLedgerError(f"entry {position}: the opening time does not match the window")
+    if datetime.fromisoformat(call["made_at"]) >= opens:
         raise BrokenLedgerError(f"entry {position} was made after its window opened")
+
+
+def _to_line(entry: Entry) -> str:
+    return json.dumps(entry, sort_keys=True, allow_nan=False)
 
 
 def _digest(entry: Entry) -> str:

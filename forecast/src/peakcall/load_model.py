@@ -5,7 +5,8 @@ import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-LEADS = range(1, 8)
+FORECAST_DAYS = 6
+LEADS = range(1, FORECAST_DAYS + 1)
 WEATHER_FEATURES = ["temp", "temp_week", "last_temp", "temp_mean", "temp_max", "temp_min", "temp_change"]
 CALENDAR_FEATURES = ["hour", "weekday", "day_of_year", "holiday"]
 FEATURES = [*WEATHER_FEATURES, *CALENDAR_FEATURES, "last_load", "lead"]
@@ -45,9 +46,9 @@ def _rows_for_lead(inputs: Inputs, lead: int) -> pd.DataFrame:
     load, measured = inputs.load.reindex(calendar), inputs.temps[0].reindex(calendar)
 
     def last_known(table: pd.DataFrame) -> pd.Series:
-        return _long(table.shift(lead).reindex(forecast.index))
+        return _by_day_and_hour(table.shift(lead).reindex(forecast.index))
 
-    rows = pd.DataFrame({"temp": _long(forecast), "base": last_known(load.rolling(7).mean())})
+    rows = pd.DataFrame({"temp": _by_day_and_hour(forecast), "base": last_known(load.rolling(7).mean())})
     rows["last_load"] = last_known(load) / rows["base"] - 1
     rows["last_temp"] = last_known(measured)
     rows["temp_week"] = last_known(measured.rolling(7).mean())
@@ -55,7 +56,7 @@ def _rows_for_lead(inputs: Inputs, lead: int) -> pd.DataFrame:
     rows["lead"] = lead
     _add_day_features(rows, forecast)
     # Predicting a ratio to recent demand lets the model follow growth beyond what it was trained on.
-    rows["ratio"] = _long(load.reindex(forecast.index)) / rows["base"] - 1
+    rows["ratio"] = _by_day_and_hour(load.reindex(forecast.index)) / rows["base"] - 1
     return rows
 
 
@@ -70,5 +71,5 @@ def _add_day_features(rows: pd.DataFrame, forecast: pd.DataFrame) -> None:
     rows["temp_min"] = forecast.min(axis=1).reindex(day).to_numpy()
 
 
-def _long(table: pd.DataFrame) -> pd.Series:
+def _by_day_and_hour(table: pd.DataFrame) -> pd.Series:
     return table.stack(future_stack=True)  # pyright: ignore[reportReturnType]

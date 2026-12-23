@@ -4,13 +4,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from peakcall import backtest, load_model, peak_day, policy, store
-from peakcall.backtest import Forecasts
+from peakcall import load_model, policy, store
+from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
-from peakcall.peak_day import Outlook
+from peakcall.peak_day import Outlook, simulate_peak_chance
 from peakcall.policy import Site
 from peakcall.store import Demand
-from peakcall.tables import ONE_DAY, ZONE, day_by_hour, values_on
+from peakcall.tables import ONE_DAY, ZONE, daily_peak, day_by_hour
 
 # The backtest assumes the day before is known in full, so calls wait until most of it has happened.
 EARLIEST_HOUR = 18
@@ -19,17 +19,19 @@ MAX_ESTIMATED_HOURS = 24 - EARLIEST_HOUR + 1
 # Enough months for a full year of finished forecast runs.
 HISTORY = pd.DateOffset(months=14)
 
-REFERENCE_COSTS_PER_MWH = {"cheap": 40, "middle": 100, "costly": 250}
-
 
 @dataclass(frozen=True)
-class Assessment:
-    ours: Outlook
-    ercot: Outlook
-    chance: float
-    ercot_chance: float
-    window_start: int
-    estimated_hours: int
+class ReferenceSite:
+    pause_cost_per_mwh: float
+    rule_closeness: float
+
+
+# Each rule setting was the best one for its cost in the backtest, so the live baseline is a tough one.
+REFERENCE_SITES = {
+    "cheap": ReferenceSite(pause_cost_per_mwh=40, rule_closeness=0.96),
+    "middle": ReferenceSite(pause_cost_per_mwh=100, rule_closeness=0.96),
+    "costly": ReferenceSite(pause_cost_per_mwh=250, rule_closeness=1.04),
+}
 
 
 def call_tomorrow(
@@ -39,65 +41,50 @@ def call_tomorrow(
     if local.hour < EARLIEST_HOUR:
         raise ValueError(f"too early, wait until {EARLIEST_HOUR}:00 Central")
     today = local.tz_localize(None).normalize()
-    return _record(_assess(demand, temperature, today), local, peak_value_per_mw)
-
-
-def _assess(demand: Demand, temperature: pd.DataFrame, today: pd.Timestamp) -> Assessment:
-    day = today + ONE_DAY
-    load, estimated_hours = fill_rest_of_today(demand, today)
-    inputs = use_newest_weather(store.build_inputs(load, temperature), day)
-    forecasts = _forecast(inputs, day)
-    actual_peak = inputs.load.max(axis=1)[:today]
-    ours = backtest.build_outlook(forecasts, actual_peak, day)
-    ercot = _ercot_outlook(demand.ercot_week, ours)
+    load, estimated_hours = fill_unmeasured_hours(demand, today)
+    inputs = store.build_inputs(load, temperature)
+    ours = assess(_forecast(inputs, today + ONE_DAY), daily_peak(inputs.load), today + ONE_DAY)
+    ercot = _ercot_outlook(demand.ercot_week, ours.outlook)
     # ERCOT's old forecasts are not archived, so the size of our own errors stands in for theirs.
-    runs = peak_day.collect_past_runs(forecasts.daily_peak[:today], actual_peak, day)
-    later = peak_day.later_month_ratios(actual_peak, day)
-    return Assessment(
-        ours=ours,
-        ercot=ercot,
-        chance=peak_day.peak_chance(ours, runs, later),
-        ercot_chance=peak_day.peak_chance(ercot, runs, later),
-        window_start=policy.window_start(values_on(forecasts.hourly, day)),
-        estimated_hours=estimated_hours,
-    )
-
-
-def _record(found: Assessment, made_at: pd.Timestamp, peak_value_per_mw: float) -> dict[str, Any]:
+    ercot_chance = simulate_peak_chance(ercot, ours.past_runs, ours.later_ratios)
     return {
-        "day": f"{found.ours.day:%Y-%m-%d}",
-        "made_at": made_at.isoformat(timespec="seconds"),
-        "window_opens": _local_time(found.ours.day, found.window_start).isoformat(),
-        "window_start": found.window_start,
+        "day": f"{ours.outlook.day:%Y-%m-%d}",
+        "made_at": local.isoformat(timespec="seconds"),
+        "window_opens": _local_time(ours.outlook.day, ours.window_start).isoformat(),
+        "window_start": ours.window_start,
         "window_hours": policy.WINDOW_HOURS,
-        "chance": round(found.chance, 4),
-        "ercot_chance": round(found.ercot_chance, 4),
-        "forecast_peak_mw": round(float(found.ours.daily_peaks[0])),
-        "ercot_forecast_peak_mw": round(float(found.ercot.daily_peaks[0])),
-        "month_high_mw": round(found.ours.month_high),
-        "hours_of_today_estimated": found.estimated_hours,
+        "chance": round(ours.chance, 4),
+        "ercot_chance": round(ercot_chance, 4),
+        "forecast_peak_mw": round(float(ours.outlook.daily_peaks[0])),
+        "ercot_forecast_peak_mw": round(float(ercot.daily_peaks[0])),
+        "month_high_mw": round(ours.outlook.month_high),
+        "hours_of_today_estimated": estimated_hours,
         "peak_value_per_mw": peak_value_per_mw,
         "sites": {
-            name: _call_site(found, Site(peak_value_per_mw, cost))
-            for name, cost in REFERENCE_COSTS_PER_MWH.items()
+            name: _call_site(reference, peak_value_per_mw, ours, ercot_chance)
+            for name, reference in REFERENCE_SITES.items()
         },
     }
 
 
-def _call_site(found: Assessment, site: Site) -> dict[str, Any]:
+def _call_site(
+    reference: ReferenceSite, peak_value_per_mw: float, ours: Assessment, ercot_chance: float
+) -> dict[str, Any]:
+    site = Site(peak_value_per_mw, reference.pause_cost_per_mwh)
+    forecast_peak, month_high = float(ours.outlook.daily_peaks[0]), ours.outlook.month_high
     return {
-        "pause_cost_per_mwh": site.pause_cost_per_mwh,
-        "expected_net_per_mw": round(policy.expected_net_per_mw(found.chance, site), 2),
+        "pause_cost_per_mwh": reference.pause_cost_per_mwh,
+        "rule_closeness": reference.rule_closeness,
+        "expected_net_per_mw": round(policy.expected_net_per_mw(ours.chance, site), 2),
         "pause": {
-            "forecast": policy.should_pause(found.chance, site),
-            "ercot_forecast": policy.should_pause(found.ercot_chance, site),
-            "simple_rule": policy.simple_rule_pauses(float(found.ours.daily_peaks[0]), found.ours.month_high),
+            "forecast": policy.should_pause(ours.chance, site),
+            "ercot_forecast": policy.should_pause(ercot_chance, site),
+            "simple_rule": policy.simple_rule_pauses(forecast_peak, month_high, reference.rule_closeness),
         },
     }
 
 
-def fill_rest_of_today(demand: Demand, today: pd.Timestamp) -> tuple[pd.Series, int]:
-    """Use ERCOT's own forecast for the hours of today that have not been measured yet."""
+def fill_unmeasured_hours(demand: Demand, today: pd.Timestamp) -> tuple[pd.Series, int]:
     tomorrow = _local_time(today + ONE_DAY, 0)
     hours = pd.date_range(_local_time(today, 0), tomorrow, freq="h", inclusive="left").tz_convert("UTC")
     measured = demand.actual[demand.actual.index < tomorrow].dropna()
@@ -110,34 +97,18 @@ def fill_rest_of_today(demand: Demand, today: pd.Timestamp) -> tuple[pd.Series, 
     return pd.concat([measured, estimate]).sort_index(), len(missing)
 
 
-def use_newest_weather(inputs: Inputs, day: pd.Timestamp) -> Inputs:
-    """The archive has no forecast "from k days before" a future day. The newest one is that forecast."""
-    newest = inputs.temps[0]
-    temps = {0: newest[: day - ONE_DAY]}
-    for lead in load_model.LEADS:
-        target = day + (lead - 1) * ONE_DAY
-        if target not in newest.index or np.isnan(values_on(newest, target)).any():
-            raise ValueError(f"no weather forecast for {target:%Y-%m-%d}")
-        temps[lead] = inputs.temps[lead].copy()
-        temps[lead].loc[target] = newest.loc[target]
-        temps[lead] = temps[lead][:target]
-    return Inputs(inputs.load, temps)
-
-
 def _forecast(inputs: Inputs, day: pd.Timestamp) -> Forecasts:
     rows = load_model.build_rows(inputs)
     dates = pd.DatetimeIndex(rows.index.get_level_values(0))
     past, coming = rows[dates < day], rows[dates >= day]
     first, last = (day - HISTORY).to_period("M"), (day - ONE_DAY).to_period("M")
-    past_predictions = backtest.predict_months(past, first, last)
-    return backtest.to_forecasts(
-        pd.concat([past_predictions, load_model.predict(load_model.fit(past), coming)])
-    )
+    past_predictions = predict_months(past, first, last)
+    return to_forecasts(pd.concat([past_predictions, load_model.predict(load_model.fit(past), coming)]))
 
 
 def _ercot_outlook(ercot_week: pd.Series, ours: Outlook) -> Outlook:
     days = pd.date_range(ours.day, periods=len(ours.daily_peaks))
-    peaks = day_by_hour(ercot_week).max(axis=1).reindex(days).to_numpy(dtype=np.float64)
+    peaks = daily_peak(day_by_hour(ercot_week)).reindex(days).to_numpy(dtype=np.float64)
     if np.isnan(peaks).any():
         raise ValueError("ERCOT's forecast does not cover the days ahead")
     return Outlook(ours.day, peaks, ours.month_high, ours.week_average)
