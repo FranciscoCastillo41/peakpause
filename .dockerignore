@@ -1,0 +1,5 @@
+*
+!forecast/pyproject.toml
+!forecast/uv.lock
+!forecast/src
+**/__pycache__

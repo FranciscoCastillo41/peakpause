@@ -1,16 +1,19 @@
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
-from peakcall import backtest, ledger, live, store
+from peakcall import backtest, evening, ledger, live, store, watch
 from peakcall.correction import correct_by_month
-from peakcall.fetch import fetch_all
+from peakcall.fetch import fetch_all, fetch_daily_actuals
+from peakcall.publish import LogStore
 from peakcall.score import score_month
-from peakcall.tables import ZONE, day_by_hour
+from peakcall.tables import ZONE, daily_peak, day_by_hour
 
 # Oncor's transmission-voltage charge from 2026-10-04, $6.260839 per kW per month, from
 # https://texascommercialplans.com/daily-market-news/oncor-commercial-delivery-charges-october-4-2026-unified-tracker/
@@ -36,6 +39,12 @@ def _parse_args() -> argparse.Namespace:
     call.add_argument("--log", action="store_true", help="add it to the log instead of only printing it")
     call.set_defaults(run=_call)
 
+    nightly = commands.add_parser("evening", help="fetch, make tomorrow's call and publish it to GitHub")
+    nightly.set_defaults(run=_evening)
+
+    watcher = commands.add_parser("watch", help="fail if tomorrow's call is missing or forecasts drift")
+    watcher.set_defaults(run=_watch)
+
     commands.add_parser("verify", help="check that the log is intact").set_defaults(run=_verify)
 
     score = commands.add_parser("score", help="score a finished month")
@@ -55,9 +64,29 @@ def _fetch(args: argparse.Namespace) -> None:
 
 
 def _call(args: argparse.Namespace) -> None:
-    demand, weather = store.load_demand(args.data), store.load_weather(args.data)
-    call = live.call_tomorrow(demand, weather, pd.Timestamp.now(ZONE), PEAK_VALUE_PER_MW)
+    call = _call_tomorrow(args.data)
     _print(ledger.append(args.ledger, call) if args.log else call)
+
+
+def _call_tomorrow(data: Path) -> dict[str, Any]:
+    demand, weather = store.load_demand(data), store.load_weather(data)
+    return live.call_tomorrow(demand, weather, pd.Timestamp.now(ZONE), PEAK_VALUE_PER_MW)
+
+
+def _evening(args: argparse.Namespace) -> None:
+    def fetch_and_call() -> dict[str, Any]:
+        fetch_all(args.data)
+        return _call_tomorrow(args.data)
+
+    github = LogStore(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"])
+    evening.publish_call(github, args.ledger, pd.Timestamp.now(ZONE), fetch_and_call)
+
+
+def _watch(args: argparse.Namespace) -> None:
+    calls = [entry["call"] for entry in ledger.read(args.ledger)]
+    watch.check_call_is_out(calls, pd.Timestamp.now(ZONE))
+    fetch_daily_actuals(args.data)
+    watch.check_for_drift(calls, daily_peak(day_by_hour(store.load_daily_actuals(args.data))))
 
 
 def _verify(args: argparse.Namespace) -> None:

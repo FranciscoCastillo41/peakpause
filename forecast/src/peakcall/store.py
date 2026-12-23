@@ -27,11 +27,13 @@ def load_demand(folder: Path) -> Demand:
 
 def load_history(folder: Path) -> pd.Series:
     yearly = [sources.read_yearly_load(path) for path in _matching_files(folder, "Native_Load_*.xlsx")]
-    daily = [
-        sources.read_daily_actuals(path.read_text()) for path in _matching_files(folder / "daily", "*.csv")
-    ]
     # Yearly files are settled, so they win where both cover an hour.
-    return pd.concat(yearly).sort_index().combine_first(pd.concat(daily).sort_index())
+    return pd.concat(yearly).sort_index().combine_first(load_daily_actuals(folder))
+
+
+def load_daily_actuals(folder: Path) -> pd.Series:
+    files = _matching_files(folder / "daily", "*.csv")
+    return pd.concat([sources.read_daily_actuals(path.read_text()) for path in files]).sort_index()
 
 
 def load_weather(folder: Path) -> pd.DataFrame:
