@@ -17,6 +17,7 @@ def _calls(forecast: float, count: int) -> list[dict[str, Any]]:
 
 def test_notices_a_missing_call() -> None:
     check_call_is_out(_calls(50_000, count=21), NOW)
+    check_call_is_out(_calls(50_000, count=21), NOW + pd.Timedelta(hours=4))
     for calls in ([], _calls(50_000, count=20)):
         with pytest.raises(NeedsAttentionError, match="2027-02-21"):
             check_call_is_out(calls, NOW)

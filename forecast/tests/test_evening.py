@@ -109,3 +109,10 @@ def test_an_unreadable_log_is_not_taken_for_an_empty_one(
     with pytest.raises((requests.HTTPError, ValueError)):
         publish_call(STORE, tmp_path / "calls.jsonl", NOW, lambda: _call(2))
     assert github.commits == []
+
+
+def test_unpublished_local_calls_are_not_thrown_away(github: FakeGitHub, tmp_path: Path) -> None:
+    ledger.append(tmp_path / "calls.jsonl", _call(1))
+    with pytest.raises(ValueError, match="never published"):
+        publish_call(STORE, tmp_path / "calls.jsonl", NOW, lambda: _call(2))
+    assert github.commits == []

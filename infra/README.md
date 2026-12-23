@@ -8,7 +8,7 @@ The `watch` workflow runs on GitHub instead of Azure. It fails when a call is mi
 
 The repository has to be public first. The image is only built then, and the first call should be public.
 
-1. Run the `image` workflow by merging to `main`, then make the `peakpause` package public in its settings, so that Azure can pull it without a login.
+1. Run the `image` workflow by hand from the Actions tab, then make the `peakpause` package public in its settings, so that Azure can pull it without a login.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository only, with **Contents: read and write** and nothing else. It expires after the time you pick, and the `watch` email is the reminder.
 3. Open [Azure Cloud Shell](https://shell.azure.com) (Bash) and run the commands below. The last one asks for the token without showing it.
 
@@ -22,7 +22,9 @@ az deployment group create --resource-group peakpause --template-file infra/main
   --parameters repository=FranciscoCastillo41/peakpause
 ```
 
-Run the last command again after changing `main.bicep` or replacing the token.
+4. After the first call is published, open the `watch` workflow in the Actions tab, disable it and enable it again. GitHub emails scheduled failures to the person who last did that. Check that email is switched on for Actions under [notification settings](https://github.com/settings/notifications).
+
+Run the deployment command again after changing `main.bicep` or replacing the token.
 
 ## Look at it, or take it down
 

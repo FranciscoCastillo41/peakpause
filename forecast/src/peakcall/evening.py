@@ -17,6 +17,8 @@ def publish_call(
 ) -> None:
     """Publish tomorrow's call unless it is out already, so a later run can stand in for a failed one."""
     published = store.read()
+    if path.exists() and not published.text.startswith(path.read_text(encoding="utf-8")):
+        raise ValueError(f"{path} has calls that were never published")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(published.text, encoding="utf-8")
     entries = ledger.read(path)

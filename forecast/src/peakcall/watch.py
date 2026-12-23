@@ -3,6 +3,7 @@ from typing import Any
 
 import pandas as pd
 
+from peakcall.live import EARLIEST_HOUR
 from peakcall.tables import ONE_DAY, ZONE
 
 CALLS_COMPARED = 30
@@ -16,9 +17,11 @@ class NeedsAttentionError(Exception):
 
 
 def check_call_is_out(calls: Sequence[dict[str, Any]], now: pd.Timestamp) -> None:
-    tomorrow = f"{now.tz_convert(ZONE).tz_localize(None) + ONE_DAY:%Y-%m-%d}"
-    if not calls or calls[-1]["day"] != tomorrow:
-        raise NeedsAttentionError(f"no call was published for {tomorrow}")
+    # GitHub can start this late. Until calls open again, the latest one due is still last evening's.
+    last_evening = now.tz_convert(ZONE).tz_localize(None) - pd.Timedelta(hours=EARLIEST_HOUR)
+    due = f"{last_evening + ONE_DAY:%Y-%m-%d}"
+    if not calls or calls[-1]["day"] != due:
+        raise NeedsAttentionError(f"no call was published for {due}")
 
 
 def check_for_drift(calls: Sequence[dict[str, Any]], actual_peak: pd.Series) -> None:
