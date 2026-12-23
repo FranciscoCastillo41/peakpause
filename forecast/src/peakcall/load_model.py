@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -9,20 +9,25 @@ FORECAST_DAYS = 6
 LEADS = range(1, FORECAST_DAYS + 1)
 WEATHER_FEATURES = ["temp", "temp_week", "last_temp", "temp_mean", "temp_max", "temp_min", "temp_change"]
 CALENDAR_FEATURES = ["hour", "weekday", "day_of_year", "holiday"]
-FEATURES = [*WEATHER_FEATURES, *CALENDAR_FEATURES, "last_load", "lead"]
+ALWAYS_KNOWN = [*WEATHER_FEATURES, *CALENDAR_FEATURES, "last_load", "lead"]
+FEATURES = [*ALWAYS_KNOWN, "ercot"]
 
 
 @dataclass(frozen=True)
 class Inputs:
-    """Day-by-hour tables. `temps[0]` is measured weather, `temps[k]` the forecast made for k days ahead."""
+    """Day-by-hour tables. `temps[0]` is measured weather, `temps[k]` the forecast made for k days ahead.
+
+    `ercot` is ERCOT's own demand forecast, published the afternoon before each day.
+    """
 
     load: pd.DataFrame
     temps: dict[int, pd.DataFrame]
+    ercot: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=range(24), dtype=float))
 
 
 def build_rows(inputs: Inputs) -> pd.DataFrame:
     rows = pd.concat([_rows_for_lead(inputs, lead) for lead in LEADS])
-    return rows.dropna(subset=["base", *FEATURES])
+    return rows.dropna(subset=["base", *ALWAYS_KNOWN])
 
 
 def fit(rows: pd.DataFrame) -> HistGradientBoostingRegressor:
@@ -54,6 +59,9 @@ def _rows_for_lead(inputs: Inputs, lead: int) -> pd.DataFrame:
     rows["temp_week"] = last_known(measured.rolling(7).mean())
     rows["temp_change"] = rows["temp"] - rows["temp_week"]
     rows["lead"] = lead
+    # Only tomorrow's forecast is archived. The model takes the empty column as "not known" for later days.
+    ercot = inputs.ercot.reindex(forecast.index if lead == 1 else [])
+    rows["ercot"] = _by_day_and_hour(ercot) / rows["base"] - 1
     _add_day_features(rows, forecast)
     # Predicting a ratio to recent demand lets the model follow growth beyond what it was trained on.
     rows["ratio"] = _by_day_and_hour(load.reindex(forecast.index)) / rows["base"] - 1

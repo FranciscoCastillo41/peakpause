@@ -49,6 +49,21 @@ def test_hours_that_have_not_happened_are_not_zero() -> None:
     assert (len(actual), len(forecast)) == (1, 2)
 
 
+def test_eias_web_page_for_a_missing_file_counts_as_not_published() -> None:
+    with pytest.raises(sources.NotPublishedError):
+        sources.keep_ercot_day_ahead("<!doctype html>\n<html>\n<title>EIA</title>\n</html>\n")
+
+
+def test_ercots_archived_forecast_is_kept_by_the_start_of_each_hour() -> None:
+    header = "Balancing Authority,UTC Time at End of Hour,Demand (MW),Demand Forecast (MW)\n"
+    text = (
+        header
+        + 'CISO,1/1/2026 7:00:00 AM,1,2\nERCO,1/1/2026 7:00:00 AM,1,"47,036"\nERCO,1/1/2026 8:00:00 AM,1,\n'
+    )
+    forecast = sources.read_ercot_day_ahead(sources.keep_ercot_day_ahead(text))
+    assert forecast.to_dict() == {pd.Timestamp("2026-01-01 06:00", tz="UTC"): 47036.0}
+
+
 def _weather(temperatures: Sequence[Sequence[float | None]]) -> str:
     times = ["2026-01-01T00:00", "2026-01-01T01:00"]
     names = ["temperature_2m", *(f"temperature_2m_previous_day{k}" for k in range(1, 8))]

@@ -5,7 +5,7 @@ import pandas as pd
 
 from peakcall import sources
 from peakcall.load_model import LEADS, Inputs
-from peakcall.tables import day_by_hour
+from peakcall.tables import ONE_DAY, day_by_hour, on_day
 
 # Calls are made at 18:00 at the earliest, and a weather run takes some hours to publish. A forecast
 # "from k days before" 13:00 tomorrow could have come out after the call, so later hours use one a day older.
@@ -17,12 +17,26 @@ class Demand:
     actual: pd.Series
     ercot_today: pd.Series
     ercot_week: pd.Series
+    ercot_day_ahead: pd.Series
 
 
 def load_demand(folder: Path) -> Demand:
     actual, ercot_today = sources.read_actuals_and_forecast((folder / "today.csv").read_text())
     ercot_week = sources.read_ercot_forecast((folder / "ercot_forecast.csv").read_text())
-    return Demand(load_history(folder).combine_first(actual), ercot_today, ercot_week)
+    history = load_history(folder).combine_first(actual)
+    return Demand(history, ercot_today, ercot_week, load_ercot_day_ahead(folder))
+
+
+def load_ercot_day_ahead(folder: Path) -> pd.Series:
+    archived = [
+        sources.read_ercot_day_ahead(path.read_text())
+        for path in _matching_files(folder / "ercot_day_ahead", "*.csv")
+    ]
+    recent = [
+        on_day(sources.read_ercot_forecast(path.read_text()), pd.Timestamp(path.stem) + ONE_DAY)
+        for path in _matching_files(folder / "ercot_afternoon", "*.csv")
+    ]
+    return pd.concat(archived).sort_index().combine_first(pd.concat(recent).sort_index())
 
 
 def load_history(folder: Path) -> pd.Series:
@@ -45,9 +59,12 @@ def load_weather(folder: Path) -> pd.DataFrame:
     return hours[~hours.index.duplicated(keep="last")]
 
 
-def build_inputs(load: pd.Series, temperature: pd.DataFrame) -> Inputs:
+def build_inputs(load: pd.Series, temperature: pd.DataFrame, ercot: pd.Series | None = None) -> Inputs:
     by_age = {age: day_by_hour(temperature[age]) for age in sources.TEMPERATURE_BY_AGE}
-    return Inputs(load=day_by_hour(load), temps={0: by_age[0]} | _known_at_call(by_age))
+    temps = {0: by_age[0]} | _known_at_call(by_age)
+    if ercot is None:
+        return Inputs(day_by_hour(load), temps)
+    return Inputs(day_by_hour(load), temps, day_by_hour(ercot))
 
 
 def _known_at_call(by_age: dict[int, pd.DataFrame]) -> dict[int, pd.DataFrame]:
