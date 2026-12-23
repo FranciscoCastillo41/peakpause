@@ -1,0 +1,28 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+:focus-visible {
+  outline: var(--line-strong) solid var(--accent);
+  outline-offset: var(--line-strong);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2lh;
+}

@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(oklch(98.5% 0.002 85deg), oklch(17% 0.004 85deg));
+  --surface: light-dark(oklch(100% 0 0deg), oklch(20.5% 0.004 85deg));
+  --hover: light-dark(oklch(95.5% 0.003 85deg), oklch(25% 0.004 85deg));
+  --hairline: light-dark(oklch(90.5% 0.004 85deg), oklch(28.5% 0.004 85deg));
+  --control: light-dark(oklch(58% 0.005 85deg), oklch(56% 0.004 85deg));
+  --ink: light-dark(oklch(23% 0.005 85deg), oklch(95% 0.004 85deg));
+  --ink-muted: light-dark(oklch(44% 0.005 85deg), oklch(74% 0.004 85deg));
+  --accent: light-dark(oklch(47% 0.12 255deg), oklch(76% 0.1 255deg));
+  --on-accent: light-dark(oklch(99% 0 0deg), oklch(17% 0.01 255deg));
+  --problem: light-dark(oklch(50% 0.18 27deg), oklch(74% 0.14 27deg));
+
+  --font: 'Inter Variable', system-ui, sans-serif;
+  --weight-medium: 510;
+  --weight-semibold: 590;
+
+  --text-caption: 0.8125rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+  --text-heading: 1.75rem;
+  --text-display: clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem);
+  --leading-tight: 1.15;
+  --leading-body: 1.55;
+  --tracking-display: -0.022em;
+  --measure: 66ch;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-20: 5rem;
+
+  --page: 64rem;
+  --target: 2.75rem;
+  --icon: 1rem;
+  --line: 1px;
+  --line-strong: 2px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --fast: 100ms;
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+  }
+}
