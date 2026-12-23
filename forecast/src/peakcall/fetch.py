@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from peakcall.sources import CITIES, TEMPERATURE_BY_AGE
+from peakcall.sources import CITIES, TEMPERATURE_BY_AGE, NotPublishedError, keep_ercot_day_ahead
 from peakcall.tables import ZONE
 
 LOAD_PAGE = "https://www.ercot.com/gridinfo/load/load_hist"
@@ -26,6 +26,14 @@ FIRST_WEATHER_MONTH = "2021-01"
 FORECAST_HORIZON = pd.Timedelta(days=9)
 ARCHIVE_DELAY = pd.Timedelta(days=5)
 
+# EIA archives the forecast that ERCOT published at 14:30 the day before. Its values match that report
+# and no other, so live calls have to read the same one.
+EIA_FILE = "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_{year}_{half}.csv"
+FIRST_EIA_YEAR = 2021
+AFTERNOON_REPORT = "14:30"
+# ERCOT lists a week of reports, so the running EIA file may lag by a few days.
+EIA_REFRESH = pd.Timedelta(days=3)
+
 TRIES = 8
 MAX_BYTES = 50_000_000
 
@@ -37,6 +45,7 @@ def fetch_all(folder: Path) -> None:
     fetch_yearly_load(folder, now)
     fetch_daily_actuals(folder)
     fetch_weather(folder, now)
+    fetch_ercot_day_ahead(folder, now)
     fetch_latest_reports(folder)
 
 
@@ -67,6 +76,34 @@ def fetch_latest_reports(folder: Path) -> None:
         _save(folder / name, _download_report(newest))
 
 
+def fetch_ercot_day_ahead(folder: Path, now: pd.Timestamp) -> None:
+    halves = pd.period_range(f"{FIRST_EIA_YEAR}-01", now.tz_localize(None), freq="6M")
+    for half in halves:
+        target = folder / "ercot_day_ahead" / f"{half}.csv"
+        try:
+            _fetch_eia_half(target, half, now)
+        except (requests.RequestException, NotPublishedError) as error:
+            # A new half-year's file starts late, and an older copy only lacks its last few days.
+            if half != halves[-1] and not target.exists():
+                raise
+            log.warning("no new EIA file for the half-year from %s: %s", half, type(error).__name__)
+    for published, document in _list_reports(SEVEN_DAY_FORECAST):
+        target = folder / "ercot_afternoon" / f"{published[:10]}.csv"
+        if published[11:16] == AFTERNOON_REPORT and not target.exists():
+            _save(target, _download_report(document))
+
+
+def _fetch_eia_half(target: Path, half: pd.Period, now: pd.Timestamp) -> None:
+    if _is_complete(target, half) or _is_fresh(target, now):
+        return
+    url = EIA_FILE.format(year=half.year, half="Jan_Jun" if half.month == 1 else "Jul_Dec")
+    _save(target, keep_ercot_day_ahead(_download(url).decode("utf-8-sig")).encode())
+
+
+def _is_fresh(file: Path, now: pd.Timestamp) -> bool:
+    return file.exists() and pd.Timestamp(file.stat().st_mtime, unit="s", tz="UTC") > now - EIA_REFRESH
+
+
 def fetch_weather(folder: Path, now: pd.Timestamp) -> None:
     today = now.tz_convert("UTC").tz_localize(None).normalize()
     this_month = today.to_period("M")
@@ -77,9 +114,9 @@ def fetch_weather(folder: Path, now: pd.Timestamp) -> None:
             _save(target, _download(WEATHER, _weather_query(month.start_time, end)))
 
 
-def _is_complete(file: Path, month: pd.Period) -> bool:
-    # A copy saved before the month was archived has holes in it.
-    archived = month.end_time + ARCHIVE_DELAY
+def _is_complete(file: Path, period: pd.Period) -> bool:
+    # A copy saved before the period was archived has holes in it.
+    archived = period.end_time + ARCHIVE_DELAY
     return file.exists() and pd.Timestamp(file.stat().st_mtime, unit="s") > archived
 
 

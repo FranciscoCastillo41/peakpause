@@ -70,6 +70,27 @@ def read_ercot_forecast(text: str) -> pd.Series:
     return _sorted({_hour_start(r["DeliveryDate"], r): float(r["SystemTotal"]) for r in in_use})
 
 
+class NotPublishedError(Exception):
+    pass
+
+
+def keep_ercot_day_ahead(text: str) -> str:
+    """Cut the national file down to the two columns about ERCOT that are used here."""
+    # For a file that doesn't exist yet, EIA answers with a web page instead of an error.
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Balancing Authority") == "ERCO"]
+    if not rows:
+        raise NotPublishedError("EIA's answer has no rows for ERCOT")
+    columns = ["UTC Time at End of Hour", "Demand Forecast (MW)"]
+    return pd.DataFrame(rows)[columns].to_csv(index=False)
+
+
+def read_ercot_day_ahead(text: str) -> pd.Series:
+    frame = pd.read_csv(io.StringIO(text), thousands=",")
+    ends = pd.to_datetime(frame["UTC Time at End of Hour"], format="mixed", utc=True)
+    hours = pd.DatetimeIndex(ends) - pd.Timedelta(hours=1)
+    return pd.Series(frame["Demand Forecast (MW)"].to_numpy(np.float64), index=hours).dropna()
+
+
 def read_weather(text: str) -> pd.DataFrame:
     """City average. Column 0 is the newest estimate of each hour, column k the forecast k days before."""
     cities = [place["hourly"] for place in json.loads(text)]

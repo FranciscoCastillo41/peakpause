@@ -7,13 +7,14 @@ from peakcall import load_model, policy
 from peakcall.correction import fit_shift
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
-from peakcall.policy import Site
+from peakcall.policy import SimpleRule, Site
 from peakcall.tables import daily_peak, values_on
 
 FIRST_FORECAST_MONTH = pd.Period("2022-04", "M")
 FIRST_REPLAY_MONTH = pd.Period("2022-08", "M")
 PAUSE_COSTS = (40, 100, 250, 500)
-RULE_SETTINGS = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04)
+RULES = [SimpleRule(percent / 100, first_day) for percent in range(92, 111) for first_day in range(1, 6)]
+RESAMPLES = 20_000
 CHANCE_BINS = [0, 0.02, 0.05, 0.1, 0.2, 0.4, 1.0]
 
 
@@ -69,6 +70,18 @@ def _judge(load: pd.DataFrame, day: pd.Timestamp) -> dict[str, Any]:
     }
 
 
+def add_ercot_forecast(days: pd.DataFrame, ercot: pd.DataFrame) -> pd.DataFrame:
+    """What ERCOT's own forecast said the afternoon before. Days it is missing for never lead to a pause."""
+    table = ercot.reindex(days.index)
+    starts = [policy.ercot_rule_window_start(row) for row in table.fillna(0).to_numpy(np.float64)]
+    covered = [
+        policy.window_covers(start, policy.WINDOW_HOURS, hour)
+        for start, hour in zip(starts, days["highest_hour"], strict=True)
+    ]
+    peak = table.max(axis=1, skipna=False)
+    return days.assign(ercot_peak=peak, ercot_in_window=days["is_peak"] & np.array(covered))
+
+
 def chance_shift(raw: pd.DataFrame) -> float:
     return round(fit_shift(raw["chance"].to_numpy(np.float64), int(raw["is_peak"].sum())), 3)
 
@@ -87,36 +100,83 @@ def summarise(days: pd.DataFrame, peak_value_per_mw: float) -> dict[str, Any]:
         "first_day": f"{days.index[0]:%Y-%m-%d}",
         "last_day": f"{days.index[-1]:%Y-%m-%d}",
         "peak_value_per_mw": peak_value_per_mw,
-        "day_ahead_peak_error": round(
-            float((days["forecast_peak"] / days["actual_peak"] - 1).abs().mean()), 4
-        ),
+        "day_ahead_peak_error": _peak_error(days, "forecast_peak"),
+        "ercot_day_ahead_peak_error": _peak_error(days, "ercot_peak"),
         "window_hit_rate_on_peak_days": round(float(days["in_window"].sum() / days["is_peak"].sum()), 3),
         "brier": round(float(((days["chance"] - days["is_peak"]) ** 2).mean()), 4),
         "peaks_expected": round(float(days["chance"].sum()), 1),
         "calibration": _calibrate(days),
+        "lead_over_ercot_rule": [
+            _lead_over_ercot_rule(days, Site(peak_value_per_mw, c)) for c in PAUSE_COSTS
+        ],
         "policies": policies,
     }
 
 
+def _peak_error(days: pd.DataFrame, forecast: str) -> float:
+    return round(float((days[forecast] / days["actual_peak"] - 1).abs().mean()), 4)
+
+
 def _compare_methods(days: pd.DataFrame, site: Site, years: float) -> list[dict[str, Any]]:
-    ours = pd.Series([policy.should_pause(float(c), site) for c in days["chance"]], index=days.index)
-    # The rule gets its best setting for each cost, picked with hindsight, so the comparison favours it.
-    rules = {setting: days["forecast_peak"] >= setting * days["month_high"] for setting in RULE_SETTINGS}
-    best = max(rules, key=lambda setting: _net_dollars(days, rules[setting], site))
+    ours = _our_pauses(days, site)
+    rule, rule_pauses = _best_rule(days, "forecast_peak", days["in_window"], site)
+    ercot_rule, ercot_rule_pauses = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
+    methods = {
+        "forecast": (ours, days["in_window"]),
+        str(rule): (rule_pauses, days["in_window"]),
+        f"ERCOT's forecast with a {ercot_rule}": (ercot_rule_pauses, days["ercot_in_window"]),
+    }
     return [
         {
             "pause_cost_per_mwh": site.pause_cost_per_mwh,
             "method": method,
-            "peaks_caught": int((days["in_window"] & pauses).sum()),
+            "peaks_caught": int((in_window & pauses).sum()),
             "hours_paused_per_year": round(float(pauses.sum() * policy.WINDOW_HOURS / years)),
-            "net_dollars_per_mw_year": round(_net_dollars(days, pauses, site) / years),
+            "net_dollars_per_mw_year": round(_net_dollars(pauses, in_window, site) / years),
         }
-        for method, pauses in (("forecast", ours), (f"simple rule at {best:.0%}", rules[best]))
+        for method, (pauses, in_window) in methods.items()
     ]
 
 
-def _net_dollars(days: pd.DataFrame, pauses: pd.Series, site: Site) -> float:
-    saved = site.peak_value_per_mw * (days["in_window"] & pauses).sum()
+def _our_pauses(days: pd.DataFrame, site: Site) -> pd.Series:
+    return pd.Series([policy.should_pause(float(c), site) for c in days["chance"]], index=days.index)
+
+
+def _lead_over_ercot_rule(days: pd.DataFrame, site: Site) -> dict[str, Any]:
+    """The range the lead falls in for 90% of random redraws of the months. Across zero, it may be luck."""
+    _, rule = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
+    month = pd.DatetimeIndex(days.index).to_period("M")
+    leads = np.array(
+        [
+            _net_dollars(_our_pauses(group, site), group["in_window"], site)
+            - _net_dollars(rule[group.index], group["ercot_in_window"], site)
+            for _, group in days.groupby(month)
+        ]
+    )
+    redraws = np.random.default_rng(0).choice(leads, (RESAMPLES, len(leads))).mean(axis=1)
+    low, high = np.quantile(redraws * 12, [0.05, 0.95])
+    return {
+        "pause_cost_per_mwh": site.pause_cost_per_mwh,
+        "net_dollars_per_mw_year": round(float(leads.mean() * 12)),
+        "range_90": [round(float(low)), round(float(high))],
+    }
+
+
+def _best_rule(
+    days: pd.DataFrame, forecast: str, in_window: pd.Series, site: Site
+) -> tuple[SimpleRule, pd.Series]:
+    # A rule gets its best setting for each cost, picked with hindsight, so the comparison favours it.
+    day_of_month = pd.DatetimeIndex(days.index).day
+    pauses = {
+        rule: (days[forecast] >= rule.closeness * days["month_high"]) & (day_of_month >= rule.first_day)
+        for rule in RULES
+    }
+    best = max(pauses, key=lambda rule: _net_dollars(pauses[rule], in_window, site))
+    return best, pauses[best]
+
+
+def _net_dollars(pauses: pd.Series, in_window: pd.Series, site: Site) -> float:
+    saved = site.peak_value_per_mw * (in_window & pauses).sum()
     return float(saved - site.pause_cost_per_mw * pauses.sum())
 
 

@@ -101,10 +101,12 @@ def _score(args: argparse.Namespace) -> None:
 
 
 def _backtest(args: argparse.Namespace) -> None:
-    inputs = store.build_inputs(store.load_history(args.data), store.load_weather(args.data))
+    inputs = store.build_inputs(
+        store.load_history(args.data), store.load_weather(args.data), store.load_ercot_day_ahead(args.data)
+    )
     forecasts = backtest.walk_forward(inputs, args.last)
     raw = backtest.replay(forecasts, inputs.load, backtest.FIRST_REPLAY_MONTH, args.last)
-    scored = correct_by_month(raw)[args.first.start_time :]
+    scored = backtest.add_ercot_forecast(correct_by_month(raw)[args.first.start_time :], inputs.ercot)
     correction = {
         "chance_shift": backtest.chance_shift(raw),
         "peaks_expected_uncorrected": round(float(raw.loc[scored.index, "chance"].sum()), 1),

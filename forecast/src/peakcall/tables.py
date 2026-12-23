@@ -20,6 +20,11 @@ def day_by_hour(hourly: pd.Series) -> pd.DataFrame:
     return filled.dropna().asfreq("D")
 
 
+def on_day(hourly: pd.Series, day: pd.Timestamp) -> pd.Series:
+    local = pd.DatetimeIndex(hourly.index).tz_convert(ZONE).tz_localize(None)
+    return hourly[local.normalize() == day]
+
+
 def values_on(table: pd.DataFrame, day: pd.Timestamp) -> Floats:
     return table.loc[[day]].to_numpy(dtype=np.float64)[0]
 

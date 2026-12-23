@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+import requests
 
 from peakcall import fetch
 
@@ -77,3 +78,46 @@ def test_an_unexpected_archive_is_refused(monkeypatch: pytest.MonkeyPatch, tmp_p
     monkeypatch.setattr(fetch, "_download", answers.__getitem__)
     with pytest.raises(ValueError, match=r"expected one \.xlsx"):
         fetch.fetch_yearly_load(tmp_path, NOW)
+
+
+def _answer_listing(monkeypatch: pytest.MonkeyPatch, reports: list[tuple[str, str]]) -> None:
+    def answer(_report: int) -> list[tuple[str, str]]:
+        return reports
+
+    monkeypatch.setattr(fetch, "_list_reports", answer)
+
+
+def _find_everything(_target: Path, _half: pd.Period, _now: pd.Timestamp) -> None:
+    pass
+
+
+def test_only_ercots_afternoon_report_is_kept(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    reports = [(f"2027-01-06T{time}:00-06:00", time) for time in ("15:30", "14:30", "13:30")]
+    _answer_listing(monkeypatch, reports)
+    monkeypatch.setattr(fetch, "_download_report", str.encode)
+    monkeypatch.setattr(fetch, "_fetch_eia_half", _find_everything)
+    fetch.fetch_ercot_day_ahead(tmp_path, NOW)
+    kept = {path.name: path.read_text() for path in (tmp_path / "ercot_afternoon").iterdir()}
+    assert kept == {"2027-01-06.csv": "14:30"}
+
+
+def test_only_the_newest_archive_file_may_be_missing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def fail_for(*halves: str) -> None:
+        def fetch_half(_target: Path, half: pd.Period, _now: pd.Timestamp) -> None:
+            if str(half) in halves:
+                raise requests.ConnectionError
+
+        monkeypatch.setattr(fetch, "_fetch_eia_half", fetch_half)
+
+    _answer_listing(monkeypatch, [])
+    new_year = pd.Timestamp("2022-01-01 19:00", tz="America/Chicago")
+    fail_for("2022-01")
+    fetch.fetch_ercot_day_ahead(tmp_path, new_year)
+    fail_for("2021-07")
+    with pytest.raises(requests.ConnectionError):
+        fetch.fetch_ercot_day_ahead(tmp_path, new_year)
+
+    older_copy = tmp_path / "ercot_day_ahead" / "2021-07.csv"
+    older_copy.parent.mkdir(parents=True)
+    older_copy.touch()
+    fetch.fetch_ercot_day_ahead(tmp_path, new_year)
