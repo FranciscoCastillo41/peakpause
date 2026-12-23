@@ -1,5 +1,17 @@
 [
   { "name": "JavaScript", "path": "dist/assets/*.js", "limit": "90 kB", "gzip": true },
   { "name": "CSS", "path": "dist/assets/*.css", "limit": "8 kB", "gzip": true },
-  { "name": "Page HTML", "path": "dist/*.html", "limit": "20 kB", "gzip": true }
+  { "name": "Page HTML", "path": "dist/*.html", "limit": "20 kB", "gzip": true },
+  {
+    "name": "Record of every day",
+    "path": "dist/data/record.json",
+    "limit": "25 kB",
+    "gzip": true
+  },
+  {
+    "name": "Hours of the first month",
+    "path": "dist/data/months/2026-08.json",
+    "limit": "6 kB",
+    "gzip": true
+  }
 ]
