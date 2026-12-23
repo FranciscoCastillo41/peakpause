@@ -1,0 +1,104 @@
+{
+  "months": 45,
+  "skipped_months": [
+    "2023-12",
+    "2024-01"
+  ],
+  "first_day": "2023-01-01",
+  "last_day": "2026-11-30",
+  "peak_value_per_mw": 6260.84,
+  "day_ahead_peak_error": 0.0312,
+  "window_hit_rate_on_peak_days": 0.844,
+  "brier": 0.0261,
+  "peaks_expected": 61.1,
+  "calibration": [
+    {
+      "days": 936,
+      "said": 0.003,
+      "was": 0.003
+    },
+    {
+      "days": 139,
+      "said": 0.033,
+      "was": 0.022
+    },
+    {
+      "days": 99,
+      "said": 0.073,
+      "was": 0.061
+    },
+    {
+      "days": 110,
+      "said": 0.141,
+      "was": 0.091
+    },
+    {
+      "days": 53,
+      "said": 0.27,
+      "was": 0.151
+    },
+    {
+      "days": 31,
+      "said": 0.539,
+      "was": 0.484
+    }
+  ],
+  "policies": [
+    {
+      "pause_cost_per_mwh": 40,
+      "method": "forecast",
+      "peaks_caught": 36,
+      "hours_paused_per_year": 247,
+      "net_dollars_per_mw_year": 50227
+    },
+    {
+      "pause_cost_per_mwh": 40,
+      "method": "simple rule at 96%",
+      "peaks_caught": 37,
+      "hours_paused_per_year": 289,
+      "net_dollars_per_mw_year": 50211
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "forecast",
+      "peaks_caught": 34,
+      "hours_paused_per_year": 179,
+      "net_dollars_per_mw_year": 38898
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "simple rule at 96%",
+      "peaks_caught": 37,
+      "hours_paused_per_year": 289,
+      "net_dollars_per_mw_year": 32867
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "method": "forecast",
+      "peaks_caught": 29,
+      "hours_paused_per_year": 110,
+      "net_dollars_per_mw_year": 20950
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "method": "simple rule at 104%",
+      "peaks_caught": 13,
+      "hours_paused_per_year": 61,
+      "net_dollars_per_mw_year": 6504
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "method": "forecast",
+      "peaks_caught": 20,
+      "hours_paused_per_year": 49,
+      "net_dollars_per_mw_year": 8858
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "method": "simple rule at 104%",
+      "peaks_caught": 13,
+      "hours_paused_per_year": 61,
+      "net_dollars_per_mw_year": -8696
+    }
+  ]
+}

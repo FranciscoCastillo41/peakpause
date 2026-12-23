@@ -1,0 +1,66 @@
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from peakcall import sources
+from peakcall.load_model import LEADS, Inputs
+from peakcall.tables import day_by_hour
+
+# Calls are made at 18:00 at the earliest, and a weather run takes some hours to publish. A forecast
+# "from k days before" 13:00 tomorrow could have come out after the call, so later hours use one a day older.
+LAST_HOUR_KNOWN_AT_CALL = 12
+
+
+@dataclass(frozen=True)
+class Demand:
+    actual: pd.Series
+    ercot_today: pd.Series
+    ercot_week: pd.Series
+
+
+def load_demand(folder: Path) -> Demand:
+    actual, ercot_today = sources.read_actuals_and_forecast((folder / "today.csv").read_text())
+    ercot_week = sources.read_ercot_forecast((folder / "ercot_forecast.csv").read_text())
+    return Demand(load_history(folder).combine_first(actual), ercot_today, ercot_week)
+
+
+def load_history(folder: Path) -> pd.Series:
+    yearly = [sources.read_yearly_load(path) for path in _matching_files(folder, "Native_Load_*.xlsx")]
+    daily = [
+        sources.read_daily_actuals(path.read_text()) for path in _matching_files(folder / "daily", "*.csv")
+    ]
+    # Yearly files are settled, so they win where both cover an hour.
+    return pd.concat(yearly).sort_index().combine_first(pd.concat(daily).sort_index())
+
+
+def load_weather(folder: Path) -> pd.DataFrame:
+    months = [
+        sources.read_weather(path.read_text()) for path in _matching_files(folder / "weather", "*.json")
+    ]
+    hours = pd.concat(months)
+    # A running month's file reaches into the next month, whose own file is newer.
+    return hours[~hours.index.duplicated(keep="last")]
+
+
+def build_inputs(load: pd.Series, temperature: pd.DataFrame) -> Inputs:
+    by_age = {age: day_by_hour(temperature[age]) for age in sources.TEMPERATURE_BY_AGE}
+    return Inputs(load=day_by_hour(load), temps={0: by_age[0]} | _known_at_call(by_age))
+
+
+def _known_at_call(by_age: dict[int, pd.DataFrame]) -> dict[int, pd.DataFrame]:
+    known: dict[int, pd.DataFrame] = {}
+    for lead in LEADS:
+        known[lead] = by_age[lead].copy()
+        known[lead].loc[:, LAST_HOUR_KNOWN_AT_CALL + 1 :] = by_age[lead + 1].loc[
+            :, LAST_HOUR_KNOWN_AT_CALL + 1 :
+        ]
+        known[lead] = known[lead].dropna()
+    return known
+
+
+def _matching_files(folder: Path, pattern: str) -> list[Path]:
+    files = sorted(folder.glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"nothing matches {pattern} in {folder}, run `peakcall fetch` first")
+    return files
