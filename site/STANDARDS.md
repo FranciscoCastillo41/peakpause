@@ -26,7 +26,9 @@ The ideas come from [Linear's](https://linear.app/now/behind-the-latest-design-r
 | Motion is short and consistent                         | 200 ms at most, and none for people who ask for less motion                                  | `tokens.test.ts`, `page.spec.ts` |
 | Fewer icons, smaller                                   | An icon only where it carries meaning, always beside its word                                | A person                         |
 
-Two things we don't copy, because Linear is an app people use all day and this is a page people open once on a phone: dense 13px text and keyboard shortcuts. Body text is 16px and controls are at least 44px.
+Heading sizes, weights, corners and motion follow what Linear's home page used on 2026-12-23: a 44px headline at weight 590, 6 and 8px corners, mostly 100 to 160 ms. We don't copy its weight: that page loads over 1 MB of compressed JavaScript.
+
+Two more things we don't copy, because Linear is an app people use all day and this is a page people open once on a phone: dense 13px text and keyboard shortcuts. Body text is 16px and controls are at least 44px.
 
 ## Honesty
 
