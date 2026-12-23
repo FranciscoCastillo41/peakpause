@@ -14,6 +14,10 @@
   transition: background-color var(--fast) var(--ease);
 }
 
+.tile:active {
+  background: var(--selected);
+}
+
 .name {
   color: var(--ink-muted);
   font-size: var(--text-small);
@@ -30,35 +34,17 @@
   overflow: visible;
 }
 
-.off {
-  fill: var(--range);
-}
-
+.off,
 .path {
   fill: none;
   stroke: var(--ink-faint);
-  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
-.caught {
-  fill: var(--ink);
+.off {
+  stroke-width: var(--line-meter);
 }
 
-.ran {
-  stroke: var(--miss);
-  stroke-width: var(--line-strong);
-  stroke-linecap: round;
-}
-
-.wrong {
-  fill: var(--miss);
-}
-
-.outcome {
-  min-height: 1lh;
-  color: var(--ink-muted);
-  font-size: var(--text-small);
-  line-height: var(--leading-small);
-  white-space: nowrap;
+.path {
+  stroke-linejoin: round;
 }

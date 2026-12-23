@@ -7,11 +7,11 @@
 
 .tomorrow {
   fill: var(--selected);
-  transition: x var(--slow) var(--ease);
 }
 
 .pointed {
-  fill: var(--hover);
+  fill: var(--ink);
+  opacity: 0.06;
 }
 
 .line {

@@ -9,6 +9,7 @@
   background: none;
   color: var(--ink-muted);
   cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
 }
 
 .button:hover {
@@ -21,12 +22,6 @@
   pointer-events: none;
 }
 
-.button svg {
-  width: var(--icon);
-  height: var(--icon);
-  fill: none;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: var(--line-chart);
+.button:active {
+  background: var(--selected);
 }

@@ -5,9 +5,11 @@ type Props = { title: string; lead?: ReactNode; children?: ReactNode };
 
 export function Section({ title, lead, children }: Props) {
   return (
-    <section>
-      <h2 className={css.title}>{title}</h2>
-      {lead && <p className={css.lead}>{lead}</p>}
+    <section className={css.section}>
+      <header className={css.header}>
+        <h2 className={css.title}>{title}</h2>
+        {lead && <p className={css.lead}>{lead}</p>}
+      </header>
       {children}
     </section>
   );

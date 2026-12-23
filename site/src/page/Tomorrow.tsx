@@ -54,13 +54,18 @@ export function Tomorrow({ evening, site, playing, onReplay, onSite, onDay, onSt
         onPoint={setPointed}
         onDay={onDay}
       />
-      <Worth day={day} site={site} onChange={onSite} />
-      <Hours
-        start={day.start}
-        forecast={hoursOn(hours, day.date).forecast}
-        paused={paused}
-        past={over ? { day: seen, actual: hoursOn(hours, seen.date).actual } : null}
-      />
+      <div className={css.worth}>
+        <Worth day={day} site={site} onChange={onSite} />
+      </div>
+      <div className={css.hours}>
+        <Hours
+          start={day.start}
+          forecast={hoursOn(hours, day.date).forecast}
+          paused={paused}
+          past={over ? { day: seen, actual: hoursOn(hours, seen.date).actual } : null}
+          playing={playing}
+        />
+      </div>
       <After
         day={day}
         result={monthResult(month, site)}

@@ -1,16 +1,25 @@
-import type { DayHours } from '../data/hours.ts';
-import type { Day } from '../data/record.ts';
-
-export type Scale = (gigawatts: number) => number;
+export type Scale = (value: number) => number;
 
 export const share = (part: number) => `${part * 100}%`;
 export const gigawatts = (value: number) => value.toFixed(1);
 export const slotCenter = (index: number, count: number) => share((index + 0.5) / count);
 
-export function raceScale(days: Day[], evenings: DayHours[]): Scale {
-  const ranges = evenings.flatMap(({ ahead, later }) => (later ? [...ahead, later] : ahead));
-  const drawn = [...days.map(({ peak }) => peak), ...ranges.flat()];
-  const [low, high] = [Math.min(...drawn), Math.max(...drawn)];
-  const pad = (high - low) * 0.08;
-  return (value) => (high + pad - value) / (high - low + pad * 2);
+export function padded(values: number[], room = 0.08): [low: number, high: number] {
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const pad = (high - low) * room;
+  return [low - pad, high + pad];
+}
+
+export const scaleBetween =
+  (low: number, high: number): Scale =>
+  (value) =>
+    (high - value) / (high - low);
+
+export function roundValues(low: number, high: number): number[] {
+  const step = [2, 5, 10, 20].find((each) => (high - low) / each <= 4.5) ?? 50;
+  const first = Math.ceil(low / step) * step;
+  return Array.from(
+    { length: Math.floor((high - first) / step) + 1 },
+    (_, at) => first + at * step,
+  );
 }

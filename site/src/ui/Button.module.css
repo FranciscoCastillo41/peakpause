@@ -1,25 +1,37 @@
+/* The button is as big as a finger needs. Its face keeps the size that looks right. */
 .button {
+  display: inline-grid;
+  align-items: center;
   height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-half);
+  height: var(--control-height);
   padding: 0 var(--space-2-half);
   border: var(--line) solid var(--control);
   border-radius: var(--radius-control);
-  background: var(--raised);
   font-weight: var(--weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
   transition: background-color var(--fast) var(--ease);
 }
 
-.button:hover {
+.quiet .face {
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+
+:where(.button):hover .face {
   background: var(--hover);
 }
 
-.button:active {
+:where(.button):active .face {
   background: var(--selected);
-}
-
-.quiet {
-  border-color: transparent;
-  background: none;
-  color: var(--ink-muted);
 }

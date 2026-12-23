@@ -1,9 +1,12 @@
 import type { Day, History } from '../data/record.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Headline } from '../ui/Headline.tsx';
+import { Key } from '../ui/Key.tsx';
+import { Rows } from '../ui/Rows.tsx';
 import { Section } from '../ui/Section.tsx';
-import { dollars } from '../ui/words.ts';
+import { dollars, signedDollars } from '../ui/words.ts';
 import { MonthTile } from './MonthTile.tsx';
+import { OutcomeMark } from './OutcomeMark.tsx';
 import { SiteSliders } from './SiteSliders.tsx';
 import css from './TrackRecord.module.css';
 import {
@@ -11,6 +14,9 @@ import {
   leadMayBeLuckBelow,
   monthResult,
   ourResult,
+  outcomeWords,
+  type MonthResult,
+  type Result,
   type Site,
 } from './policy.ts';
 
@@ -24,52 +30,88 @@ type Props = {
 export function TrackRecord({ history, site, onSite, onOpen }: Props) {
   const ours = ourResult(history, site.costPerMwh);
   const yearly = dollars(ours.dollarsAYear * site.megawatts);
+  const results = history.months.map((month) => monthResult(month, site));
   return (
     <div className={css.record}>
       <div className={css.top}>
         <Badge>Backtest</Badge>
-        <Headline then={`Worth ${yearly} a year, for ${Math.round(ours.hoursAYear)} hours off.`}>
+        <Headline
+          then={`Worth ${yearly} a\u00a0year, for ${Math.round(ours.hoursAYear)} hours off.`}
+        >
           {ours.caught} of {history.months.length} monthly peaks caught.
         </Headline>
-        <p className={css.legend}>
-          Each line is a month of daily demand, shaded days were switched off, and the mark is the
-          month&rsquo;s peak. Pick a month to see the call.
-        </p>
+        <Legend results={results} />
       </div>
-      <Years history={history} site={site} onOpen={onOpen} />
+      <Years results={results} site={site} onOpen={onOpen} />
       <div className={css.foot}>
-        <Section title="For your site">
-          <SiteSliders site={site} onChange={onSite} />
-        </Section>
-        <SimpleRule history={history} site={site} />
-        <Section
-          title="Not a fair test yet"
-          lead="This is a backtest, and the method was chosen while looking at these same months. Only live calls will settle it."
-        />
+        <div className={css.site}>
+          <Section title="For your site">
+            <Rows>
+              <SiteSliders
+                site={site}
+                onChange={onSite}
+                notes={{
+                  megawatts: `${dollars(ours.dollarsAYear)} a year for each MW`,
+                  costPerMwh: `Below $${leadMayBeLuckBelow}/MWh, our lead over a simple rule could be luck`,
+                }}
+              />
+            </Rows>
+          </Section>
+        </div>
+        <Comparison history={history} site={site} ours={ours} />
       </div>
     </div>
   );
 }
 
+const outcomes = ['caught', 'ran', 'wrongHours'] as const;
+
+function Legend({ results }: { results: MonthResult[] }) {
+  return (
+    <ul className={css.legend}>
+      {outcomes.map((outcome) => (
+        <li key={outcome}>
+          <OutcomeMark outcome={outcome} />
+          {outcomeWords[outcome]}{' '}
+          <span className={css.count}>
+            {results.filter((result) => result.outcome === outcome).length}
+          </span>
+        </li>
+      ))}
+      <li>
+        <Key
+          entries={[
+            ['line', 'Daily demand'],
+            ['off', 'Days switched off'],
+          ]}
+        />
+      </li>
+    </ul>
+  );
+}
+
 const monthNumbers = Array.from({ length: 12 }, (_, index) => index + 1);
 
-function Years({ history, site, onOpen }: Omit<Props, 'onSite'>) {
-  const years = [...Map.groupBy(history.months, ({ key }) => key.slice(0, 4))].toReversed();
+type YearsProps = Pick<Props, 'site' | 'onOpen'> & { results: MonthResult[] };
+
+function Years({ results, site, onOpen }: YearsProps) {
+  const years = [...Map.groupBy(results, ({ month }) => month.key.slice(0, 4))].toReversed();
   return (
     <div className={css.years}>
-      {years.map(([year, months]) => (
+      {years.map(([year, inYear]) => (
         <section key={year} className={css.year}>
-          <h2 className={css.name}>{year}</h2>
+          <h2 className={css.name}>
+            {year}{' '}
+            <span className={css.count}>
+              {inYear.filter(({ outcome }) => outcome === 'caught').length} of {inYear.length}
+            </span>
+          </h2>
           <ul className={css.months}>
             {monthNumbers.map((number) => {
-              const month = months.find(({ key }) => Number(key.slice(5)) === number);
-              return month ? (
+              const result = inYear.find(({ month }) => Number(month.key.slice(5)) === number);
+              return result ? (
                 <li key={number}>
-                  <MonthTile
-                    result={monthResult(month, site)}
-                    costPerMwh={site.costPerMwh}
-                    onOpen={onOpen}
-                  />
+                  <MonthTile result={result} costPerMwh={site.costPerMwh} onOpen={onOpen} />
                 </li>
               ) : (
                 <li key={number} className={css.empty} />
@@ -82,20 +124,44 @@ function Years({ history, site, onOpen }: Omit<Props, 'onSite'>) {
   );
 }
 
-function SimpleRule({ history, site }: Pick<Props, 'history' | 'site'>) {
+type ComparisonProps = Pick<Props, 'history' | 'site'> & { ours: Result };
+
+function Comparison({ history, site, ours }: ComparisonProps) {
   const rule = ercotRuleResult(history, site.costPerMwh);
-  const yearly = rule.dollarsAYear * site.megawatts;
-  const outcome = yearly < 0 ? `loses ${dollars(yearly)}` : `saves ${dollars(yearly)}`;
+  const rows = [
+    ['peakpause', 'Backtest, not live calls yet', ours],
+    ['A simple rule', 'Off when ERCOT’s forecast nears the month’s high', rule],
+  ] as const;
   return (
-    <Section
-      title="Against a simple rule"
-      lead={
-        <>
-          Switching off whenever ERCOT&rsquo;s own forecast nears the month&rsquo;s high, tuned in
-          hindsight, {outcome} a year with {rule.caught} caught.
-          {site.costPerMwh < leadMayBeLuckBelow && ' At this cost, our lead could be luck.'}
-        </>
-      }
-    />
+    <section className={css.against}>
+      <table className={css.table}>
+        <caption>Against a simple rule</caption>
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">Caught</th>
+            <th scope="col">Hours off</th>
+            <th scope="col">A year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, note, { caught, hoursAYear, dollarsAYear }]) => (
+            <tr key={name}>
+              <th scope="row">
+                {name}
+                <span className={css.note}>{note}</span>
+              </th>
+              <td>{caught}</td>
+              <td>{Math.round(hoursAYear)}</td>
+              <td>{signedDollars(dollarsAYear * site.megawatts)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={css.caution}>
+        The rule is tuned in hindsight, and our method was chosen while looking at these same
+        months. Only live calls will settle it.
+      </p>
+    </section>
   );
 }

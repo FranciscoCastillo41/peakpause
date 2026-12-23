@@ -1,5 +1,5 @@
-import { useId } from 'react';
 import css from './Slider.module.css';
+import { useDrag } from './useDrag.ts';
 
 type Props = {
   label: string;
@@ -13,29 +13,29 @@ type Props = {
 };
 
 export function Slider({ label, text, mark, onChange, ...range }: Props) {
-  const id = useId();
-  const along = (value: number) => `${((value - range.min) / (range.max - range.min)) * 100}%`;
+  const { min, max, step, value } = range;
+  const along = (at: number) => `${((at - min) / (max - min)) * 100}%`;
+  const drag = useDrag((part) => onChange(min + Math.round((part * (max - min)) / step) * step));
   return (
-    <div className={css.control}>
-      <label htmlFor={id}>{label}</label>
-      <output htmlFor={id}>{text}</output>
-      <div className={css.rail}>
-        <svg className={css.track} aria-hidden="true">
-          <line x1="0" x2="100%" y1="50%" y2="50%" />
-          <line className={css.filled} x1="0" x2={along(range.value)} y1="50%" y2="50%" />
-          {mark !== undefined && mark > range.min && mark < range.max && (
-            <line className={css.mark} x1={along(mark)} x2={along(mark)} y1="20%" y2="80%" />
-          )}
-        </svg>
-        <input
-          id={id}
-          className={css.slider}
-          type="range"
-          {...range}
-          aria-valuetext={text}
-          onChange={(event) => onChange(Number(event.target.value))}
-        />
-      </div>
+    <div className={css.rail} {...drag}>
+      <svg className={css.track} aria-hidden="true">
+        <line x1="0" x2="100%" y1="50%" y2="50%" />
+        <line className={css.filled} x1="0" x2={along(value)} y1="50%" y2="50%" />
+        {mark !== undefined && mark > min && mark < max && (
+          <svg className={css.mark} x={along(mark)} y="50%">
+            <line y1="-6" y2="6" />
+          </svg>
+        )}
+        <circle className={css.thumb} cx={along(value)} cy="50%" />
+      </svg>
+      <input
+        className={css.input}
+        type="range"
+        aria-label={label}
+        {...range}
+        aria-valuetext={text}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
     </div>
   );
 }

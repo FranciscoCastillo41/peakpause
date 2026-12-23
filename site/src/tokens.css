@@ -1,21 +1,20 @@
 :root {
   color-scheme: dark;
 
-  --canvas: light-dark(oklch(94% 0.012 258deg), oklch(16% 0.026 262deg));
-  --surface: light-dark(oklch(96.7% 0.012 258deg), oklch(18.5% 0.026 262deg));
-  --raised: light-dark(oklch(98.7% 0.012 258deg), oklch(22.5% 0.026 262deg));
-  --hover: light-dark(oklch(91% 0.012 258deg), oklch(23% 0.026 262deg));
-  --selected: light-dark(oklch(89% 0.012 258deg), oklch(26.5% 0.026 262deg));
-  --hairline: light-dark(oklch(88.5% 0.012 258deg), oklch(26% 0.026 262deg));
-  --edge: light-dark(oklch(78% 0.012 258deg), oklch(38% 0.026 262deg));
-  --control: light-dark(oklch(58% 0.012 258deg), oklch(56% 0.026 262deg));
+  --canvas: light-dark(oklch(94% 0.008 258deg), oklch(15.5% 0.022 263deg));
+  --surface: light-dark(oklch(97% 0.006 258deg), oklch(18.5% 0.022 263deg));
+  --raised: light-dark(oklch(98.7% 0.006 258deg), oklch(23% 0.022 263deg));
+  --hover: light-dark(oklch(91.5% 0.008 258deg), oklch(23.5% 0.022 263deg));
+  --selected: light-dark(oklch(89.5% 0.01 258deg), oklch(27.5% 0.03 263deg));
+  --hairline: light-dark(oklch(89.5% 0.008 258deg), oklch(25.5% 0.022 263deg));
+  --edge: light-dark(oklch(78% 0.01 258deg), oklch(38% 0.02 264deg));
+  --control: light-dark(oklch(58% 0.012 258deg), oklch(55% 0.02 264deg));
   --ink: light-dark(oklch(23% 0.006 258deg), oklch(93% 0.013 262deg));
   --ink-muted: light-dark(oklch(40% 0.006 258deg), oklch(76% 0.013 262deg));
   --ink-faint: light-dark(oklch(48% 0.006 258deg), oklch(66% 0.013 262deg));
   --mark: light-dark(oklch(30% 0.006 258deg), oklch(88% 0.013 262deg));
   --accent: light-dark(oklch(60% 0.135 62deg), oklch(83% 0.155 82deg));
-  --accent-soft: light-dark(oklch(72% 0.1 65deg), oklch(60% 0.115 68deg));
-  --range: light-dark(oklch(85% 0.05 255deg), oklch(36% 0.065 258deg));
+  --range: light-dark(oklch(80% 0.03 256deg), oklch(43% 0.045 260deg));
   --miss: light-dark(oklch(50% 0.19 12deg), oklch(70% 0.17 22deg));
   --backdrop: oklch(0% 0 0deg / 40%);
 
@@ -24,11 +23,13 @@
   --weight-medium: 510;
   --weight-semibold: 590;
 
+  --text-key: 0.6875rem;
   --text-small: 0.75rem;
   --text-body: 0.8125rem;
   --text-prose: 0.875rem;
   --text-title: 0.9375rem;
   --text-display: 1.75rem;
+  --leading-key: 1.45;
   --leading-small: 1.35;
   --leading-body: 1.54;
   --leading-prose: 1.57;
@@ -55,19 +56,27 @@
   --page: 80rem;
   --bar: 2.75rem;
   --target: 1.75rem;
+  --control-height: 1.75rem;
   --rail: 1.5rem;
-  --thumb: 1.125rem;
+  --thumb: 5px;
+  --thumb-held: 6.5px;
+  --keycap: 1.125rem;
+  --value: 4.5rem;
+  --axis: 1.75rem;
+  --replay: 6.875rem;
   --icon: 1rem;
-  --race: clamp(13.75rem, 100dvh - 39.5rem, 26.25rem);
-  --hours: 6rem;
-  --tile: 3.25rem;
+  --race: clamp(13rem, 100dvh - 42rem, 26.25rem);
+  --hours: 8.5rem;
+  --tile: 3.5rem;
   --sheet: 35rem;
   --sheet-height: 45rem;
 
   --line: 1px;
   --line-chart: 1.5px;
   --line-strong: 2px;
+  --line-meter: 3px;
   --line-halo: 4px;
+  --radius-key: 4px;
   --radius-control: 6px;
   --radius-panel: 8px;
   --radius-sheet: 12px;
@@ -86,16 +95,20 @@
 @media (width < 48rem) {
   :root {
     --text-display: 1.5rem;
-    --race: 13.75rem;
-    --bar: 3.25rem;
+    --race: 14rem;
+    --bar: 3rem;
+    --axis: 1.625rem;
+    --hours: 8rem;
   }
 }
 
 @media (pointer: coarse) {
   :root {
     --target: 2.75rem;
+    --control-height: 2rem;
     --rail: 2.75rem;
-    --thumb: 1.625rem;
+    --thumb: 8px;
+    --thumb-held: 11px;
   }
 }
 

@@ -1,8 +1,8 @@
 import type { Day } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
-import { Section } from '../ui/Section.tsx';
 import { clock, monthName, shortDay, signedDollars } from '../ui/words.ts';
 import css from './After.module.css';
+import { OutcomeMark } from './OutcomeMark.tsx';
 import { pauseCost, peakValue, type MonthResult, type Site } from './policy.ts';
 
 type Props = {
@@ -20,23 +20,28 @@ const endings = {
 };
 
 export function After({ day, result, site, revealed, onReveal }: Props) {
-  const { peak, key } = result.month;
+  const { month, outcome } = result;
+  const { peak, key } = month;
   const name = monthName(key);
   const when = day === peak ? 'that day' : shortDay(peak.date);
-  const lead = revealed
-    ? `${name} peaked ${when} at ${clock(peak.highest)}. ${endings[result.outcome]}`
-    : 'This is a past evening. See how the call turned out.';
   return (
-    <div aria-live="polite">
-      <Section title="What happened" lead={lead}>
-        {revealed && <Sums result={result} site={site} name={name} />}
-        <div className={css.action}>
-          <Button onPress={() => onReveal(!revealed)}>
-            {revealed ? 'Hide' : `Show ${name}’s peak`}
-          </Button>
-        </div>
-      </Section>
-    </div>
+    <section className={css.after} aria-live="polite">
+      <h2 className={css.title}>What happened</h2>
+      <p className={css.story}>
+        {revealed ? (
+          <>
+            <OutcomeMark outcome={outcome} />
+            {name} peaked {when} at {clock(peak.highest)}. {endings[outcome]}
+          </>
+        ) : (
+          'This is a past evening, so the answer is known.'
+        )}
+      </p>
+      {revealed && <Sums result={result} site={site} name={name} />}
+      <Button shortcut="W" onPress={() => onReveal(!revealed)}>
+        {revealed ? 'Hide' : `Show ${name}’s peak`}
+      </Button>
+    </section>
   );
 }
 
@@ -45,8 +50,8 @@ function Sums({ result, site, name }: { result: MonthResult; site: Site; name: s
   const caught = outcome === 'caught';
   const sums = [
     [caught ? 'Peak caught' : 'Peak missed', caught ? peakValue * site.megawatts : 0],
-    [`${pauses} ${pauses === 1 ? 'day' : 'days'} switched off`, -pauses * pauseCost(site)],
-    [name, dollars],
+    [`${pauses} ${pauses === 1 ? 'day' : 'days'} off`, -pauses * pauseCost(site)],
+    [`${name} total`, dollars],
   ] as const;
   return (
     <dl className={css.sums}>

@@ -1,0 +1,16 @@
+.meter {
+  width: 100%;
+  height: var(--rail);
+  stroke: var(--hover);
+  stroke-linecap: round;
+  stroke-width: var(--line-meter);
+  overflow: visible;
+}
+
+.filled {
+  stroke: var(--control);
+}
+
+.strong .filled {
+  stroke: var(--mark);
+}

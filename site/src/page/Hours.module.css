@@ -1,21 +1,29 @@
+.field {
+  flex: 1;
+  margin: var(--space-4) 0 var(--space-1) var(--axis);
+}
+
 .canvas {
   display: block;
   width: 100%;
   height: var(--hours);
-  margin-top: var(--space-4);
+  overflow: visible;
 }
 
 .window {
-  fill: var(--range);
-  transition: x var(--slow) var(--ease);
+  fill: var(--selected);
 }
 
-.quiet {
-  fill: var(--hover);
+.label {
+  fill: var(--ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  text-anchor: middle;
 }
 
 .forecast,
-.actual {
+.actual,
+.call {
   fill: none;
   stroke-width: var(--line-chart);
   stroke-linejoin: round;
@@ -23,38 +31,26 @@
 }
 
 .forecast {
-  stroke: var(--accent);
+  stroke: var(--ink-faint);
 }
 
 .actual {
-  stroke: var(--mark);
+  stroke: var(--ink);
 }
 
-.times,
-.key {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-1-half);
-  color: var(--ink-faint);
-  font-size: var(--text-small);
-  line-height: var(--leading-small);
+.call {
+  stroke: var(--accent);
+  stroke-width: var(--line-strong);
 }
 
-.key {
-  justify-content: flex-start;
-  gap: var(--space-4);
+.times {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
 }
 
-.forecastKey::before,
-.actualKey::before {
-  display: inline-block;
-  width: var(--space-3);
-  margin-right: var(--space-1-half);
-  border-top: var(--line-chart) solid var(--accent);
-  vertical-align: middle;
-  content: '';
-}
-
-.actualKey::before {
-  border-color: var(--mark);
+.times text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
 }

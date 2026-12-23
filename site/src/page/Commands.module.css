@@ -7,8 +7,9 @@
   font-size: var(--text-title);
 }
 
+/* It is the only field and it always has the caret. */
 .input:focus-visible {
-  outline-offset: calc(-1 * var(--line-strong));
+  outline: none;
 }
 
 .input::placeholder {
@@ -55,13 +56,11 @@
 }
 
 .note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-left: auto;
   color: var(--ink-muted);
-}
-
-.key {
-  color: var(--ink-muted);
-  font-family: var(--font);
 }
 
 .none {

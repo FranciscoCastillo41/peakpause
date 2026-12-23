@@ -176,11 +176,74 @@ test('what happened stays hidden until asked', async ({ page }) => {
 test('replays a month and ends on the day it peaked', async ({ page }) => {
   test.setTimeout(30_000);
   await page.goto('/?day=2025-02-10', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Replay February' }).click();
+  await page.getByRole('button', { name: 'Replay' }).click();
   await expect(page.getByText('Evening of Fri, Jan 31, 2025')).toBeVisible();
   await expect(page.getByText('February peaked')).toBeHidden();
   await expect(page.getByText('February peaked that day')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Replay February' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Replay' })).toBeVisible();
+});
+
+test('nothing around the chart moves while a month replays', async ({ page }) => {
+  await page.goto('/?day=2025-02-10', { waitUntil: 'networkidle' });
+  const chart = page.getByRole('img', { name: /high/ }).first();
+  const place = async () => (await chart.boundingBox())?.y;
+  const before = await place();
+  await page.keyboard.press('r');
+  for (let look = 0; look < 12; look += 1) {
+    await page.waitForTimeout(250);
+    expect(await place()).toBe(before);
+  }
+});
+
+test('lines and bars move together, or not at all for people who ask for less motion', async ({
+  page,
+}) => {
+  await open(page);
+  const stops = () =>
+    page.evaluate(async () => {
+      const seen = new Set<string>();
+      const [line, column] = ['path[class*="high"]', 'rect[class*="tomorrow"]'].map((part) =>
+        document.querySelector(part),
+      );
+      document.querySelector<HTMLElement>('[aria-label="Evening before"]')?.click();
+      for (let frame = 0; frame < 20; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        seen.add(`${column?.getAttribute('x')} ${line?.getAttribute('d')}`);
+      }
+      return seen.size;
+    });
+  expect(await stops()).toBeGreaterThan(5);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await stops()).toBeLessThanOrEqual(2);
+});
+
+test('a finger drags through the days, and scrolling past the chart picks none', async ({ page }, {
+  project,
+}) => {
+  test.skip(project.name !== 'phone');
+  await open(page);
+  const { x, y, width } = (await page.getByLabel('Day of August').boundingBox()) ?? {
+    x: 0,
+    y: 0,
+    width: 0,
+  };
+  const session = await page.context().newCDPSession(page);
+  const swipe = async (toX: number, toY: number) => {
+    const from = { x: x + width / 2, y: y + 60 };
+    const touch = (type: 'touchStart' | 'touchMove', part: number) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: from.x + toX * part, y: from.y + toY * part }],
+      });
+    await touch('touchStart', 0);
+    for (let part = 0.1; part <= 1; part += 0.1) await touch('touchMove', part);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await swipe(0, -200);
+  await expect(page.getByText('Evening of Sun, Aug 23, 2026')).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await swipe(-width / 4, 0);
+  await expect(page).toHaveURL(/day=2026-08-0[78]/);
 });
 
 test('any step stops the replay', async ({ page }) => {
@@ -188,7 +251,7 @@ test('any step stops the replay', async ({ page }) => {
   await page.keyboard.press('r');
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('button', { name: 'Replay August' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Replay' })).toBeVisible();
   await page.waitForTimeout(400);
   const evening = page.getByText('Evening of');
   const stopped = await evening.innerText();
@@ -198,7 +261,7 @@ test('any step stops the replay', async ({ page }) => {
 
 test('the call flips where the page says it does', async ({ page }) => {
   await page.goto('/?day=2025-08-18', { waitUntil: 'networkidle' });
-  const words = await page.getByText('Worth switching off until').innerText();
+  const words = await page.getByText('Worth switching off below').innerText();
   const flipsAt = Number(/\$([\d,]+)/.exec(words)?.[1]?.replace(',', ''));
   const cost = page.getByLabel('Downtime cost');
   await cost.fill(String(Math.floor(flipsAt / 10) * 10));
@@ -211,12 +274,12 @@ test('pointing at a past day shows its hours, and at a coming day gives nothing 
   page,
 }) => {
   await open(page);
-  const race = page.getByLabel('Day of August');
+  const race = page.getByRole('img', { name: /high so far/ });
   const { width } = (await race.boundingBox()) ?? { width: 0 };
   await race.hover({ position: { x: (width * 7.5) / 31, y: 50 } });
   await expect(page.getByText('Sat, Aug 8 was highest at')).toBeVisible();
   await race.hover({ position: { x: (width * 25.5) / 31, y: 50 } });
-  await expect(page.getByText('Wed, Aug 26: likely')).toBeVisible();
+  await expect(page.getByText(/Wed, Aug 26 [\d.]+ to [\d.]+ GW/)).toBeVisible();
   await expect(page.getByText('was highest at')).toBeHidden();
 });
 

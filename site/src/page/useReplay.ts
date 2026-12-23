@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { Evening } from './useEvening.ts';
 
-const pace = 320;
+export const pace = 320;
 
 export function useReplay({ day, month, show, reveal }: Evening) {
   const [playing, setPlaying] = useState(false);

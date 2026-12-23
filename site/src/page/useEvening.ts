@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadMonth } from '../data/load.ts';
 import type { MonthHours } from '../data/hours.ts';
 import { monthKey, type Day, type History, type Month } from '../data/record.ts';
@@ -31,9 +31,7 @@ export function useEvening(history: History, startDate: string, startHours: Mont
       return false;
     }
     const next = openEvening(history, hours, date);
-    startTransition(() =>
-      setOpened((now) => ({ ...next, revealed: now.revealed && now.month === next.month })),
-    );
+    setOpened((now) => ({ ...next, revealed: now.revealed && now.month === next.month }));
     return true;
   };
 

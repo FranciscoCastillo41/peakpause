@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Icon } from './Icon.tsx';
 import css from './IconButton.module.css';
 
 type Props = { label: string; onPress: () => void; disabled?: boolean; children: ReactNode };
@@ -13,9 +14,7 @@ export function IconButton({ label, onPress, disabled = false, children }: Props
       disabled={disabled}
       onClick={onPress}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        {children}
-      </svg>
+      <Icon>{children}</Icon>
     </button>
   );
 }

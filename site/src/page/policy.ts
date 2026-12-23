@@ -18,7 +18,7 @@ export const outcomeWords: { [outcome in Outcome]: string } = {
   ran: 'Missed, said run',
   wrongHours: 'Missed, wrong hours',
 };
-type Result = { caught: number; hoursAYear: number; dollarsAYear: number };
+export type Result = { caught: number; hoursAYear: number; dollarsAYear: number };
 
 export const pauseCost = ({ megawatts, costPerMwh }: Site) => pauseHours * costPerMwh * megawatts;
 

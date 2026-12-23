@@ -1,8 +1,13 @@
+.race {
+  grid-area: race;
+  min-width: 0;
+}
+
 .caption {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-8);
 }
 
 .name {
@@ -11,37 +16,29 @@
 
 .read {
   margin-left: auto;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.dates {
-  display: block;
-  width: 100%;
-  height: var(--space-6);
-}
-
-.dates text {
-  fill: var(--ink-faint);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-  text-anchor: middle;
-}
-
-.race {
-  grid-area: race;
-  min-width: 0;
-  margin-bottom: var(--space-8);
-}
-
-.how {
-  margin-left: var(--space-1-half);
   color: var(--ink-faint);
-  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  margin-left: var(--space-1);
+  color: var(--ink);
+}
+
+.replay {
+  display: grid;
+  min-width: var(--replay);
+}
+
+.field {
+  margin-left: var(--axis);
 }
 
 .plot {
   position: relative;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .picker {
@@ -50,22 +47,32 @@
   width: 100%;
   height: 100%;
   margin: 0;
+  border-radius: var(--radius-control);
   background: none;
   appearance: none;
-  cursor: pointer;
-  touch-action: pan-y;
+  pointer-events: none;
 }
 
 .picker::-webkit-slider-thumb {
-  width: 0;
-  height: 100%;
-  appearance: none;
+  opacity: 0;
 }
 
 .picker::-moz-range-thumb {
-  width: 0;
-  height: 100%;
-  border: 0;
+  opacity: 0;
+}
+
+.dates {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
+}
+
+.dates text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
 }
 
 .dates .chosen {
@@ -73,26 +80,20 @@
   font-weight: var(--weight-semibold);
 }
 
-@media (width < 64rem) {
-  .race {
-    margin: 0;
-  }
-}
-
 @media (width < 48rem) {
   .caption {
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-1) var(--space-4);
+    gap: 0 var(--space-3);
   }
 
-  .read {
+  .read,
+  .key {
     flex-basis: 100%;
     order: 1;
-    margin: 0;
+    margin: 0 0 var(--space-2);
   }
 
-  .how,
   .minor {
     display: none;
   }

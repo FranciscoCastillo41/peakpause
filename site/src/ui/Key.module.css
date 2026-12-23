@@ -1,0 +1,45 @@
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  list-style: none;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-half);
+}
+
+.key svg {
+  width: var(--space-3);
+  height: var(--space-3);
+  stroke-linecap: round;
+  stroke-width: var(--line-strong);
+}
+
+.day,
+.actual {
+  stroke: var(--ink);
+}
+
+.line,
+.off {
+  stroke: var(--ink-faint);
+}
+
+.key .off {
+  stroke-width: var(--line-meter);
+  stroke-linecap: butt;
+}
+
+.range {
+  fill: var(--range);
+}
+
+.above {
+  fill: var(--accent);
+}

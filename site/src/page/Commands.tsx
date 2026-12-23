@@ -1,11 +1,19 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { Day, History, Month } from '../data/record.ts';
 import { Dialog } from '../ui/Dialog.tsx';
+import { Keycap } from '../ui/Keycap.tsx';
 import { monthAndYear, shortDay } from '../ui/words.ts';
 import css from './Commands.module.css';
-import { monthResult, outcomeWords, type Site } from './policy.ts';
+import { OutcomeMark } from './OutcomeMark.tsx';
+import { monthResult, outcomeWords, type Outcome, type Site } from './policy.ts';
 
-export type Command = { name: string; note?: string; key?: string; run: () => void };
+export type Command = {
+  name: string;
+  note?: string;
+  outcome?: Outcome;
+  key?: string;
+  run: () => void;
+};
 type Props = {
   actions: Command[];
   history: History;
@@ -17,11 +25,15 @@ type Props = {
 export function Commands({ actions, history, site, onOpen, onClose }: Props) {
   const [text, setText] = useState('');
   const list = useRef<HTMLUListElement>(null);
-  const toCommand = (month: Month): Command => ({
-    name: monthAndYear(month.key),
-    note: `${outcomeWords[monthResult(month, site).outcome]}, ${shortDay(month.peak.date)}`,
-    run: () => onOpen(month.peak),
-  });
+  const toCommand = (month: Month): Command => {
+    const { outcome } = monthResult(month, site);
+    return {
+      name: monthAndYear(month.key),
+      note: `${outcomeWords[outcome]}, ${shortDay(month.peak.date)}`,
+      outcome,
+      run: () => onOpen(month.peak),
+    };
+  };
   const found = search([...actions, ...history.months.toReversed().map(toCommand)], text);
   const buttons = () => [...(list.current?.querySelectorAll('button') ?? [])];
 
@@ -71,7 +83,7 @@ function moveFocus(event: KeyboardEvent, buttons: HTMLButtonElement[]) {
 
 type ChoiceProps = { first: boolean; command: Command; onMove: (event: KeyboardEvent) => void };
 
-function Choice({ command: { name, note, key, run }, first, onMove }: ChoiceProps) {
+function Choice({ command: { name, note, outcome, key, run }, first, onMove }: ChoiceProps) {
   return (
     <button
       type="button"
@@ -83,8 +95,11 @@ function Choice({ command: { name, note, key, run }, first, onMove }: ChoiceProp
       }}
     >
       {name}
-      <span className={css.note}>{note}</span>
-      {key && <kbd className={css.key}>{key}</kbd>}
+      <span className={css.note}>
+        {note}
+        {outcome && <OutcomeMark outcome={outcome} />}
+      </span>
+      {key && <Keycap>{key}</Keycap>}
     </button>
   );
 }

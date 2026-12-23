@@ -1,15 +1,17 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-1);
   min-height: var(--bar);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background: var(--canvas);
 }
 
 .name {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin-right: var(--space-4);
   font-weight: var(--weight-semibold);
 }
 
@@ -25,38 +27,63 @@
 .tabs {
   display: flex;
   flex: 1;
-  gap: var(--space-1);
+  gap: var(--space-half);
 }
 
 .tab {
+  display: grid;
+  align-items: center;
   height: var(--target);
-  padding: 0 var(--space-2-half);
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-control);
   background: none;
   color: var(--ink-muted);
   font-weight: var(--weight-medium);
   cursor: pointer;
 }
 
-.tab:hover {
+.face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-2-half);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease);
+}
+
+:where(.tab):hover .face {
   background: var(--hover);
   color: var(--ink);
 }
 
-.tab[aria-current] {
+:where(.tab):active .face,
+:where(.tab)[aria-current] .face {
   background: var(--selected);
   color: var(--ink);
 }
 
 @media (width < 48rem) {
   .bar {
+    position: sticky;
+    top: 0;
     gap: 0;
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-1) 0 var(--space-4);
+    border-bottom: var(--line) solid var(--hairline);
   }
 
-  .tab {
-    padding: 0 var(--space-2);
+  .name {
+    margin-right: var(--space-1-half);
+  }
+
+  .face {
+    padding: 0 var(--space-1-half);
+  }
+
+  .jump {
+    place-items: center;
+    min-width: var(--target);
   }
 
   .word {
