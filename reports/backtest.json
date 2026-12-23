@@ -49,10 +49,10 @@
   "lead_over_ercot_rule": [
     {
       "pause_cost_per_mwh": 40,
-      "net_dollars_per_mw_year": 1621,
+      "net_dollars_per_mw_year": 1402,
       "range_90": [
-        -6236,
-        9522
+        -5640,
+        8401
       ]
     },
     {
@@ -65,18 +65,18 @@
     },
     {
       "pause_cost_per_mwh": 250,
-      "net_dollars_per_mw_year": 20220,
+      "net_dollars_per_mw_year": 14168,
       "range_90": [
-        8336,
-        32029
+        3750,
+        24655
       ]
     },
     {
       "pause_cost_per_mwh": 500,
-      "net_dollars_per_mw_year": 29554,
+      "net_dollars_per_mw_year": 15165,
       "range_90": [
-        18400,
-        40513
+        5148,
+        25322
       ]
     }
   ],
@@ -90,17 +90,17 @@
     },
     {
       "pause_cost_per_mwh": 40,
-      "method": "simple rule at 96%",
-      "peaks_caught": 39,
-      "hours_paused_per_year": 294,
-      "net_dollars_per_mw_year": 53337
+      "method": "simple rule at 95% from day 1",
+      "peaks_caught": 40,
+      "hours_paused_per_year": 323,
+      "net_dollars_per_mw_year": 53854
     },
     {
       "pause_cost_per_mwh": 40,
-      "method": "ERCOT's forecast with a simple rule at 98%",
-      "peaks_caught": 39,
-      "hours_paused_per_year": 262,
-      "net_dollars_per_mw_year": 54617
+      "method": "ERCOT's forecast with a simple rule at 97% from day 1",
+      "peaks_caught": 40,
+      "hours_paused_per_year": 299,
+      "net_dollars_per_mw_year": 54836
     },
     {
       "pause_cost_per_mwh": 100,
@@ -111,14 +111,14 @@
     },
     {
       "pause_cost_per_mwh": 100,
-      "method": "simple rule at 98%",
+      "method": "simple rule at 98% from day 1",
       "peaks_caught": 37,
       "hours_paused_per_year": 227,
       "net_dollars_per_mw_year": 39054
     },
     {
       "pause_cost_per_mwh": 100,
-      "method": "ERCOT's forecast with a simple rule at 100%",
+      "method": "ERCOT's forecast with a simple rule at 100% from day 1",
       "peaks_caught": 36,
       "hours_paused_per_year": 194,
       "net_dollars_per_mw_year": 40691
@@ -132,17 +132,17 @@
     },
     {
       "pause_cost_per_mwh": 250,
-      "method": "simple rule at 100%",
-      "peaks_caught": 33,
-      "hours_paused_per_year": 162,
-      "net_dollars_per_mw_year": 14695
+      "method": "simple rule at 101% from day 4",
+      "peaks_caught": 23,
+      "hours_paused_per_year": 80,
+      "net_dollars_per_mw_year": 18400
     },
     {
       "pause_cost_per_mwh": 250,
-      "method": "ERCOT's forecast with a simple rule at 102%",
-      "peaks_caught": 27,
-      "hours_paused_per_year": 124,
-      "net_dollars_per_mw_year": 14145
+      "method": "ERCOT's forecast with a simple rule at 103% from day 3",
+      "peaks_caught": 22,
+      "hours_paused_per_year": 66,
+      "net_dollars_per_mw_year": 20197
     },
     {
       "pause_cost_per_mwh": 500,
@@ -153,17 +153,17 @@
     },
     {
       "pause_cost_per_mwh": 500,
-      "method": "simple rule at 104%",
-      "peaks_caught": 15,
-      "hours_paused_per_year": 62,
-      "net_dollars_per_mw_year": -5890
+      "method": "simple rule at 105% from day 3",
+      "peaks_caught": 12,
+      "hours_paused_per_year": 25,
+      "net_dollars_per_mw_year": 7768
     },
     {
       "pause_cost_per_mwh": 500,
-      "method": "ERCOT's forecast with a simple rule at 104%",
-      "peaks_caught": 18,
-      "hours_paused_per_year": 74,
-      "net_dollars_per_mw_year": -7015
+      "method": "ERCOT's forecast with a simple rule at 105% from day 3",
+      "peaks_caught": 14,
+      "hours_paused_per_year": 32,
+      "net_dollars_per_mw_year": 7374
     }
   ]
 }

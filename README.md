@@ -13,13 +13,13 @@ A backtest over 45 months, January 2023 to November 2026. Each day used only wha
 | Cost of pausing | Method | Peaks caught | Hours paused a year | Net per MW a year |
 |---|---|---|---|---|
 | $40 per MWh | This forecast | 39 of 45 | 222 | $56,238 |
-| | ERCOT's forecast, best simple rule | 39 of 45 | 262 | $54,617 |
+| | ERCOT's forecast, best simple rule | 40 of 45 | 299 | $54,836 |
 | $100 per MWh | This forecast | 37 of 45 | 158 | $45,987 |
 | | ERCOT's forecast, best simple rule | 36 of 45 | 194 | $40,691 |
 | $250 per MWh | This forecast | 34 of 45 | 90 | $34,365 |
-| | ERCOT's forecast, best simple rule | 27 of 45 | 124 | $14,145 |
+| | ERCOT's forecast, best simple rule | 22 of 45 | 66 | $20,197 |
 
-The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best setting for each cost, and its best pause hours, picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it isn't. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
+The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best threshold and first day of the month for each cost, and the best pause hours we tried, all picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it is larger than the luck of which months were drawn would explain, though both sides were tuned on these same months. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
 
 What to keep in mind:
 

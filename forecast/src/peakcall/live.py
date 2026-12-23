@@ -9,7 +9,7 @@ from peakcall.correction import shift_chance
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.peak_day import Outlook, simulate_peak_chance
-from peakcall.policy import Site
+from peakcall.policy import SimpleRule, Site
 from peakcall.store import Demand
 from peakcall.tables import ONE_DAY, ZONE, daily_peak, day_by_hour, values_on
 
@@ -19,20 +19,22 @@ EARLIEST_HOUR = 18
 MAX_ESTIMATED_HOURS = 24 - EARLIEST_HOUR + 1
 # Enough months for a full year of finished forecast runs.
 HISTORY = pd.DateOffset(months=14)
+RECENT_DAYS = 90
+MAX_RECENT_DAYS_MISSING = 10
 
 
 @dataclass(frozen=True)
 class ReferenceSite:
     pause_cost_per_mwh: float
-    rule_closeness: float
-    ercot_rule_closeness: float
+    rule: SimpleRule
+    ercot_rule: SimpleRule
 
 
-# Each rule setting was the best one for its cost in the backtest, so the live opponents are tough ones.
+# Each rule was the best one for its cost in the backtest, so the live opponents are tough ones.
 REFERENCE_SITES = {
-    "cheap": ReferenceSite(pause_cost_per_mwh=40, rule_closeness=0.96, ercot_rule_closeness=0.98),
-    "middle": ReferenceSite(pause_cost_per_mwh=100, rule_closeness=0.98, ercot_rule_closeness=1.0),
-    "costly": ReferenceSite(pause_cost_per_mwh=250, rule_closeness=1.0, ercot_rule_closeness=1.02),
+    "cheap": ReferenceSite(40, rule=SimpleRule(0.95, 1), ercot_rule=SimpleRule(0.97, 1)),
+    "middle": ReferenceSite(100, rule=SimpleRule(0.98, 1), ercot_rule=SimpleRule(1.0, 1)),
+    "costly": ReferenceSite(250, rule=SimpleRule(1.01, 4), ercot_rule=SimpleRule(1.03, 3)),
 }
 
 
@@ -46,14 +48,12 @@ def call_tomorrow(
     tomorrow = today + ONE_DAY
     load, estimated_hours = fill_unmeasured_hours(demand, today)
     inputs = store.build_inputs(load, temperature, demand.ercot_day_ahead)
-    # The model accepts a missing value here, so without this check it would quietly make a weaker call.
-    if tomorrow not in inputs.ercot.index:
-        raise ValueError(f"ERCOT's afternoon forecast for {tomorrow:%Y-%m-%d} is missing")
+    _require_ercot_forecasts(inputs.ercot, tomorrow)
     ercot_day_ahead = values_on(inputs.ercot, tomorrow)
     raw = assess(_forecast(inputs, tomorrow), daily_peak(inputs.load), tomorrow)
     ours = replace(raw, chance=_correct(raw.chance))
     ercot = _ercot_outlook(demand.ercot_week, ours.outlook)
-    # ERCOT's old forecasts are not archived, so the size of our own errors stands in for theirs.
+    # ERCOT's forecasts for later days are not archived, so the size of our own errors stands in for theirs.
     ercot_chance = _correct(simulate_peak_chance(ercot, ours.past_runs, ours.later_ratios))
     return {
         "day": f"{ours.outlook.day:%Y-%m-%d}",
@@ -77,6 +77,16 @@ def call_tomorrow(
     }
 
 
+def _require_ercot_forecasts(ercot: pd.DataFrame, tomorrow: pd.Timestamp) -> None:
+    # The model accepts missing values here, so without this check it would quietly make a weaker call.
+    if tomorrow not in ercot.index:
+        raise ValueError(f"ERCOT's afternoon forecast for {tomorrow:%Y-%m-%d} is missing")
+    recent = pd.date_range(end=tomorrow, periods=RECENT_DAYS)
+    missing = len(recent.difference(ercot.index))
+    if missing > MAX_RECENT_DAYS_MISSING:
+        raise ValueError(f"ERCOT's forecast is missing for {missing} of the last {RECENT_DAYS} days")
+
+
 def _correct(chance: float) -> float:
     return float(shift_chance(np.array([chance]), policy.CHANCE_SHIFT)[0])
 
@@ -90,16 +100,17 @@ def _call_site(
 ) -> dict[str, Any]:
     site = Site(peak_value_per_mw, reference.pause_cost_per_mwh)
     forecast_peak, month_high = float(ours.outlook.daily_peaks[0]), ours.outlook.month_high
+    day = ours.outlook.day.day
     return {
         "pause_cost_per_mwh": reference.pause_cost_per_mwh,
-        "rule_closeness": reference.rule_closeness,
-        "ercot_rule_closeness": reference.ercot_rule_closeness,
+        "simple_rule": str(reference.rule),
+        "ercot_rule": str(reference.ercot_rule),
         "expected_net_per_mw": round(policy.expected_net_per_mw(ours.chance, site), 2),
         "pause": {
             "forecast": policy.should_pause(ours.chance, site),
             "ercot_forecast": policy.should_pause(ercot_chance, site),
-            "simple_rule": policy.simple_rule_pauses(forecast_peak, month_high, reference.rule_closeness),
-            "ercot_rule": policy.simple_rule_pauses(ercot_peak, month_high, reference.ercot_rule_closeness),
+            "simple_rule": reference.rule.pauses(day, forecast_peak, month_high),
+            "ercot_rule": reference.ercot_rule.pauses(day, ercot_peak, month_high),
         },
     }
 

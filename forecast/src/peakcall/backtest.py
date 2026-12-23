@@ -7,13 +7,13 @@ from peakcall import load_model, policy
 from peakcall.correction import fit_shift
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
-from peakcall.policy import Site
+from peakcall.policy import SimpleRule, Site
 from peakcall.tables import daily_peak, values_on
 
 FIRST_FORECAST_MONTH = pd.Period("2022-04", "M")
 FIRST_REPLAY_MONTH = pd.Period("2022-08", "M")
 PAUSE_COSTS = (40, 100, 250, 500)
-RULE_SETTINGS = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04)
+RULES = [SimpleRule(percent / 100, first_day) for percent in range(92, 111) for first_day in range(1, 6)]
 RESAMPLES = 20_000
 CHANCE_BINS = [0, 0.02, 0.05, 0.1, 0.2, 0.4, 1.0]
 
@@ -119,12 +119,12 @@ def _peak_error(days: pd.DataFrame, forecast: str) -> float:
 
 def _compare_methods(days: pd.DataFrame, site: Site, years: float) -> list[dict[str, Any]]:
     ours = _our_pauses(days, site)
-    setting, rule = _best_rule(days, "forecast_peak", days["in_window"], site)
-    ercot_setting, ercot_rule = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
+    rule, rule_pauses = _best_rule(days, "forecast_peak", days["in_window"], site)
+    ercot_rule, ercot_rule_pauses = _best_rule(days, "ercot_peak", days["ercot_in_window"], site)
     methods = {
         "forecast": (ours, days["in_window"]),
-        f"simple rule at {setting:.0%}": (rule, days["in_window"]),
-        f"ERCOT's forecast with a simple rule at {ercot_setting:.0%}": (ercot_rule, days["ercot_in_window"]),
+        str(rule): (rule_pauses, days["in_window"]),
+        f"ERCOT's forecast with a {ercot_rule}": (ercot_rule_pauses, days["ercot_in_window"]),
     }
     return [
         {
@@ -164,11 +164,15 @@ def _lead_over_ercot_rule(days: pd.DataFrame, site: Site) -> dict[str, Any]:
 
 def _best_rule(
     days: pd.DataFrame, forecast: str, in_window: pd.Series, site: Site
-) -> tuple[float, pd.Series]:
+) -> tuple[SimpleRule, pd.Series]:
     # A rule gets its best setting for each cost, picked with hindsight, so the comparison favours it.
-    rules = {setting: days[forecast] >= setting * days["month_high"] for setting in RULE_SETTINGS}
-    best = max(rules, key=lambda setting: _net_dollars(rules[setting], in_window, site))
-    return best, rules[best]
+    day_of_month = pd.DatetimeIndex(days.index).day
+    pauses = {
+        rule: (days[forecast] >= rule.closeness * days["month_high"]) & (day_of_month >= rule.first_day)
+        for rule in RULES
+    }
+    best = max(pauses, key=lambda rule: _net_dollars(pauses[rule], in_window, site))
+    return best, pauses[best]
 
 
 def _net_dollars(pauses: pd.Series, in_window: pd.Series, site: Site) -> float:

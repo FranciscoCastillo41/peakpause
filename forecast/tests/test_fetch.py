@@ -116,3 +116,8 @@ def test_only_the_newest_archive_file_may_be_missing(monkeypatch: pytest.MonkeyP
     fail_for("2021-07")
     with pytest.raises(requests.ConnectionError):
         fetch.fetch_ercot_day_ahead(tmp_path, new_year)
+
+    older_copy = tmp_path / "ercot_day_ahead" / "2021-07.csv"
+    older_copy.parent.mkdir(parents=True)
+    older_copy.touch()
+    fetch.fetch_ercot_day_ahead(tmp_path, new_year)

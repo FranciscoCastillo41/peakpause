@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from peakcall import live, policy
-from peakcall.policy import Site, expected_net_per_mw, should_pause, simple_rule_pauses, window_start
+from peakcall.policy import SimpleRule, Site, expected_net_per_mw, should_pause, window_start
 
 
 def test_window_covers_the_highest_two_hours() -> None:
@@ -28,9 +28,11 @@ def test_full_price_gpus_never_pause() -> None:
     assert not should_pause(1.0, Site(peak_value_per_mw=6260.84, pause_cost_per_mwh=2_850))
 
 
-def test_simple_rule_pauses_on_the_first_day() -> None:
-    assert simple_rule_pauses(50_000, month_high=0, closeness=0.96)
-    assert not simple_rule_pauses(50_000, month_high=60_000, closeness=0.96)
+def test_simple_rule_pauses_near_the_month_high_from_its_first_day_on() -> None:
+    rule = SimpleRule(closeness=0.96, first_day=3)
+    assert rule.pauses(3, 58_000, month_high=60_000)
+    assert not rule.pauses(3, 50_000, month_high=60_000)
+    assert not rule.pauses(2, 58_000, month_high=60_000)
 
 
 def test_settings_match_the_backtest_report() -> None:
@@ -41,7 +43,6 @@ def test_settings_match_the_backtest_report() -> None:
     }
     for site in live.REFERENCE_SITES.values():
         cost = site.pause_cost_per_mwh
-        assert (cost, f"simple rule at {site.rule_closeness:.0%}") in settings
-        ercot_rule = f"ERCOT's forecast with a simple rule at {site.ercot_rule_closeness:.0%}"
-        assert (cost, ercot_rule) in settings
+        assert (cost, str(site.rule)) in settings
+        assert (cost, f"ERCOT's forecast with a {site.ercot_rule}") in settings
     assert pytest.approx(report["window_hit_rate_on_peak_days"], abs=0.01) == policy.WINDOW_HIT_RATE

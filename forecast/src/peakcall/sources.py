@@ -70,11 +70,16 @@ def read_ercot_forecast(text: str) -> pd.Series:
     return _sorted({_hour_start(r["DeliveryDate"], r): float(r["SystemTotal"]) for r in in_use})
 
 
+class NotPublishedError(Exception):
+    pass
+
+
 def keep_ercot_day_ahead(text: str) -> str:
     """Cut the national file down to the two columns about ERCOT that are used here."""
-    rows = [r for r in csv.DictReader(io.StringIO(text)) if r["Balancing Authority"] == "ERCO"]
+    # For a file that doesn't exist yet, EIA answers with a web page instead of an error.
+    rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("Balancing Authority") == "ERCO"]
     if not rows:
-        raise ValueError("the EIA file has no rows for ERCOT")
+        raise NotPublishedError("EIA's answer has no rows for ERCOT")
     columns = ["UTC Time at End of Hour", "Demand Forecast (MW)"]
     return pd.DataFrame(rows)[columns].to_csv(index=False)
 

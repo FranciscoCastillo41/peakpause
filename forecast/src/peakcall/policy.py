@@ -43,6 +43,16 @@ def window_covers(window_start: int, window_hours: int, hour: int) -> bool:
     return window_start <= hour < window_start + window_hours
 
 
-def simple_rule_pauses(forecast_peak: float, month_high: float, closeness: float) -> bool:
+@dataclass(frozen=True)
+class SimpleRule:
     """The comparison any site could run by itself, used as the baseline to beat."""
-    return forecast_peak >= closeness * month_high
+
+    closeness: float
+    # Early in a month almost any day is its highest so far.
+    first_day: int
+
+    def __str__(self) -> str:
+        return f"simple rule at {self.closeness:.0%} from day {self.first_day}"
+
+    def pauses(self, day_of_month: int, forecast_peak: float, month_high: float) -> bool:
+        return day_of_month >= self.first_day and forecast_peak >= self.closeness * month_high

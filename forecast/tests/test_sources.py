@@ -49,6 +49,11 @@ def test_hours_that_have_not_happened_are_not_zero() -> None:
     assert (len(actual), len(forecast)) == (1, 2)
 
 
+def test_eias_web_page_for_a_missing_file_counts_as_not_published() -> None:
+    with pytest.raises(sources.NotPublishedError):
+        sources.keep_ercot_day_ahead("<!doctype html>\n<html>\n<title>EIA</title>\n</html>\n")
+
+
 def test_ercots_archived_forecast_is_kept_by_the_start_of_each_hour() -> None:
     header = "Balancing Authority,UTC Time at End of Hour,Demand (MW),Demand Forecast (MW)\n"
     text = (

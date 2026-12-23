@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from peakcall.sources import CITIES, TEMPERATURE_BY_AGE, keep_ercot_day_ahead
+from peakcall.sources import CITIES, TEMPERATURE_BY_AGE, NotPublishedError, keep_ercot_day_ahead
 from peakcall.tables import ZONE
 
 LOAD_PAGE = "https://www.ercot.com/gridinfo/load/load_hist"
@@ -79,13 +79,14 @@ def fetch_latest_reports(folder: Path) -> None:
 def fetch_ercot_day_ahead(folder: Path, now: pd.Timestamp) -> None:
     halves = pd.period_range(f"{FIRST_EIA_YEAR}-01", now.tz_localize(None), freq="6M")
     for half in halves:
+        target = folder / "ercot_day_ahead" / f"{half}.csv"
         try:
-            _fetch_eia_half(folder / "ercot_day_ahead" / f"{half}.csv", half, now)
-        except requests.RequestException:
-            # The newest file can be late, above all in the first days of a new half-year.
-            if half != halves[-1]:
+            _fetch_eia_half(target, half, now)
+        except (requests.RequestException, NotPublishedError) as error:
+            # A new half-year's file starts late, and an older copy only lacks its last few days.
+            if half != halves[-1] and not target.exists():
                 raise
-            log.warning("no EIA file for the half-year from %s, ERCOT's own reports have to cover it", half)
+            log.warning("no new EIA file for the half-year from %s: %s", half, type(error).__name__)
     for published, document in _list_reports(SEVEN_DAY_FORECAST):
         target = folder / "ercot_afternoon" / f"{published[:10]}.csv"
         if published[11:16] == AFTERNOON_REPORT and not target.exists():

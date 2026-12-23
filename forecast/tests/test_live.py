@@ -84,6 +84,14 @@ def test_a_missing_day_of_demand_stops_the_call(evening: tuple[Demand, pd.DataFr
         live.call_tomorrow(replace(demand, actual=gap), weather, NOW, 6260.84)
 
 
+def test_refuses_with_a_hole_in_ercots_recent_forecasts(evening: tuple[Demand, pd.DataFrame]) -> None:
+    demand, weather = evening
+    kept = demand.ercot_day_ahead
+    hole = (kept.index > NOW - pd.Timedelta(days=60)) & (kept.index < NOW - pd.Timedelta(days=30))
+    with pytest.raises(ValueError, match="of the last 90 days"):
+        live.call_tomorrow(replace(demand, ercot_day_ahead=kept[~hole]), weather, NOW, 6260.84)
+
+
 def test_refuses_without_ercots_afternoon_forecast(evening: tuple[Demand, pd.DataFrame]) -> None:
     demand, weather = evening
     late = replace(demand, ercot_day_ahead=demand.ercot_day_ahead[: NOW + pd.Timedelta(hours=3)])
