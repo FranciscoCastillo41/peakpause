@@ -1,0 +1,27 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.button:active {
+  background: var(--selected);
+}

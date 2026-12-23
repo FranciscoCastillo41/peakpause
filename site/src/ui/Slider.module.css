@@ -1,0 +1,58 @@
+.rail {
+  position: relative;
+  height: var(--rail);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--edge);
+  stroke-linecap: round;
+  stroke-width: var(--line-strong);
+  overflow: visible;
+}
+
+.filled {
+  stroke: var(--mark);
+}
+
+.mark {
+  stroke: var(--ink-faint);
+  overflow: visible;
+}
+
+.thumb {
+  fill: var(--mark);
+  stroke: var(--surface);
+  r: var(--thumb);
+  transition: r var(--fast) var(--ease);
+}
+
+:where(.rail):hover .thumb,
+:where(.rail):active .thumb {
+  r: var(--thumb-held);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.input::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+.input::-moz-range-thumb {
+  opacity: 0;
+}

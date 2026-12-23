@@ -1,4 +1,4 @@
 {
-  "entry": ["src/sample/client.tsx", "src/sample/server.tsx"],
+  "entry": ["src/page/client.tsx", "src/page/server.tsx"],
   "project": ["src/**", "tests/**", "*.ts"]
 }

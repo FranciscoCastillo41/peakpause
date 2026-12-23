@@ -1,0 +1,50 @@
+.tile {
+  display: grid;
+  width: 100%;
+  padding: var(--space-1-half) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile:hover {
+  background: var(--hover);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.tile:active {
+  background: var(--selected);
+}
+
+.name {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.frame {
+  display: block;
+  height: var(--tile);
+}
+
+.spark {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.off,
+.path {
+  fill: none;
+  stroke: var(--ink-faint);
+  vector-effect: non-scaling-stroke;
+}
+
+.off {
+  stroke-width: var(--line-meter);
+}
+
+.path {
+  stroke-linejoin: round;
+}

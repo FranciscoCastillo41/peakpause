@@ -1,54 +1,120 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --canvas: light-dark(oklch(98.5% 0.002 85deg), oklch(17% 0.004 85deg));
-  --surface: light-dark(oklch(100% 0 0deg), oklch(20.5% 0.004 85deg));
-  --hover: light-dark(oklch(95.5% 0.003 85deg), oklch(25% 0.004 85deg));
-  --hairline: light-dark(oklch(90.5% 0.004 85deg), oklch(28.5% 0.004 85deg));
-  --control: light-dark(oklch(58% 0.005 85deg), oklch(56% 0.004 85deg));
-  --ink: light-dark(oklch(23% 0.005 85deg), oklch(95% 0.004 85deg));
-  --ink-muted: light-dark(oklch(44% 0.005 85deg), oklch(74% 0.004 85deg));
-  --accent: light-dark(oklch(47% 0.12 255deg), oklch(76% 0.1 255deg));
-  --on-accent: light-dark(oklch(99% 0 0deg), oklch(17% 0.01 255deg));
-  --problem: light-dark(oklch(50% 0.18 27deg), oklch(74% 0.14 27deg));
+  --canvas: light-dark(oklch(94% 0.008 258deg), oklch(15.5% 0.022 263deg));
+  --surface: light-dark(oklch(97% 0.006 258deg), oklch(18.5% 0.022 263deg));
+  --raised: light-dark(oklch(98.7% 0.006 258deg), oklch(23% 0.022 263deg));
+  --hover: light-dark(oklch(91.5% 0.008 258deg), oklch(23.5% 0.022 263deg));
+  --selected: light-dark(oklch(89.5% 0.01 258deg), oklch(27.5% 0.03 263deg));
+  --hairline: light-dark(oklch(89.5% 0.008 258deg), oklch(25.5% 0.022 263deg));
+  --edge: light-dark(oklch(78% 0.01 258deg), oklch(38% 0.02 264deg));
+  --control: light-dark(oklch(58% 0.012 258deg), oklch(55% 0.02 264deg));
+  --ink: light-dark(oklch(23% 0.006 258deg), oklch(93% 0.013 262deg));
+  --ink-muted: light-dark(oklch(40% 0.006 258deg), oklch(76% 0.013 262deg));
+  --ink-faint: light-dark(oklch(48% 0.006 258deg), oklch(66% 0.013 262deg));
+  --mark: light-dark(oklch(30% 0.006 258deg), oklch(88% 0.013 262deg));
+  --accent: light-dark(oklch(60% 0.135 62deg), oklch(83% 0.155 82deg));
+  --range: light-dark(oklch(80% 0.03 256deg), oklch(43% 0.045 260deg));
+  --miss: light-dark(oklch(50% 0.19 12deg), oklch(70% 0.17 22deg));
+  --backdrop: oklch(0% 0 0deg / 40%);
 
   --font: 'Inter Variable', system-ui, sans-serif;
+  --weight-regular: 400;
   --weight-medium: 510;
   --weight-semibold: 590;
 
-  --text-caption: 0.8125rem;
-  --text-body: 1rem;
-  --text-title: 1.125rem;
-  --text-heading: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
-  --text-display: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
-  --leading-tight: 1.15;
-  --leading-body: 1.55;
-  --tracking-display: -0.012em;
-  --measure: 66ch;
+  --text-key: 0.6875rem;
+  --text-small: 0.75rem;
+  --text-body: 0.8125rem;
+  --text-prose: 0.875rem;
+  --text-title: 0.9375rem;
+  --text-display: 1.75rem;
+  --leading-key: 1.45;
+  --leading-small: 1.35;
+  --leading-body: 1.54;
+  --leading-prose: 1.57;
+  --leading-display: 1.29;
+  --tracking-display: -0.018em;
 
+  --space-half: 0.125rem;
   --space-1: 0.25rem;
+  --space-1-half: 0.375rem;
   --space-2: 0.5rem;
+  --space-2-half: 0.625rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --space-7: 1.75rem;
   --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
+  --space-16: 4rem;
   --space-20: 5rem;
 
-  --page: 64rem;
-  --target: 2.75rem;
+  --page: 80rem;
+  --bar: 2.75rem;
+  --target: 1.75rem;
+  --control-height: 1.75rem;
+  --rail: 1.5rem;
+  --thumb: 5px;
+  --thumb-held: 6.5px;
+  --keycap: 1.125rem;
+  --value: 4.5rem;
+  --axis: 1.75rem;
+  --replay: 6.875rem;
   --icon: 1rem;
+  --race: clamp(13rem, 100dvh - 42rem, 26.25rem);
+  --hours: 8.5rem;
+  --tile: 3.5rem;
+  --sheet: 35rem;
+  --sheet-height: 45rem;
+
   --line: 1px;
+  --line-chart: 1.5px;
   --line-strong: 2px;
+  --line-meter: 3px;
+  --line-halo: 4px;
+  --radius-key: 4px;
   --radius-control: 6px;
   --radius-panel: 8px;
+  --radius-sheet: 12px;
+  --radius-pill: 99px;
+  --shadow-sheet: 0 8px 24px oklch(0% 0 0deg / 30%);
 
   --fast: 100ms;
+  --slow: 200ms;
   --ease: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (width < 48rem) {
+  :root {
+    --text-display: 1.5rem;
+    --race: 14rem;
+    --bar: 3rem;
+    --axis: 1.625rem;
+    --hours: 8rem;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target: 2.75rem;
+    --control-height: 2rem;
+    --rail: 2.75rem;
+    --thumb: 8px;
+    --thumb-held: 11px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --fast: 0ms;
+    --slow: 0ms;
   }
 }

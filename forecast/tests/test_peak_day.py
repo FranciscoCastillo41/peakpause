@@ -8,6 +8,7 @@ from peakcall.peak_day import (
     collect_past_runs,
     days_left_including,
     later_month_ratios,
+    likely_ranges,
     simulate_peak_chance,
 )
 
@@ -80,3 +81,20 @@ def test_rest_of_month_uses_only_earlier_years() -> None:
     ratios = later_month_ratios(actual, pd.Timestamp("2027-01-10"))
     assert set(np.round(ratios, 3)) == {1.0, 1.5}
     assert later_month_ratios(actual, pd.Timestamp("2027-01-28")).size == 0
+
+
+def test_likely_ranges_hold_eight_in_ten_outcomes_around_the_forecast() -> None:
+    outlook = _outlook("2027-01-10", 60_000, 60_000, 70_000)
+    ahead, later = likely_ranges(outlook, RUNS, np.linspace(1.0, 1.2, 101))
+    outcomes = 60_000 * np.exp(RUNS.error[:, 0])
+    low, middle, high = ahead[0]
+    assert np.mean((outcomes >= low) & (outcomes <= high)) == pytest.approx(0.8, abs=0.05)
+    assert low < middle < high
+    assert len(ahead) == 6
+    assert later is not None
+    assert later.tolist() == pytest.approx([61_200, 66_000, 70_800])
+
+
+def test_no_range_for_later_days_when_the_forecast_reaches_the_end_of_the_month() -> None:
+    ahead, later = likely_ranges(_outlook("2027-01-30", 60_000, 60_000, 0), RUNS, np.array([]))
+    assert (len(ahead), later) == (2, None)

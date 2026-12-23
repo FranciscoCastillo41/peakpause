@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  background: var(--canvas);
+}
+
+.surface {
+  min-height: 0;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-6) var(--space-12) 0;
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.surface > * {
+  max-width: var(--page);
+  margin: 0 auto;
+}
+
+.failed:not(:empty) {
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--miss);
+}
+
+@media (width < 48rem) {
+  .page {
+    display: block;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .surface {
+    min-height: 100%;
+    margin: 0;
+    padding: var(--space-4) var(--space-4) var(--space-10);
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+}

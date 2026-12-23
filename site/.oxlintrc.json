@@ -67,6 +67,19 @@
         "no-await-in-loop": "off",
         "unicorn/consistent-function-scoping": "off"
       }
+    },
+    {
+      "files": ["src/data/load.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          "XMLHttpRequest",
+          "WebSocket",
+          "EventSource",
+          "localStorage",
+          "sessionStorage"
+        ]
+      }
     }
   ]
 }

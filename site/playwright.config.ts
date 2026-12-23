@@ -5,7 +5,7 @@ export default defineConfig({
   forbidOnly: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173' },
-  webServer: { command: 'vite preview --strictPort', url: 'http://localhost:4173/sample.html' },
+  webServer: { command: 'vite preview --strictPort', url: 'http://localhost:4173/' },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

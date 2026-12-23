@@ -9,6 +9,7 @@ from peakcall.tables import ONE_DAY, Floats
 DRAWS = 4000
 MAX_PAST_RUNS = 365
 MIN_PAST_RUNS = 90
+LIKELY = (10, 50, 90)
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,15 @@ def simulate_peak_chance(outlook: Outlook, runs: PastRuns, later_ratios: Floats)
     if days_left_including(outlook.day) > FORECAST_DAYS:
         rival = np.maximum(rival, outlook.week_average * rng.choice(later_ratios, DRAWS))
     return float(np.mean(peaks[:, 0] > rival))
+
+
+def likely_ranges(outlook: Outlook, runs: PastRuns, later_ratios: Floats) -> tuple[Floats, Floats | None]:
+    """The low, middle and high end of 80% of outcomes, for each forecast day and the highest day after."""
+    # The same draws as the chance, so the two can't disagree.
+    peaks = _simulate_forecast_days(outlook, runs, np.random.default_rng(outlook.day.toordinal()))
+    ahead = np.percentile(peaks, LIKELY, axis=0).T
+    later = np.percentile(outlook.week_average * later_ratios, LIKELY) if len(later_ratios) else None
+    return ahead, later
 
 
 def _simulate_forecast_days(outlook: Outlook, runs: PastRuns, rng: np.random.Generator) -> Floats:

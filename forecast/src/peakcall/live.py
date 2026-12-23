@@ -8,10 +8,10 @@ from peakcall import load_model, policy, store
 from peakcall.correction import shift_chance
 from peakcall.forecasts import Assessment, Forecasts, assess, predict_months, to_forecasts
 from peakcall.load_model import Inputs
-from peakcall.peak_day import Outlook, simulate_peak_chance
+from peakcall.peak_day import LIKELY, Outlook, likely_ranges, simulate_peak_chance
 from peakcall.policy import SimpleRule, Site
 from peakcall.store import Demand
-from peakcall.tables import ONE_DAY, ZONE, daily_peak, day_by_hour, values_on
+from peakcall.tables import ONE_DAY, ZONE, Floats, daily_peak, day_by_hour, values_on
 
 # The backtest assumes the day before is known in full, so calls wait until most of it has happened.
 EARLIEST_HOUR = 18
@@ -50,7 +50,8 @@ def call_tomorrow(
     inputs = store.build_inputs(load, temperature, demand.ercot_day_ahead)
     _require_ercot_forecasts(inputs.ercot.dropna().index, tomorrow)
     ercot_day_ahead = values_on(inputs.ercot, tomorrow)
-    raw = assess(_forecast(inputs, tomorrow), daily_peak(inputs.load), tomorrow)
+    forecasts = _forecast(inputs, tomorrow)
+    raw = assess(forecasts, daily_peak(inputs.load), tomorrow)
     ours = replace(raw, chance=_correct(raw.chance))
     ercot = _ercot_outlook(demand.ercot_week, ours.outlook)
     # ERCOT's forecasts for later days are not archived, so the size of our own errors stands in for theirs.
@@ -68,6 +69,8 @@ def call_tomorrow(
         "ercot_forecast_peak_mw": round(float(ercot.daily_peaks[0])),
         "ercot_afternoon_peak_mw": round(float(ercot_day_ahead.max())),
         "month_high_mw": round(ours.outlook.month_high),
+        "hourly_forecast_mw": _whole(values_on(forecasts.hourly_evening_before, tomorrow)),
+        **_describe_ranges(ours),
         "hours_of_today_estimated": estimated_hours,
         "peak_value_per_mw": peak_value_per_mw,
         "sites": {
@@ -75,6 +78,19 @@ def call_tomorrow(
             for name, reference in REFERENCE_SITES.items()
         },
     }
+
+
+def _describe_ranges(ours: Assessment) -> dict[str, Any]:
+    ahead, later = likely_ranges(ours.outlook, ours.past_runs, ours.later_ratios)
+    return {
+        "range_percent": LIKELY[-1] - LIKELY[0],
+        "ahead_mw": [_whole(day_range) for day_range in ahead],
+        "later_mw": None if later is None else _whole(later),
+    }
+
+
+def _whole(megawatts: Floats) -> list[int]:
+    return [round(float(value)) for value in megawatts]
 
 
 def _require_ercot_forecasts(days: pd.Index, tomorrow: pd.Timestamp) -> None:

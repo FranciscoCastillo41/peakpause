@@ -1,0 +1,56 @@
+.lines {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: var(--line-strong);
+}
+
+.lines path {
+  vector-effect: non-scaling-stroke;
+}
+
+.short {
+  stroke: var(--hairline);
+}
+
+.high {
+  stroke: var(--ink-faint);
+  stroke-width: var(--line);
+  stroke-linejoin: round;
+}
+
+.missed {
+  stroke: var(--control);
+}
+
+.beat {
+  stroke: var(--ink);
+}
+
+.middle {
+  stroke: var(--ink-muted);
+}
+
+.bar {
+  fill: var(--range);
+}
+
+.rest {
+  fill: var(--range);
+  opacity: 0.3;
+}
+
+.above {
+  width: 100%;
+  overflow: hidden;
+}
+
+.above .bar,
+.above .rest {
+  fill: var(--accent);
+}
+
+.above .rest {
+  opacity: 0.14;
+}

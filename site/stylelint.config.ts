@@ -3,6 +3,16 @@ import type { Config } from 'stylelint';
 const token = (prefix: string) => new RegExp(`^var\\(--${prefix}[\\w-]*\\)$`);
 const keywords = ['inherit', 'transparent', 'currentcolor', 'none', '0'];
 
+const disallowed = [
+  'font',
+  'float',
+  'z-index',
+  'backdrop-filter',
+  'filter',
+  'text-shadow',
+  'box-shadow',
+];
+
 const config: Config = {
   extends: 'stylelint-config-standard',
   rules: {
@@ -18,16 +28,8 @@ const config: Config = {
       ['px', 'rem', 'em', 'vw', 'vh', 'ms', 's'],
       { ignoreMediaFeatureNames: { rem: ['width'] } },
     ],
-    'media-feature-name-value-allowed-list': { width: ['40rem', '64rem'] },
-    'property-disallowed-list': [
-      'font',
-      'float',
-      'z-index',
-      'backdrop-filter',
-      'filter',
-      'text-shadow',
-      'box-shadow',
-    ],
+    'media-feature-name-value-allowed-list': { width: ['48rem', '64rem'] },
+    'property-disallowed-list': disallowed,
     'declaration-property-value-allowed-list': {
       '/color$/': [token(''), ...keywords],
       '/^(fill|stroke)$/': [token(''), ...keywords],
@@ -46,6 +48,13 @@ const config: Config = {
     {
       files: ['src/tokens.css'],
       rules: { 'function-disallowed-list': null, 'unit-disallowed-list': null },
+    },
+    {
+      files: ['src/ui/Dialog.module.css'],
+      rules: {
+        'property-disallowed-list': disallowed.filter((property) => property !== 'box-shadow'),
+        'declaration-property-value-allowed-list': { 'box-shadow': [token('shadow-')] },
+      },
     },
   ],
 };

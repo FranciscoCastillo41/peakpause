@@ -1,0 +1,12 @@
+.headline {
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.then {
+  display: block;
+  color: var(--ink-faint);
+}

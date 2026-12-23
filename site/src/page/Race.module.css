@@ -1,0 +1,100 @@
+.race {
+  grid-area: race;
+  min-width: 0;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.name {
+  font-weight: var(--weight-medium);
+}
+
+.read {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  margin-left: var(--space-1);
+  color: var(--ink);
+}
+
+.replay {
+  display: grid;
+  min-width: var(--replay);
+}
+
+.field {
+  margin-left: var(--axis);
+}
+
+.plot {
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.picker::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+.picker::-moz-range-thumb {
+  opacity: 0;
+}
+
+.dates {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
+}
+
+.dates text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.dates .chosen {
+  fill: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+@media (width < 48rem) {
+  .caption {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+  }
+
+  .read,
+  .key {
+    flex-basis: 100%;
+    order: 1;
+    margin: 0 0 var(--space-2);
+  }
+
+  .minor {
+    display: none;
+  }
+}

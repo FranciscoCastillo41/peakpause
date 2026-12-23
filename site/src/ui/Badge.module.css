@@ -1,0 +1,8 @@
+.badge {
+  padding: var(--line) var(--space-1-half);
+  border: var(--line) solid var(--edge);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}

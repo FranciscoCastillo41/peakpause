@@ -1,0 +1,11 @@
+.grid line {
+  stroke: var(--hairline);
+}
+
+.grid text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+  transform: translateX(calc(-1 * var(--axis)));
+}

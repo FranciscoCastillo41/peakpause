@@ -1,0 +1,18 @@
+.key {
+  min-width: var(--keycap);
+  padding: 0 var(--space-1);
+  border: var(--line) solid var(--edge);
+  border-radius: var(--radius-key);
+  color: var(--ink-faint);
+  font-family: var(--font);
+  font-size: var(--text-key);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-key);
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .key {
+    display: none;
+  }
+}

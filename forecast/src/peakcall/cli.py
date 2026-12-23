@@ -8,7 +8,7 @@ from typing import Any
 
 import pandas as pd
 
-from peakcall import backtest, evening, ledger, live, store, watch
+from peakcall import backtest, evening, ledger, live, pages, store, watch
 from peakcall.correction import correct_by_month
 from peakcall.fetch import fetch_all, fetch_daily_actuals
 from peakcall.publish import LogStore
@@ -55,6 +55,7 @@ def _parse_args() -> argparse.Namespace:
     replay.add_argument("--first", type=pd.Period, default=pd.Period("2023-01"))
     replay.add_argument("--last", type=pd.Period, required=True, help="last finished month")
     replay.add_argument("--out", type=Path, default=Path("../reports/backtest.json"))
+    replay.add_argument("--site", type=Path, default=Path("../site"))
     replay.set_defaults(run=_backtest)
     return parser.parse_args()
 
@@ -114,6 +115,7 @@ def _backtest(args: argparse.Namespace) -> None:
     report = correction | backtest.summarise(scored, PEAK_VALUE_PER_MW)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    pages.write(args.site, scored, forecasts, inputs.load)
     _print(report)
 
 

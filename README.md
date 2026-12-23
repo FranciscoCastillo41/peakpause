@@ -19,7 +19,7 @@ A backtest over 45 months, January 2023 to November 2026. Each day used only wha
 | $250 per MWh | This forecast | 34 of 45 | 90 | $34,365 |
 | | ERCOT's forecast, best simple rule | 22 of 45 | 66 | $20,197 |
 
-The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best threshold and first day of the month for each cost, and the best pause hours we tried, all picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it is larger than the luck of which months were drawn would explain, though both sides were tuned on these same months. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
+The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best threshold and first day of the month for each cost, and the best pause hours we tried, all picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it is larger than the luck of which months were drawn would explain, though both sides were tuned on these same months. The [page](site/STANDARDS.md) in `site/` replays all of it, evening by evening. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
 
 What to keep in mind:
 
@@ -40,8 +40,10 @@ You need [uv](https://docs.astral.sh/uv/).
 cd forecast
 uv run peakcall fetch                    # public data, no account needed
 uv run peakcall call                     # tomorrow's call, after 6 PM Central, printed only
-uv run peakcall backtest --last 2026-11  # about 2 to 3 minutes
+uv run peakcall backtest --last 2026-11  # about 3 minutes, also refreshes the page's data
 bash ../scripts/check.sh                 # every check a pull request must pass
+
+cd ../site && pnpm install && pnpm dev   # the page
 ```
 
 ## How it works

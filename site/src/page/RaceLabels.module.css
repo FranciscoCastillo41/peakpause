@@ -1,0 +1,26 @@
+.value {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: var(--line-halo);
+  paint-order: stroke;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.marker {
+  fill: var(--ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.rest {
+  fill: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+@media (width < 48rem) {
+  .minor {
+    display: none;
+  }
+}

@@ -1,0 +1,19 @@
+.mark {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.caught {
+  fill: var(--ink);
+}
+
+.ran {
+  stroke: var(--miss);
+  stroke-width: var(--line-strong);
+  stroke-linecap: round;
+}
+
+.wrong {
+  fill: var(--miss);
+}
