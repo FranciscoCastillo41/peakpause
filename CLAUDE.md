@@ -11,6 +11,8 @@
 - Peak forecasting settings were chosen while looking at the 2023 to 2026 backtest. Only live calls count as an unseen test, so say "backtest" whenever you quote it.
 - ERCOT's official monthly peak is a half-hour without exports and storage charging. We score the public hourly number, so scores are provisional until ERCOT's report, due 2027-12-01.
 - ERCOT's report listing is a website feed with no promise behind it. If it changes shape, fail. A missing call is better than a guessed one.
+- Every weather request names one model. The default blend changes by date and by days ahead, which once made live calls see different weather than the backtest.
 - Weather comes from Open-Meteo's free service, which is for non-commercial use and needs a credit on anything public.
 - Don't use ERCOT's name or logo as branding. Their terms allow the data, not the mark.
+- Comments and docstrings only where they explain something the code can't. Prefer a better name.
 - The commit history goes public later. Keep personal details out of code, commits and pull requests.

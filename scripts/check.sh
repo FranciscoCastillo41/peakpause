@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+LOG=ledger/calls.jsonl
+
 (
   cd forecast
   uv sync --locked --quiet
@@ -10,6 +12,10 @@ cd "$(dirname "$0")/.."
   uv run ruff check
   uv run pyright
   uv run pytest --quiet
-  # The public log must be intact at every commit.
   uv run peakcall verify
 )
+
+# The hash chain can't show that entries were cut off the end, so main's log must be the start of this one.
+if git cat-file -e "origin/main:$LOG" 2>/dev/null; then
+  git show "origin/main:$LOG" | cmp -n "$(git cat-file -s "origin/main:$LOG")" - "$LOG"
+fi

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from peakcall.peak_day import Outlook, PastRuns, days_left, later_month_ratios, past_runs, peak_chance
+from peakcall.peak_day import Outlook, PastRuns, collect_past_runs, days_left, later_month_ratios, peak_chance
 
 RNG = np.random.default_rng(3)
 RUNS = PastRuns(surprise=RNG.normal(0, 0.05, (200, 7)), error=RNG.normal(0, 0.03, (200, 7)))
@@ -51,7 +51,7 @@ def test_past_runs_line_up_each_forecast_with_its_day() -> None:
     actual = pd.Series(np.linspace(50_000, 60_000, 200), index=days)
     # A forecast that is always 1% low, at every lead.
     forecast = pd.DataFrame({lead: actual / 1.01 for lead in range(1, 8)})
-    runs = past_runs(forecast, actual, days[-1] + pd.Timedelta(days=1))
+    runs = collect_past_runs(forecast, actual, days[-1] + pd.Timedelta(days=1))
     assert np.allclose(runs.error, np.log(1.01))
     assert len(runs.error) == 200 - 7 - 6
     # Demand rises, so the further ahead the forecast, the more it stands above the week before it.
@@ -62,7 +62,7 @@ def test_too_little_history_is_an_error() -> None:
     days = pd.date_range("2026-01-01", periods=60)
     flat = pd.Series(50_000.0, index=days)
     with pytest.raises(ValueError, match="need 90"):
-        past_runs(pd.DataFrame({lead: flat for lead in range(1, 8)}), flat, days[-1])
+        collect_past_runs(pd.DataFrame({lead: flat for lead in range(1, 8)}), flat, days[-1])
 
 
 def test_rest_of_month_uses_only_earlier_years() -> None:

@@ -1,6 +1,7 @@
 import numpy as np
+import pytest
 
-from peakcall.policy import Site, decide, simple_rule, window_start
+from peakcall.policy import Site, expected_net_per_mw, should_pause, simple_rule_pauses, window_start
 
 
 def test_window_covers_the_highest_two_hours() -> None:
@@ -13,16 +14,16 @@ def test_window_covers_the_highest_two_hours() -> None:
 
 def test_pause_only_when_the_expected_saving_beats_the_cost() -> None:
     site = Site(peak_value_per_mw=6000, pause_cost_per_mwh=100)
-    # 0.9 * 6000 * chance against 200: the line is at 3.7%.
-    assert not decide(0.037, site).pause
-    assert decide(0.038, site).pause
-    assert decide(0.1, site).expected_net_per_mw == 340.0
+    # Break-even is 200 / (0.9 * 6000), a chance of 3.7%.
+    assert not should_pause(0.037, site)
+    assert should_pause(0.038, site)
+    assert expected_net_per_mw(0.1, site) == pytest.approx(340)
 
 
 def test_full_price_gpus_never_pause() -> None:
-    assert not decide(1.0, Site(peak_value_per_mw=6260.84, pause_cost_per_mwh=2_850)).pause
+    assert not should_pause(1.0, Site(peak_value_per_mw=6260.84, pause_cost_per_mwh=2_850))
 
 
 def test_simple_rule_pauses_on_the_first_day() -> None:
-    assert simple_rule(50_000, 0)
-    assert not simple_rule(50_000, 60_000)
+    assert simple_rule_pauses(50_000, month_high=0)
+    assert not simple_rule_pauses(50_000, month_high=60_000)

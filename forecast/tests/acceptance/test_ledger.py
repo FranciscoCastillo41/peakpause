@@ -63,6 +63,19 @@ def test_a_day_gets_one_call(log: Path) -> None:
         ledger.append(log, _call(4, chance=0.5))
 
 
+def test_a_cut_off_last_line_is_caught(log: Path) -> None:
+    log.write_text(log.read_text().rstrip("\n"))
+    with pytest.raises(BrokenLedgerError, match="cut off"):
+        ledger.append(log, _call(5))
+
+
+def test_a_note_added_beside_a_call_is_caught(log: Path) -> None:
+    entry = json.loads(log.read_text().splitlines()[0]) | {"correction": "the chance was 0.9"}
+    log.write_text(json.dumps(entry) + "\n")
+    with pytest.raises(BrokenLedgerError, match="wrong fields"):
+        ledger.read(log)
+
+
 def test_nothing_is_added_to_a_broken_log(log: Path) -> None:
     log.write_text(log.read_text().replace("0.1", "0.2"))
     with pytest.raises(BrokenLedgerError):

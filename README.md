@@ -2,32 +2,33 @@
 
 A daily **pause or run** call for Texas sites that can switch off for a couple of hours.
 
-Texas shares out the cost of its power lines by who is using electricity at the busiest moment of each month. A site that is off at that moment pays less. Nobody knows in advance which day it will be, and pausing costs money too. Each evening this project works out the chance that tomorrow holds the month's peak, and whether a pause is worth it.
+Texas is moving to sharing out the cost of its power lines by who is using electricity at the busiest moment of each month. A site that is off at that moment pays less. Nobody knows in advance which day it will be, and pausing costs money too. Each evening this project works out the chance that tomorrow holds the month's peak, and whether a pause is worth it.
 
 **Status:** being built. No live calls have been logged yet.
 
 ## How it does on past data
 
-A backtest over 45 months, January 2023 to November 2026. Each day used only what was known the evening before. A pause is two hours, and one avoided monthly peak is worth $6,261 per MW at Oncor's October 2026 transmission rate.
+A backtest over 45 months, January 2023 to November 2026. Each day used only what could be known the evening before. It asks what a site would have saved if today's rule and rate had applied all along: a pause is two hours, and one avoided monthly peak is worth $6,261 per MW at [Oncor's transmission rate from October 2026](https://texascommercialplans.com/daily-market-news/oncor-commercial-delivery-charges-october-4-2026-unified-tracker/).
 
 | Cost of pausing | Method | Peaks caught | Hours paused a year | Net per MW a year |
 |---|---|---|---|---|
-| $40 per MWh | This forecast | 41 of 45 | 241 | $58,831 |
-| | Simple rule | 34 of 45 | 182 | $49,469 |
-| $100 per MWh | This forecast | 40 of 45 | 164 | $50,356 |
-| | Simple rule | 34 of 45 | 182 | $38,525 |
-| $250 per MWh | This forecast | 32 of 45 | 93 | $30,093 |
-| | Simple rule | 34 of 45 | 182 | $11,165 |
+| $40 per MWh | This forecast | 39 of 45 | 252 | $55,022 |
+| | Best simple rule | 39 of 45 | 287 | $53,635 |
+| $100 per MWh | This forecast | 37 of 45 | 178 | $44,014 |
+| | Best simple rule | 39 of 45 | 287 | $36,419 |
+| $250 per MWh | This forecast | 33 of 45 | 107 | $28,295 |
+| | Best simple rule | 20 of 45 | 98 | $8,991 |
 
-The simple rule pauses when tomorrow's forecast is at least 98% of the month's high so far. Every number is in [`reports/backtest.json`](reports/backtest.json).
+The simple rule pauses when tomorrow's forecast is close to the month's high so far. It got its best setting for each cost, picked with hindsight. So where pausing is cheap, the forecast barely helps, and it helps more as pausing gets costlier. Every number is in [`reports/backtest.json`](reports/backtest.json).
 
 What to keep in mind:
 
-- The settings were chosen while looking at these same months. Only the live record will be a fair test.
+- The method was chosen while looking at these same months. Only the live record will be a fair test.
 - It scores the hourly public number. The official peak is a half-hour that leaves out exports and storage charging.
-- When it is most confident it is still too confident. On the 21 days it gave more than a 40% chance, it said 56% on average and was right 33% of the time.
+- It is still a little too confident. It expected 58 peaks where there were 45.
 - December 2023 and January 2024 are missing because the archived weather forecasts have a gap.
-- It assumes the evening's remaining hours of demand are known. Live, ERCOT's forecast fills them in.
+- It treats the previous evening's demand and weather as fully known. Live, forecasts fill in the hours that are left.
+- Texas adopted billing on 12 monthly peaks in December 2026. Utilities have until June 2027 to apply for rates that use it, so savings reach bills later.
 
 ## Run it
 
@@ -47,7 +48,7 @@ bash ../scripts/check.sh                 # every check a pull request must pass
 2. A gradient-boosted model forecasts demand for the next seven days.
 3. A simulation replays a year of past forecast errors 4,000 times over the rest of the month, and counts how often tomorrow ends up highest.
 4. The call compares the expected saving with the cost of pausing, for three reference sites.
-5. The call goes into a log where each entry carries the hash of the one before it, so later edits show. A call made after its window opens is refused.
+5. The call goes into a log where each entry carries the hash of the one before it, so later edits show. A call made after its window opens is refused, and no change that drops or alters an entry can pass the checks.
 
 ## Data
 

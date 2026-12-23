@@ -1,5 +1,3 @@
-"""Assemble the downloaded files into the tables the model needs."""
-
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -7,50 +5,58 @@ import pandas as pd
 
 from peakcall import sources
 from peakcall.load_model import Inputs
-from peakcall.tables import by_day, fill_skipped_hour
+from peakcall.tables import day_by_hour
+
+OLDEST_FORECAST = 7
+# Calls are made at 18:00 at the earliest, and a weather run takes some hours to publish. A forecast
+# "from k days before" 13:00 tomorrow could have come out after the call, so later hours use one a day older.
+LAST_HOUR_KNOWN_AT_CALL = 12
 
 
 @dataclass(frozen=True)
 class Demand:
-    """Hourly demand in MW, indexed by UTC hour."""
-
     actual: pd.Series
     ercot_today: pd.Series
     ercot_week: pd.Series
 
 
-def history(folder: Path) -> pd.Series:
-    """Settled demand from the yearly files, then the daily reports for the weeks they do not cover yet."""
-    yearly = [sources.native_load(path) for path in sorted(folder.glob("Native_Load_*.xlsx"))]
-    if not yearly:
-        raise FileNotFoundError(f"no Native Load files in {folder}, run `peakcall fetch` first")
-    settled = pd.concat(yearly).sort_index()
-    daily = [sources.daily_actuals(path.read_text()) for path in sorted((folder / "daily").glob("*.csv"))]
-    return settled.combine_first(pd.concat(daily).sort_index()) if daily else settled
+def load_demand(folder: Path) -> Demand:
+    actual, ercot_today = sources.read_hourly_actuals((folder / "today.csv").read_text())
+    ercot_week = sources.read_ercot_forecast((folder / "ercot_forecast.csv").read_text())
+    return Demand(load_history(folder).combine_first(actual), ercot_today, ercot_week)
 
 
-def demand(folder: Path) -> Demand:
-    """Everything known about demand right now."""
-    actual, ercot_today = sources.today_so_far((folder / "today.csv").read_text())
-    week = sources.ercot_forecast((folder / "ercot_forecast.csv").read_text())
-    return Demand(history(folder).combine_first(actual), ercot_today, week)
+def load_history(folder: Path) -> pd.Series:
+    yearly = [sources.read_yearly_load(path) for path in _require(folder, "Native_Load_*.xlsx")]
+    daily = [sources.read_daily_actuals(path.read_text()) for path in _require(folder / "daily", "*.csv")]
+    # Yearly files are settled, so they win where both cover an hour.
+    return pd.concat(yearly).sort_index().combine_first(pd.concat(daily).sort_index())
 
 
-def weather(folder: Path) -> pd.DataFrame:
-    """Texas-wide hourly temperature: column 0 is the latest estimate, k the forecast from k days before."""
-    cities: dict[str, pd.DataFrame] = {}
-    for city in sources.CITIES:
-        parts = [sources.city_weather(path.read_text()) for path in sorted(folder.glob(f"m_{city}_*.json"))]
-        if not parts:
-            raise FileNotFoundError(f"no weather for {city} in {folder}, run `peakcall fetch` first")
-        joined = pd.concat(parts)
-        cities[city] = joined[~joined.index.duplicated(keep="last")]
-    return sources.texas_weather(cities)
+def load_weather(folder: Path) -> pd.DataFrame:
+    months = [sources.read_weather(path.read_text()) for path in _require(folder / "weather", "*.json")]
+    hours = pd.concat(months)
+    # A running month's file reaches into the next month, whose own file is newer.
+    return hours[~hours.index.duplicated(keep="last")]
 
 
-def inputs(load: pd.Series, temperature: pd.DataFrame) -> Inputs:
-    """Day-by-hour tables for the model."""
-    return Inputs(
-        load=fill_skipped_hour(by_day(load)),
-        temps={lead: fill_skipped_hour(by_day(temperature[lead])) for lead in range(8)},
-    )
+def build_inputs(load: pd.Series, temperature: pd.DataFrame) -> Inputs:
+    by_age = {age: day_by_hour(temperature[age]) for age in range(OLDEST_FORECAST + 1)}
+    return Inputs(load=day_by_hour(load), temps={0: by_age[0]} | _known_at_call(by_age))
+
+
+def _known_at_call(by_age: dict[int, pd.DataFrame]) -> dict[int, pd.DataFrame]:
+    known: dict[int, pd.DataFrame] = {}
+    for lead in range(1, OLDEST_FORECAST + 1):
+        # The archive stops at seven days, so the seventh day keeps a few hours that are slightly too fresh.
+        older = by_age[min(lead + 1, OLDEST_FORECAST)]
+        known[lead] = by_age[lead].copy()
+        known[lead].loc[:, LAST_HOUR_KNOWN_AT_CALL + 1 :] = older.loc[:, LAST_HOUR_KNOWN_AT_CALL + 1 :]
+    return known
+
+
+def _require(folder: Path, pattern: str) -> list[Path]:
+    files = sorted(folder.glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"nothing matches {pattern} in {folder}, run `peakcall fetch` first")
+    return files

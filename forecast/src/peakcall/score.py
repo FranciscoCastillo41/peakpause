@@ -1,5 +1,3 @@
-"""Score logged calls against what the grid did, in dollars per MW."""
-
 from collections.abc import Sequence
 from typing import Any
 
@@ -9,42 +7,44 @@ import pandas as pd
 from peakcall.policy import WINDOW_HOURS
 from peakcall.tables import values_on
 
-METHODS = ("forecast", "ercot_forecast", "simple_rule", "never_pause")
+METHODS = ("forecast", "ercot_forecast", "simple_rule")
 
 
-def month(
-    entries: Sequence[dict[str, Any]], load: pd.DataFrame, period: pd.Period, site: str
+def score_month(
+    calls: Sequence[dict[str, Any]], load: pd.DataFrame, month: pd.Period, site: str
 ) -> dict[str, Any]:
-    """Score one finished month for one reference site.
-
-    Days without a call are counted and reported. If the peak fell on one of them, every method
-    missed it, because nobody was told to pause.
-    """
-    days = pd.date_range(period.start_time, periods=period.days_in_month)
-    demand = load.reindex(days)
-    if demand.max(axis=1).isna().any():
-        raise ValueError(f"{period} is not finished, or demand is missing for part of it")
-    peak_day = days[int(np.argmax(demand.max(axis=1)))]
-    peak_hour = int(np.argmax(values_on(demand, peak_day)))
-    calls = {c["day"]: c for c in (e["call"] for e in entries) if pd.Period(c["day"], "M") == period}
-    totals = {method: {"caught": False, "pauses": 0, "net_dollars_per_mw": 0.0} for method in METHODS}
-    for day, call in calls.items():
-        terms = call["sites"][site]
-        holds_peak = pd.Timestamp(day) == peak_day and 0 <= peak_hour - call["window_start"] < WINDOW_HOURS
-        for method in METHODS:
-            if method == "never_pause" or not terms["pause"][method]:
-                continue
-            total = totals[method]
-            total["pauses"] += 1
-            total["net_dollars_per_mw"] -= WINDOW_HOURS * terms["pause_cost_per_mwh"]
-            if holds_peak:
-                total["caught"] = True
-                total["net_dollars_per_mw"] += call["peak_value_per_mw"]
+    """Dollars per MW for each method. Never pausing always scores zero, so it is not listed."""
+    peak_day, peak_hour = _find_peak(load, month)
+    in_month = [call for call in calls if pd.Period(call["day"], "M") == month]
     return {
-        "month": str(period),
+        "month": str(month),
         "site": site,
         "peak_day": f"{peak_day:%Y-%m-%d}",
         "peak_hour": peak_hour,
-        "days_without_call": period.days_in_month - len(calls),
-        "methods": totals,
+        # A peak on a day without a call counts as missed, because nobody was told to pause.
+        "days_without_call": month.days_in_month - len(in_month),
+        "methods": {m: _score_method(in_month, peak_day, peak_hour, site, m) for m in METHODS},
     }
+
+
+def _find_peak(load: pd.DataFrame, month: pd.Period) -> tuple[pd.Timestamp, int]:
+    days = pd.date_range(month.start_time, periods=month.days_in_month)
+    demand = load.reindex(days)
+    if demand.isna().any(axis=None):
+        raise ValueError(f"demand is missing for part of {month}, so its peak is not certain")
+    day = days[int(np.argmax(demand.max(axis=1)))]
+    return day, int(np.argmax(values_on(demand, day)))
+
+
+def _score_method(
+    calls: Sequence[dict[str, Any]], peak_day: pd.Timestamp, peak_hour: int, site: str, method: str
+) -> dict[str, Any]:
+    pauses = [call for call in calls if call["sites"][site]["pause"][method]]
+    caught = [call for call in pauses if _covers(call, peak_day, peak_hour)]
+    saved = sum(call["peak_value_per_mw"] for call in caught)
+    spent = sum(WINDOW_HOURS * call["sites"][site]["pause_cost_per_mwh"] for call in pauses)
+    return {"caught": bool(caught), "pauses": len(pauses), "net_dollars_per_mw": saved - spent}
+
+
+def _covers(call: dict[str, Any], peak_day: pd.Timestamp, peak_hour: int) -> bool:
+    return pd.Timestamp(call["day"]) == peak_day and 0 <= peak_hour - call["window_start"] < WINDOW_HOURS
