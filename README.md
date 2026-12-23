@@ -4,7 +4,16 @@ A daily **pause or run** call for Texas sites that can switch off for a couple o
 
 Texas is moving to sharing out the cost of its power lines by who is using electricity at the busiest moment of each month. A site that is off at that moment pays less. Nobody knows in advance which day it will be, and pausing costs money too. Each evening this project works out the chance that tomorrow holds the month's peak, and whether a pause is worth it.
 
-**Status:** being built. No live calls have been logged yet.
+<a href="https://franciscocastillo41.github.io/peakpause/">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/tomorrow-light.webp" />
+    <img src="docs/images/tomorrow-dark.webp" alt="The call for August 24, 2026 in the backtest: switch off from 4 to 6 PM. A chart shows each day's demand against the month's high of 90.5 GW, with tomorrow likely between 87.1 and 94.5 GW." />
+  </picture>
+</a>
+
+**[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost.
+
+**Status:** no live calls yet, so everything here is a backtest. The evening job that will make them is [set up for Azure](infra/README.md) but not switched on.
 
 ## How it does on past data
 
@@ -19,7 +28,7 @@ A backtest over 45 months, January 2023 to November 2026. Each day used only wha
 | $250 per MWh | This forecast | 34 of 45 | 90 | $34,365 |
 | | ERCOT's forecast, best simple rule | 22 of 45 | 66 | $20,197 |
 
-The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best threshold and first day of the month for each cost, and the best pause hours we tried, all picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it is larger than the luck of which months were drawn would explain, though both sides were tuned on these same months. The [page](site/STANDARDS.md) in `site/` replays all of it, evening by evening. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
+The opponent is the toughest simple one we know: take ERCOT's own free forecast and pause when it comes close to the month's high so far. It got its best threshold and first day of the month for each cost, and the best pause hours we tried, all picked with hindsight. At $40 and $100 the lead is small enough to be luck. At $250 it is larger than the luck of which months were drawn would explain, though both sides were tuned on these same months. Every number is in [`reports/backtest.json`](reports/backtest.json), along with the same rule on this project's own forecast.
 
 What to keep in mind:
 
@@ -32,20 +41,6 @@ What to keep in mind:
 - It treats the previous evening's demand and weather as fully known, and uses ERCOT's settled demand. Live, forecasts fill in the evening's remaining hours, and recent demand is preliminary.
 - Texas adopted billing on 12 monthly peaks in December 2026. Utilities have until June 2027 to apply for rates that use it, so savings reach bills later.
 
-## Run it
-
-You need [uv](https://docs.astral.sh/uv/).
-
-```sh
-cd forecast
-uv run peakcall fetch                    # public data, no account needed
-uv run peakcall call                     # tomorrow's call, after 6 PM Central, printed only
-uv run peakcall backtest --last 2026-11  # about 3 minutes, also refreshes the page's data
-bash ../scripts/check.sh                 # every check a pull request must pass
-
-cd ../site && pnpm install && pnpm dev   # the page
-```
-
 ## How it works
 
 1. `fetch` downloads hourly demand and demand forecasts from ERCOT's public reports, archived temperature forecasts for five cities, and ERCOT's past day-ahead forecasts from EIA.
@@ -54,10 +49,33 @@ cd ../site && pnpm install && pnpm dev   # the page
 4. The call compares the expected saving with the cost of pausing, for three reference sites.
 5. The call goes into a log where each entry carries the hash of the one before it, so later edits show. The checks also compare the log with the previous version, so dropping or altering an entry fails them. The time a call was pushed is the proof that it came before the window.
 
-[`infra/`](infra/README.md) holds the setup for an Azure job that does this every evening and commits the call here. It is not switched on yet.
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/) for the forecast. The page also needs Node 22 and [pnpm](https://pnpm.io/).
+
+```sh
+cd forecast
+uv run peakcall fetch                    # public data, no account needed
+uv run peakcall call                     # tomorrow's call, after 6 PM Central, printed only
+uv run peakcall backtest --last 2026-11  # about 3 minutes, also refreshes the page's data
+bash ../scripts/check.sh                 # every check on the forecast and the call log
+
+cd ../site && pnpm install && pnpm dev   # the page
+```
+
+| Folder | What |
+|---|---|
+| `forecast/` | The model, the simulation, the call and its log (Python) |
+| `site/` | The page (TypeScript, React) and [its standards](site/STANDARDS.md) |
+| `infra/` | The evening job on Azure (Bicep) |
+| `reports/` | The backtest, as written by `peakcall backtest` |
 
 ## Data
 
 Demand data comes from the public reports of ERCOT, the Texas grid operator. This project isn't affiliated with or endorsed by ERCOT. ERCOT's past forecasts come from the [U.S. Energy Information Administration](https://www.eia.gov/electricity/gridmonitor/). Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0.
 
 Advice only. Nothing here controls equipment at any site.
+
+## License
+
+[Apache 2.0](LICENSE). The data keeps its owners' terms.
