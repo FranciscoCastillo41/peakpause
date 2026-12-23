@@ -46,14 +46,20 @@ function contrast(front: string, back: string, theme: Theme): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-const backgrounds = ['canvas', 'surface', 'hover'];
-const text = ['ink', 'ink-muted', 'accent', 'problem'].flatMap((front) =>
+const backgrounds = ['canvas', 'surface', 'raised', 'hover'];
+const text = ['ink', 'ink-muted', 'ink-faint', 'miss'].flatMap((front) =>
   backgrounds.map((back) => [front, back, 4.5] as const),
 );
 const edges = backgrounds.map((back) => ['control', back, 3] as const);
 
+// The accent only colors large text and chart marks, which WCAG asks 3:1 of.
+const graphics = [
+  ['accent', 'surface', 3],
+  ['mark', 'surface', 3],
+] as const;
+
 test.each(themes)('%s colours meet WCAG AA contrast', (theme) => {
-  const misses = [...text, ...edges, ['on-accent', 'accent', 4.5] as const]
+  const misses = [...text, ...edges, ...graphics]
     .filter(([front, back, minimum]) => contrast(front, back, theme) < minimum)
     .map(([front, back]) => `${front} on ${back}: ${contrast(front, back, theme).toFixed(2)}`);
   expect(misses).toEqual([]);

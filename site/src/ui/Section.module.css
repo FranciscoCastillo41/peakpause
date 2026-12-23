@@ -1,0 +1,8 @@
+.title {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.lead {
+  color: var(--ink-muted);
+}

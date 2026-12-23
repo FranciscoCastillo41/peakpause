@@ -1,0 +1,29 @@
+.beat {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: var(--line-halo);
+  paint-order: stroke;
+  font-weight: var(--weight-medium);
+}
+
+.marker {
+  fill: var(--ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.hint {
+  fill: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.rest {
+  fill: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+@media (width < 48rem) {
+  .minor {
+    display: none;
+  }
+}

@@ -29,6 +29,7 @@ test.each(styles)('styles reject "%s"', async (declaration, rule) => {
 
 const code: [string, string][] = [
   ['export const load = () => fetch("/calls.json");', 'no-restricted-globals'],
+  ['export const load = () => new WebSocket("wss://x");', 'no-restricted-globals'],
   ['export const keep = () => localStorage.length;', 'no-restricted-globals'],
   ['export const read = (value: any) => String(value);', 'no-explicit-any'],
   ['export const first = (list: string[]) => list[0]!;', 'no-non-null-assertion'],

@@ -5,6 +5,12 @@
   margin: 0;
 }
 
+html,
+body,
+body > div {
+  height: 100%;
+}
+
 html {
   text-size-adjust: 100%;
 }
@@ -12,6 +18,17 @@ html {
 body {
   background: var(--canvas);
   color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  color: inherit;
   font-family: var(--font);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -23,6 +40,32 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
   text-underline-offset: 0.2lh;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.big),
+::view-transition-group(.small),
+::view-transition-old(.small) {
+  animation-duration: var(--slow);
+  animation-timing-function: var(--ease);
+}
+
+/* Only the big chart is drawn on the way in and out, because the small one blurs when stretched. */
+::view-transition-new(.big),
+::view-transition-old(.small) {
+  height: 100%;
+}
+
+::view-transition-new(.big) {
+  animation: none;
+}
+
+::view-transition-old(.big),
+::view-transition-new(.small) {
+  display: none;
 }

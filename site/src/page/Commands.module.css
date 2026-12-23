@@ -1,0 +1,70 @@
+.input {
+  height: var(--space-12);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: var(--line) solid var(--hairline);
+  background: none;
+  font-size: var(--text-title);
+}
+
+.input:focus-visible {
+  outline-offset: calc(-1 * var(--line-strong));
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+}
+
+.list {
+  margin: 0;
+  padding: var(--space-1-half);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: max(var(--target), var(--space-9));
+  padding: 0 var(--space-2-half);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Enter runs the first result while typing, so it looks chosen. */
+.first {
+  background: var(--selected);
+}
+
+:where(.list:focus-within) .first {
+  background: none;
+}
+
+.option:hover,
+.option:focus {
+  background: var(--selected);
+}
+
+.option:focus-visible {
+  outline-offset: calc(-1 * var(--line-strong));
+}
+
+.note {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.key {
+  color: var(--ink-muted);
+  font-family: var(--font);
+}
+
+.none {
+  padding: var(--space-3);
+  color: var(--ink-muted);
+}

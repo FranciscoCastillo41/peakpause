@@ -3,13 +3,14 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
-const page = 'dist/sample.html';
+const page = 'dist/index.html';
 const policy = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
+  "connect-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
@@ -19,7 +20,7 @@ await build({
   build: {
     ssr: true,
     outDir: 'dist/server',
-    rolldownOptions: { input: 'src/sample/server.tsx' },
+    rolldownOptions: { input: 'src/page/server.tsx' },
   },
 });
 

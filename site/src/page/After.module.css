@@ -1,0 +1,23 @@
+.action {
+  margin-top: var(--space-4);
+}
+
+.sums {
+  margin-top: var(--space-3);
+}
+
+.sums div {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-1-half) 0;
+  color: var(--ink-muted);
+}
+
+.sums div:last-child {
+  border-top: var(--line) solid var(--hairline);
+  color: var(--ink);
+}
+
+.sums dd {
+  font-variant-numeric: tabular-nums;
+}

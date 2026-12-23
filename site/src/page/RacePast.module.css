@@ -1,0 +1,24 @@
+.beaten {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: var(--line-chart);
+  vector-effect: non-scaling-stroke;
+}
+
+.stem {
+  stroke: var(--edge);
+}
+
+.dot {
+  fill: var(--ink-faint);
+}
+
+.record {
+  fill: var(--ink);
+}
+
+.final {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: var(--line-strong);
+}
