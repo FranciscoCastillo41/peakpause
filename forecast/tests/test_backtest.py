@@ -29,7 +29,7 @@ def test_dollars_per_year_by_hand() -> None:
     assert (ours["peaks_caught"], ours["hours_paused_per_year"]) == (1, 48)
     assert ours["net_dollars_per_mw_year"] == 12 * 5600
     # A stricter rule skips the second day, which would have been a wasted pause.
-    assert rule["method"] == "simple rule at 102%"
+    assert rule["method"] == "simple rule at 101% from day 1"
     assert rule["net_dollars_per_mw_year"] == 12 * 5800
     # ERCOT's forecast singles out the peak day alone.
     assert ercot_rule["peaks_caught"] == 1

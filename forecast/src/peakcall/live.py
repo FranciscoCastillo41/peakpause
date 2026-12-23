@@ -48,7 +48,7 @@ def call_tomorrow(
     tomorrow = today + ONE_DAY
     load, estimated_hours = fill_unmeasured_hours(demand, today)
     inputs = store.build_inputs(load, temperature, demand.ercot_day_ahead)
-    _require_ercot_forecasts(inputs.ercot, tomorrow)
+    _require_ercot_forecasts(inputs.ercot.dropna().index, tomorrow)
     ercot_day_ahead = values_on(inputs.ercot, tomorrow)
     raw = assess(_forecast(inputs, tomorrow), daily_peak(inputs.load), tomorrow)
     ours = replace(raw, chance=_correct(raw.chance))
@@ -77,12 +77,12 @@ def call_tomorrow(
     }
 
 
-def _require_ercot_forecasts(ercot: pd.DataFrame, tomorrow: pd.Timestamp) -> None:
+def _require_ercot_forecasts(days: pd.Index, tomorrow: pd.Timestamp) -> None:
     # The model accepts missing values here, so without this check it would quietly make a weaker call.
-    if tomorrow not in ercot.index:
+    if tomorrow not in days:
         raise ValueError(f"ERCOT's afternoon forecast for {tomorrow:%Y-%m-%d} is missing")
     recent = pd.date_range(end=tomorrow, periods=RECENT_DAYS)
-    missing = int((~recent.isin(ercot.index)).sum())
+    missing = int((~recent.isin(days)).sum())
     if missing > MAX_RECENT_DAYS_MISSING:
         raise ValueError(f"ERCOT's forecast is missing for {missing} of the last {RECENT_DAYS} days")
 
