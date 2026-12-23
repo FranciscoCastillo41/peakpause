@@ -1,0 +1,100 @@
+{
+  "months": 45,
+  "first_day": "2023-01-01",
+  "last_day": "2026-11-30",
+  "peak_value_per_mw": 6260.84,
+  "day_ahead_peak_error": 0.0367,
+  "window_hit_rate_on_peak_days": 0.911,
+  "brier": 0.0272,
+  "peaks_expected": 52.7,
+  "calibration": [
+    {
+      "days": 979,
+      "said": 0.003,
+      "was": 0.003
+    },
+    {
+      "days": 128,
+      "said": 0.033,
+      "was": 0.031
+    },
+    {
+      "days": 99,
+      "said": 0.07,
+      "was": 0.051
+    },
+    {
+      "days": 89,
+      "said": 0.142,
+      "was": 0.135
+    },
+    {
+      "days": 52,
+      "said": 0.273,
+      "was": 0.269
+    },
+    {
+      "days": 21,
+      "said": 0.563,
+      "was": 0.333
+    }
+  ],
+  "policies": [
+    {
+      "pause_cost_per_mwh": 40,
+      "method": "forecast",
+      "peaks_caught": 41,
+      "hours_paused_per_year": 241,
+      "net_dollars_per_mw_year": 58831
+    },
+    {
+      "pause_cost_per_mwh": 40,
+      "method": "simple rule",
+      "peaks_caught": 34,
+      "hours_paused_per_year": 182,
+      "net_dollars_per_mw_year": 49469
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "forecast",
+      "peaks_caught": 40,
+      "hours_paused_per_year": 164,
+      "net_dollars_per_mw_year": 50356
+    },
+    {
+      "pause_cost_per_mwh": 100,
+      "method": "simple rule",
+      "peaks_caught": 34,
+      "hours_paused_per_year": 182,
+      "net_dollars_per_mw_year": 38525
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "method": "forecast",
+      "peaks_caught": 32,
+      "hours_paused_per_year": 93,
+      "net_dollars_per_mw_year": 30093
+    },
+    {
+      "pause_cost_per_mwh": 250,
+      "method": "simple rule",
+      "peaks_caught": 34,
+      "hours_paused_per_year": 182,
+      "net_dollars_per_mw_year": 11165
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "method": "forecast",
+      "peaks_caught": 21,
+      "hours_paused_per_year": 46,
+      "net_dollars_per_mw_year": 12127
+    },
+    {
+      "pause_cost_per_mwh": 500,
+      "method": "simple rule",
+      "peaks_caught": 34,
+      "hours_paused_per_year": 182,
+      "net_dollars_per_mw_year": -34435
+    }
+  ]
+}

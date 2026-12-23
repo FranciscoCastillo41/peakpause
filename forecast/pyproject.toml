@@ -1,0 +1,45 @@
+[project]
+name = "peakcall"
+version = "0.1.0"
+description = "Tomorrow's chance of being the Texas grid's monthly peak, and whether pausing is worth it."
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = ["numpy>=2.3", "openpyxl>=3.1", "pandas>=3,<4", "requests>=2.32", "scikit-learn>=1.7"]
+
+[project.scripts]
+peakcall = "peakcall.cli:main"
+
+[dependency-groups]
+dev = [
+    "pandas-stubs>=3.1.2.261202",
+    "pyright>=1.1.400",
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PL", "PTH", "ANN", "S", "N", "D1"]
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "PLR2004", "D1"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+# pandas and scikit-learn ship incomplete annotations; our own code is still checked strictly.
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
