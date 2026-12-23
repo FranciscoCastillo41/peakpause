@@ -45,15 +45,20 @@ export function openLive(calls: LiveCall[], date: string): Opened | null {
     date: `${key}-${String(index + 1).padStart(2, '0')}`,
     dayOfMonth: index + 1,
     peak: known[index] ?? null,
-    monthHigh: index && known.length ? Math.max(...known.slice(0, index)) : null,
+    monthHigh: highestOf(known.slice(0, index)),
   }));
   const { chance, start } = call;
-  const monthHigh = known.length ? Math.max(...known) : null;
+  const monthHigh = highestOf(known);
   const day = { date, dayOfMonth, peak: null, monthHigh, chance, start };
   const hours = Object.fromEntries(
     calls.filter((each) => monthKey(each.date) === key).map((each) => [each.date, each]),
   );
   return { day, month: { key, days: days.with(dayOfMonth - 1, day) }, hours, ending: null };
+}
+
+function highestOf(peaks: (number | null)[]) {
+  const measured = peaks.filter((peak) => peak !== null);
+  return measured.length ? Math.max(...measured) : null;
 }
 
 function daysIn(key: string) {

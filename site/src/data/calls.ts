@@ -4,8 +4,8 @@ export type LiveCall = Omit<DayHours, 'actual'> & {
   date: string;
   chance: number;
   start: number;
-  // Every day of the month the call was made in, up to that evening.
-  peaksSoFar: number[];
+  // Every day of the month the call was made in, up to that evening. Null where demand is missing.
+  peaksSoFar: (number | null)[];
 };
 export type LiveFile = { first: string | null; made: number; missed: number; calls: LiveCall[] };
 
@@ -16,7 +16,7 @@ type LoggedCall = {
   hourly_forecast_mw: number[];
   ahead_mw: Range[];
   later_mw: Range | null;
-  peaks_so_far_mw: number[];
+  peaks_so_far_mw: (number | null)[];
 };
 
 // Two months of evenings to step through. The whole log would outgrow the rest of the page.
@@ -55,5 +55,5 @@ const trim = (call: LoggedCall): LiveCall => ({
   forecast: call.hourly_forecast_mw.map(gigawatts),
   ahead: call.ahead_mw.map(rangeOf),
   later: call.later_mw && rangeOf(call.later_mw),
-  peaksSoFar: call.peaks_so_far_mw.map(gigawatts),
+  peaksSoFar: call.peaks_so_far_mw.map((peak) => peak && gigawatts(peak)),
 });

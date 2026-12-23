@@ -45,8 +45,28 @@ test('a live evening holds what was known then, and nothing after', () => {
   const opened = openLive(calls, '2027-01-05');
   expect(opened?.month.days).toHaveLength(31);
   expect(opened?.month.days.filter(({ peak }) => peak !== null)).toHaveLength(4);
-  expect(opened?.day.monthHigh).toBe(Math.max(...(calls[1]?.peaksSoFar ?? [])));
+  expect(opened?.day.monthHigh).toBe(Math.max(...(calls[1]?.peaksSoFar ?? []).map(Number)));
   expect(opened?.ending).toBeNull();
+});
+
+test('a day with missing demand stays empty and never counts as the high', () => {
+  const [evening] = readLog(liveLog([5])).calls;
+  if (!evening) throw new Error('no call');
+  const opened = openLive([{ ...evening, peaksSoFar: [null, 60, null, 58] }], evening.date);
+  expect(opened?.month.days.slice(0, 5).map(({ peak }) => peak)).toEqual([
+    null,
+    60,
+    null,
+    58,
+    null,
+  ]);
+  expect(opened?.month.days.slice(0, 5).map(({ monthHigh }) => monthHigh)).toEqual([
+    null,
+    null,
+    60,
+    60,
+    60,
+  ]);
 });
 
 test('the first day of a month starts without a high to beat', () => {

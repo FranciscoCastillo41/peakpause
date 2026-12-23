@@ -61,6 +61,22 @@ def test_the_last_evening_of_a_month_logs_the_whole_month(evening: tuple[Demand,
     assert len(logged["highest_hours_so_far"]) == 31
 
 
+def test_a_day_with_missing_hours_does_not_cost_the_first_call_of_a_month(
+    evening: tuple[Demand, pd.DataFrame],
+) -> None:
+    demand, weather = evening
+    now = pd.Timestamp("2023-07-31 20:10", tz=ZONE)
+    actual = demand.actual[: now - pd.Timedelta(hours=1)].copy()
+    actual[pd.Timestamp("2023-07-05 09:00", tz=ZONE) : pd.Timestamp("2023-07-05 15:00", tz=ZONE)] = float(
+        "nan"
+    )
+    week = demand.actual[now - pd.Timedelta(days=1) : now + pd.Timedelta(days=9)]
+    call = live.call_tomorrow(Demand(actual, week, week, demand.ercot_day_ahead), weather, now, 6260.84)
+    assert call["day"] == "2023-08-01"
+    assert [day for day, peak in enumerate(call["peaks_so_far_mw"], 1) if peak is None] == [5]
+    assert [day for day, hour in enumerate(call["highest_hours_so_far"], 1) if hour is None] == [5]
+
+
 def test_waits_for_the_evening(evening: tuple[Demand, pd.DataFrame]) -> None:
     with pytest.raises(ValueError, match="too early"):
         live.call_tomorrow(*evening, NOW.replace(hour=12), 6260.84)

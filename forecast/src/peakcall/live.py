@@ -93,9 +93,12 @@ def _describe_ranges(ours: Assessment) -> dict[str, Any]:
 def _describe_month_so_far(values_by_day: pd.DataFrame, today: pd.Timestamp) -> dict[str, Any]:
     # Today's month, not tomorrow's, so the entry on a month's last evening holds the whole month.
     so_far = values_by_day.loc[today.replace(day=1) : today]
+    measured = so_far.dropna()
+    peaks, hours = daily_peak(measured), measured.idxmax(axis=1)
+    # Only the page needs these, so a day without measurements is logged as null instead of stopping the call.
     return {
-        "peaks_so_far_mw": _whole(daily_peak(so_far).to_numpy(np.float64)),
-        "highest_hours_so_far": [int(hour) for hour in so_far.idxmax(axis=1)],
+        "peaks_so_far_mw": [round(float(peaks[day])) if day in peaks else None for day in so_far.index],
+        "highest_hours_so_far": [int(hours[day]) if day in hours else None for day in so_far.index],
     }
 
 
