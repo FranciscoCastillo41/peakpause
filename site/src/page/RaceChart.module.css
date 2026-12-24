@@ -1,7 +1,7 @@
 .canvas {
   display: block;
   width: 100%;
-  height: var(--race);
+  height: var(--strip);
   overflow: visible;
 }
 

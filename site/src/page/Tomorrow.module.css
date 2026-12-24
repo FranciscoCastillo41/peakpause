@@ -1,13 +1,23 @@
 .screen {
   display: grid;
   grid-template:
-    'when when' 'call call' 'race race' 'worth hours' 'after after' / minmax(0, 1fr)
+    'answer chart' auto 'worth chart' 1fr 'race race' auto 'after after' auto / var(--column)
     minmax(0, 1fr);
+  gap: var(--space-6) var(--space-12);
+  min-height: 100%;
+}
+
+.answer {
+  grid-area: answer;
+  margin-top: var(--space-6);
+}
+
+.worth {
+  grid-area: worth;
 }
 
 .when {
   display: flex;
-  grid-area: when;
   align-items: center;
   gap: var(--space-1);
   color: var(--ink-muted);
@@ -18,42 +28,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-.worth,
-.hours {
-  display: grid;
-  margin-top: var(--space-5);
-  padding: var(--space-4) var(--space-8) var(--space-4) 0;
-  border-top: var(--line) solid var(--hairline);
-}
-
-.worth {
-  grid-area: worth;
-}
-
-.hours {
-  grid-area: hours;
-  padding-right: 0;
-  padding-left: var(--space-8);
-  border-left: var(--line) solid var(--hairline);
-}
-
 @media (width < 64rem) {
   .screen {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-6);
   }
 
-  .worth,
-  .hours {
-    margin: 0;
-    padding: var(--space-5) 0 0;
-    border-left: 0;
+  .answer {
+    margin-top: 0;
   }
 }
 
 @media (width < 48rem) {
   .evening {
     flex: 1;
+    font-size: var(--text-small);
+    white-space: nowrap;
   }
 }

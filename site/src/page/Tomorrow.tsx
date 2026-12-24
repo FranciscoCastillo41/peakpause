@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { hoursOn } from '../data/hours.ts';
 import type { LiveCall } from '../data/calls.ts';
 import type { RaceDay } from '../data/record.ts';
 import { Badge } from '../ui/Badge.tsx';
@@ -7,7 +6,7 @@ import { IconButton } from '../ui/IconButton.tsx';
 import { eveningBefore, shortDay } from '../ui/words.ts';
 import { After, NotYet } from './After.tsx';
 import { Call } from './Call.tsx';
-import { Hours, type PastDay } from './Hours.tsx';
+import { DayChart } from './DayChart.tsx';
 import { Notice } from './Notice.tsx';
 import { Race } from './Race.tsx';
 import css from './Tomorrow.module.css';
@@ -30,33 +29,44 @@ type Props = {
 const dayNames: { [standing in Standing]?: string } = { tomorrow: 'Tomorrow', today: 'Today' };
 
 export function Tomorrow(props: Props) {
-  const { evening, latest, playing, onReplay, onDay } = props;
+  const { evening, latest, site, playing, onReplay, onDay, onSite } = props;
   const { day, month, hours, revealed, inMonth } = evening;
   const [touched, setPointed] = useState<RaceDay | null>(null);
-  const pointed = month.days.find((each) => each === touched && each !== day && !playing) ?? null;
+  const pointed = findPointed(month.days, playing ? null : touched, day);
   const now = useNow();
-  const standing = latest?.date === day.date ? standingOf(latest, now) : 'tomorrow';
+  const standing = findStanding(latest, day, now);
+  const open = standing in dayNames;
   const dayName = dayNames[standing] ?? shortDay(day.date);
+  const paused = open && shouldPause(day, site.costPerMwh);
+  const chart = { month, day, hours, revealed, pointed, playing };
   return (
     <div className={css.screen}>
-      <When {...props} standing={standing} />
-      <Verdict {...props} standing={standing} now={now} />
+      <div className={css.answer}>
+        <When {...props} standing={standing} />
+        <Verdict {...props} standing={standing} now={now} />
+      </div>
+      <DayChart {...chart} dayName={dayName} paused={paused} />
+      {open && (
+        <div className={css.worth}>
+          <Worth day={day} site={site} onChange={onSite} />
+        </div>
+      )}
       <Race
-        month={month}
-        day={day}
-        dayName={dayName}
-        hours={hours}
-        revealed={revealed}
-        pointed={pointed}
-        playing={playing}
+        {...chart}
         onReplay={inMonth.length > 1 ? onReplay : null}
         onPoint={setPointed}
         onDay={onDay}
       />
-      {standing in dayNames && <Reasons {...props} dayName={dayName} seen={pointed ?? day} />}
+      {open && <Ending evening={evening} site={site} />}
     </div>
   );
 }
+
+const findStanding = (latest: LiveCall | undefined, day: RaceDay, now: Moment) =>
+  latest?.date === day.date ? standingOf(latest, now) : 'tomorrow';
+
+const findPointed = (days: RaceDay[], touched: RaceDay | null, shown: RaceDay) =>
+  days.find((each) => each === touched && each !== shown) ?? null;
 
 type VerdictProps = Props & { standing: Standing; now: Moment };
 
@@ -85,42 +95,16 @@ function When({ evening, standing, onStep }: Props & { standing: Standing }) {
   );
 }
 
-type ReasonsProps = Props & { dayName: string; seen: RaceDay };
-
-function Reasons({ evening, site, playing, onSite, dayName, seen }: ReasonsProps) {
-  const { day, hours, ending, revealed, reveal } = evening;
+function Ending({ evening, site }: Pick<Props, 'evening' | 'site'>) {
+  const { day, ending, revealed, reveal } = evening;
+  if (!ending) return <NotYet month={evening.month.key} />;
   return (
-    <>
-      <div className={css.worth}>
-        <Worth day={day} site={site} onChange={onSite} />
-      </div>
-      <div className={css.hours}>
-        <Hours
-          start={day.start}
-          dayName={dayName}
-          forecast={hoursOn(hours, day.date).forecast}
-          paused={shouldPause(day, site.costPerMwh)}
-          past={measured(evening, seen)}
-          playing={playing}
-        />
-      </div>
-      {ending ? (
-        <After
-          day={day}
-          result={monthResult(ending, site)}
-          site={site}
-          revealed={revealed}
-          onReveal={reveal}
-        />
-      ) : (
-        <NotYet month={evening.month.key} />
-      )}
-    </>
+    <After
+      day={day}
+      result={monthResult(ending, site)}
+      site={site}
+      revealed={revealed}
+      onReveal={reveal}
+    />
   );
-}
-
-function measured({ day, hours, ending, revealed }: Evening, seen: RaceDay): PastDay | null {
-  const past = ending?.days.find(({ date }) => date === seen.date);
-  const actual = hours[seen.date]?.actual;
-  return past && actual && (revealed || seen.date < day.date) ? { day: past, actual } : null;
 }

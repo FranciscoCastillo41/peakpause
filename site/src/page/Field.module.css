@@ -1,0 +1,87 @@
+.field {
+  position: relative;
+  margin-left: var(--axis);
+}
+
+.plot {
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: var(--field);
+  overflow: visible;
+}
+
+.on,
+.off {
+  stroke-width: var(--square);
+}
+
+.on {
+  stroke: var(--hover);
+}
+
+.off {
+  stroke: var(--accent);
+}
+
+.chosen {
+  fill: var(--selected);
+}
+
+.peak {
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: var(--line-strong);
+}
+
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.picker::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+.picker::-moz-range-thumb {
+  opacity: 0;
+}
+
+.years {
+  display: block;
+  width: 100%;
+  height: var(--space-5);
+  overflow: visible;
+}
+
+.years text,
+.days text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
+  font-variant-numeric: tabular-nums;
+}
+
+.days {
+  position: absolute;
+  top: var(--space-5);
+  left: calc(-1 * var(--axis));
+  width: var(--axis);
+  height: var(--field);
+}
+
+.days text {
+  dominant-baseline: central;
+}

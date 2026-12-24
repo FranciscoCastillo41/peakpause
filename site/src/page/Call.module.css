@@ -1,9 +1,9 @@
 .call {
-  grid-area: call;
-  margin: var(--space-2) 0 var(--space-7);
+  margin: var(--space-3) 0 var(--space-5);
 }
 
 .hours {
+  display: block;
   color: var(--accent);
   white-space: nowrap;
 }
@@ -11,10 +11,4 @@
 .stake {
   margin-top: var(--space-2);
   color: var(--ink-muted);
-}
-
-@media (width < 64rem) {
-  .call {
-    margin: calc(-1 * var(--space-2)) 0 0;
-  }
 }

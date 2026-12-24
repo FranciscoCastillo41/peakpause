@@ -36,10 +36,10 @@ export function About({ months, firstCall }: { months: number; firstCall: string
           our lead over it could be luck.
         </li>
         <li>
-          The forecast bars hold the middle {policy.range_percent}% of the model&rsquo;s outcomes.
+          The likely range holds the middle {policy.range_percent}% of the model&rsquo;s outcomes.
           Real demand landed inside tomorrow&rsquo;s range on{' '}
           {Math.round(policy.share_inside_range * 100)}% of these days. The chance is corrected
-          afterwards for past overconfidence, so the bright part of a bar isn&rsquo;t the chance
+          afterwards for past overconfidence, so the amber part of a range isn&rsquo;t the chance
           itself.
         </li>
         <li>

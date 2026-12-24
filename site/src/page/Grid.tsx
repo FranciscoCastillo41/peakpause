@@ -1,9 +1,11 @@
+import { memo } from 'react';
 import css from './Grid.module.css';
-import { roundValues, share, type Scale } from './scale.ts';
+import { roundValues, scaleBetween, share } from './scale.ts';
 
-type Props = { low: number; high: number; y: Scale };
+type Props = { low: number; high: number };
 
-export function Grid({ low, high, y }: Props) {
+export const Grid = memo(function Grid({ low, high }: Props) {
+  const y = scaleBetween(low, high);
   return roundValues(low, high).map((value) => (
     <g key={value} className={css.grid}>
       <line x1="0" x2="100%" y1={share(y(value))} y2={share(y(value))} />
@@ -12,4 +14,4 @@ export function Grid({ low, high, y }: Props) {
       </text>
     </g>
   ));
-}
+});

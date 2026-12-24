@@ -1,8 +1,6 @@
-import { ViewTransition } from 'react';
 import { hoursOn, type MonthHours } from '../data/hours.ts';
 import type { CallDay, RaceDay } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
-import { Key } from '../ui/Key.tsx';
 import { useDrag } from '../ui/useDrag.ts';
 import { monthName, shortDay } from '../ui/words.ts';
 import css from './Race.module.css';
@@ -13,7 +11,6 @@ import { gigawatts, slotCenter } from './scale.ts';
 type Props = {
   month: RaceMonth;
   day: CallDay;
-  dayName: string;
   hours: MonthHours;
   revealed: boolean;
   pointed: RaceDay | null;
@@ -40,10 +37,7 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
   return (
     <figure className={css.race}>
       <figcaption className={css.caption}>
-        <span className={css.name}>{name}&rsquo;s race</span>
-        <span className={css.key}>
-          <Key entries={marks} />
-        </span>
+        <span className={css.name}>{name}, day by day</span>
         <span className={css.read}>
           {when} <span className={css.value}>{value}</span>
         </span>
@@ -55,33 +49,26 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
           )}
         </div>
       </figcaption>
-      <div className={css.field}>
-        <ViewTransition name={key} default="none" share="big">
-          <div className={css.plot} {...drag}>
-            <RaceChart key={key} {...race} playing={playing} />
-            <input
-              type="range"
-              className={css.picker}
-              aria-label={`Day of ${name}`}
-              aria-valuetext={`${when} ${value}`}
-              min={1}
-              max={days.length}
-              value={day.dayOfMonth}
-              onChange={(event) => onDay(at(Number(event.target.value) - 1) ?? day)}
-            />
-          </div>
-        </ViewTransition>
+      <div>
+        <div className={css.plot} {...drag}>
+          <RaceChart key={key} {...race} playing={playing} />
+          <input
+            type="range"
+            className={css.picker}
+            aria-label={`Day of ${name}`}
+            aria-valuetext={`${when} ${value}`}
+            min={1}
+            max={days.length}
+            value={day.dayOfMonth}
+            onChange={(event) => onDay(at(Number(event.target.value) - 1) ?? day)}
+          />
+        </div>
         <Dates days={days} chosen={day} />
       </div>
     </figure>
   );
 }
 
-const marks = [
-  ['day', 'Day’s high, GW'],
-  ['range', 'Likely range'],
-  ['above', 'New high'],
-] as const;
 const playIcon = <path d="M5 3.5v9l7.5-4.5z" />;
 const stopIcon = <path d="M4.5 4.5h7v7h-7z" />;
 

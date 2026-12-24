@@ -13,26 +13,28 @@ A rule here is either enforced by a check or listed under [What a person checks]
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? The month is drawn as a race against its own high, because that is what the bill depends on. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a strip of dates shows how the high climbed and which later days could still pass it. Track record is a field with a square for every day, amber where the call was to switch off. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 
 The ideas come from [Linear's](https://linear.app/now/behind-the-latest-design-refresh) [writing](https://linear.app/now/how-we-redesigned-the-linear-ui) about its own redesigns. We take the discipline, not the brand: no Linear purple, logo, copy or layouts.
 
-| Linear's idea                                          | Our rule                                                                                                                                                                                                                            | Check                            |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Not everything carries equal weight                    | Amber means one thing: demand above the month's high, and the hours of the call that follows from it. It also marks focus                                                                                                           | A person                         |
-| Structure is felt, not seen                            | Space first, then a step in lightness, then a 1px line. No gradients, blur or glass, and a shadow only on an open dialog                                                                                                            | stylelint                        |
-| A theme comes from a few values in an even color space | Every color is a light and dark OKLCH pair in `src/tokens.css`. No raw color anywhere else                                                                                                                                          | stylelint, `tokens.test.ts`      |
-| Neutral, slightly warm greys                           | Ours lean navy, the Texas grid at night: greys at hue 258 to 264, a grey-blue for likely demand, amber above the high. Surfaces stay close to grey so the amber is what you see. Dark first, with a light version one click away    | A person                         |
-| Strong text contrast in both themes                    | Text 4.5:1 and control edges 3:1 on every background. Amber is only for large text and chart marks, at 3:1                                                                                                                          | `tokens.test.ts`, axe            |
-| Consistent sizes and alignment                         | A value sits in a row: name, drawing, number, with the note under the name, and numbers line up on the right. Charts share one grid and axis. Sizes, spaces, weights and corners come from tokens. An unused or unknown token fails | stylelint, `tokens.test.ts`      |
-| Motion is short and consistent                         | 200 ms at most, and none for people who ask for less motion. A replay moves without stopping. Lines, bars and labels of a chart move on one clock, `src/ui/useGlide.ts`                                                             | `tokens.test.ts`, `page.spec.ts` |
-| Fewer icons, smaller                                   | An icon alone only for arrows, light or dark, and search on a phone, always with a spoken name. One set, drawn with one line width                                                                                                  | A person                         |
+| Linear's idea                                          | Our rule                                                                                                                                                                                            | Check                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Not everything carries equal weight                    | Amber means one thing: demand above the month's high, and the hours of the call that follows from it. It also marks focus                                                                           | A person                         |
+| Structure is felt, not seen                            | Space first, then a step in lightness, then a 1px line. No gradients, blur or glass, and a shadow only on an open dialog                                                                            | stylelint                        |
+| A theme comes from a few values in an even color space | Every color is a light and dark OKLCH pair in `src/tokens.css`. No raw color anywhere else                                                                                                          | stylelint, `tokens.test.ts`      |
+| Neutral greys                                          | Near-black greys with almost no hue, so amber is the only color you see. Dark first, with a light version one click away                                                                            | A person                         |
+| Strong text contrast in both themes                    | Text 4.5:1 and control edges 3:1 on every background. Amber is only for large text and chart marks, at 3:1                                                                                          | `tokens.test.ts`, axe            |
+| Consistent sizes and alignment                         | A value sits in a row: name, drawing, number, with the note under the name, and numbers line up on the right. Sizes, spaces, weights and corners come from tokens. An unused or unknown token fails | stylelint, `tokens.test.ts`      |
+| Motion is short and consistent                         | 200 ms at most, and none for people who ask for less motion. A replay moves without stopping. Lines, bars and labels of a chart move on one clock, `src/ui/useGlide.ts`                             | `tokens.test.ts`, `page.spec.ts` |
+| Fewer icons, smaller                                   | An icon alone only for arrows, light or dark, and search on a phone, always with a spoken name. One set, drawn with one line width                                                                  | A person                         |
 
-Type is Linear's app density: 13px text and one 28px headline per screen. Controls are 28px with a mouse. With a finger they take 44px but look 32px. We don't copy its weight: Linear's home page loads over 1 MB of compressed JavaScript.
+Text is 14px, with one 40px headline per screen, 36px on a phone, because the call is the reason for the visit. Everything else stays small. Controls are 28px with a mouse. With a finger they take 44px but look 32px. We don't copy its weight: Linear's home page loads over 1 MB of compressed JavaScript.
 
-Motion only shows what changed. Every day is the same mark, a tick for the demand in a bar as tall as what isn't known yet, so a forecast bar shrinks onto the day's result, the line climbs in a replay, a month grows out of its tile. Any key or click interrupts it.
+Motion only shows what changed. In the strip every day is the same mark, a tick for the demand in a bar as tall as what isn't known yet, so a forecast bar shrinks onto the day's result and the high climbs in a replay. Any key or click interrupts it. A tap answers first and the charts follow.
+
+A site's numbers are words in a sentence. Tapping one opens its slider.
 
 A slider or chart answers a finger anywhere on it, not only on its thumb, and ignores one that is scrolling past.
 
@@ -40,17 +42,17 @@ Everything can be done from the keyboard, and the `⌘K` or `Ctrl K` menu lists 
 
 ## Honesty
 
-| Rule                                                                                                     | Check            |
-| -------------------------------------------------------------------------------------------------------- | ---------------- |
-| Every screen with a dollar figure is labelled Backtest or Live at the top                                | `page.spec.ts`   |
-| Numbers are imported from `reports/` or the call log, never typed                                        | A person         |
-| A chance always stands next to the likely saving and the cost                                            | A person         |
-| The bright part of a bar is never called the chance. The chance is corrected afterwards, the bars aren't | A person         |
-| Pointing at a day that hasn't happened shows only what was known that evening                            | `page.spec.ts`   |
-| The numbers the page works out itself match `reports/backtest.json`                                      | `policy.test.ts` |
-| No red or green verdicts. Red marks only a missed month, always with its own shape and words             | A person         |
-| Open-Meteo is credited, and the page says it has no tie to ERCOT                                         | `page.spec.ts`   |
-| No emoji, em dashes or sales words                                                                       | `page.spec.ts`   |
+| Rule                                                                                                        | Check            |
+| ----------------------------------------------------------------------------------------------------------- | ---------------- |
+| Every screen with a dollar figure is labelled Backtest or Live at the top                                   | `page.spec.ts`   |
+| Numbers are imported from `reports/` or the call log, never typed                                           | A person         |
+| A chance always stands next to the likely saving and the cost                                               | A person         |
+| The amber part of a range is never called the chance. The chance is corrected afterwards, the ranges aren't | A person         |
+| Pointing at a day that hasn't happened shows only what was known that evening                               | `page.spec.ts`   |
+| The numbers the page works out itself match `reports/backtest.json`                                         | `policy.test.ts` |
+| No red or green verdicts. Red marks only a missed month, always with its own shape and words                | A person         |
+| Open-Meteo is credited, and the page says it has no tie to ERCOT                                            | `page.spec.ts`   |
+| No emoji, em dashes or sales words                                                                          | `page.spec.ts`   |
 
 ## Code
 
@@ -65,18 +67,18 @@ Everything can be done from the keyboard, and the `⌘K` or `Ctrl K` menu lists 
 
 ## Budgets
 
-| What                                 | Limit  | Check          |
-| ------------------------------------ | ------ | -------------- |
-| JavaScript, compressed               | 90 kB  | size-limit     |
-| CSS, compressed                      | 8 kB   | size-limit     |
-| HTML, compressed                     | 20 kB  | size-limit     |
-| Record of every day, compressed      | 25 kB  | size-limit     |
-| Hours of the first month, compressed | 6 kB   | size-limit     |
-| Largest paint                        | 2 s    | `page.spec.ts` |
-| Slowest reaction to input            | 100 ms | `page.spec.ts` |
-| Layout shift                         | 0.02   | `page.spec.ts` |
+| What                                 | Limit  | Check           |
+| ------------------------------------ | ------ | --------------- |
+| JavaScript, compressed               | 90 kB  | size-limit      |
+| CSS, compressed                      | 8 kB   | size-limit      |
+| HTML, compressed                     | 20 kB  | size-limit      |
+| Record of every day, compressed      | 25 kB  | size-limit      |
+| Hours of the first month, compressed | 6 kB   | size-limit      |
+| Largest paint                        | 2 s    | `speed.spec.ts` |
+| Slowest reaction to input            | 100 ms | `speed.spec.ts` |
+| Layout shift                         | 0.02   | `speed.spec.ts` |
 
-The last three run with the processor slowed four times on a 1.6 Mbps connection. They are stricter than Google's [good scores](https://web.dev/articles/defining-core-web-vitals-thresholds) of 2.5 s, 200 ms and 0.1, because a lab run is kinder than real life.
+The last three run with the processor slowed four times on a 1.6 Mbps connection, after every other test. The page is visited five times: the worst paint and shift count, and the middle visit's slowest input, because a busy computer can add half to one visit. They are stricter than Google's [good scores](https://web.dev/articles/defining-core-web-vitals-thresholds) of 2.5 s, 200 ms and 0.1, because a lab run is kinder than real life.
 
 ## Access
 
@@ -100,6 +102,7 @@ The build reads `ledger/calls.jsonl` and keeps the last 62 calls for the page. W
 | Its words follow the clock in Texas: tomorrow, today, "Out of date" once its hours are over                 | `live.test.ts`, `live.spec.ts` |
 | At 10 PM without a call for the next day, the page says "No call" and shows no advice                       | `live.test.ts`, `live.spec.ts` |
 | A log that doesn't load is said, and a replayed evening never passes for a live one                         | `live.spec.ts`                 |
+| A past day's line stops at its last measured hour. Without logged hours it is a dot at its highest hour     | `live.test.ts`                 |
 | Live calls are never counted into the backtest, and missed evenings are counted                             | `live.spec.ts`                 |
 | Without JavaScript the page stays a replayed evening, because plain HTML can't know that a call has expired | A person                       |
 

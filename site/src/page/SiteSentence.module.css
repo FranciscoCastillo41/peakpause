@@ -1,0 +1,37 @@
+.site {
+  margin-bottom: var(--space-4);
+}
+
+.words {
+  color: var(--ink-muted);
+}
+
+.number {
+  min-width: var(--target);
+  height: var(--target);
+  margin: calc((1lh - var(--target)) / 2) calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dashed var(--control) var(--line);
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+}
+
+.number:hover,
+.number[aria-expanded='true'] {
+  text-decoration-color: var(--ink);
+  text-decoration-style: solid;
+}
+
+.change {
+  margin-top: var(--space-2);
+}
+
+.note {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}

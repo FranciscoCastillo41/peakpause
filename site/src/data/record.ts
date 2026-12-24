@@ -7,6 +7,8 @@ export type RaceDay = {
   dayOfMonth: number;
   peak: number | null;
   monthHigh: number | null;
+  highest?: number | null;
+  hours?: number[] | null;
 };
 export type CallDay = RaceDay & { chance: number; start: number };
 export type Day = CallDay & {
