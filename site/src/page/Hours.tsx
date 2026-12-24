@@ -39,7 +39,7 @@ export function Hours({ start, dayName, forecast, paused, past, playing }: Props
           role="img"
           aria-label={`${dayName}'s demand by hour, highest around ${window}.`}
         >
-          <Grid low={low} high={high} y={y} />
+          <Grid low={low} high={high} />
           <rect
             className={css.window}
             x={share(from / 24)}

@@ -30,7 +30,8 @@ export function RaceChart({ month, day, dayName, pointed, hours, revealed, playi
   const steady = useMemo(() => raceSpan(days, Object.values(hours)), [days, hours]);
   const moment = { days, tomorrow, hours: hoursOn(hours, day.date), revealed };
   const target = toNumbers(raceFrame(moment, playing ? steady : undefined));
-  const frame = fromNumbers(useGlide(target, playing ? pace : undefined));
+  const drawn = useGlide(target, playing ? pace : undefined);
+  const frame = useMemo(() => fromNumbers(drawn), [drawn]);
   const y = scaleBetween(frame.low, frame.high);
   const name = monthName(key);
   const summary =
@@ -39,10 +40,10 @@ export function RaceChart({ month, day, dayName, pointed, hours, revealed, playi
       : `${name}'s high so far is ${gigawatts(day.monthHigh)} gigawatts.`;
   return (
     <svg className={css.canvas} role="img" aria-label={summary}>
-      <Grid low={frame.low} high={frame.high} y={y} />
+      <Grid low={frame.low} high={frame.high} />
       <Slot className={css.tomorrow} index={frame.tomorrow} count={count} />
       {pointed && <Slot className={css.pointed} index={days.indexOf(pointed)} count={count} />}
-      <RaceDays frame={frame} y={y} />
+      <RaceDays frame={frame} />
       {day.monthHigh !== null && !revealed && (
         <line
           className={css.line}

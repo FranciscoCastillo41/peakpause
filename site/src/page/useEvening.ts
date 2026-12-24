@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadMonth } from '../data/load.ts';
 import type { LiveCall } from '../data/calls.ts';
 import type { History, Month, RaceDay } from '../data/record.ts';
@@ -19,7 +19,7 @@ export function useEvening(history: History, calls: LiveCall[], start: Opened): 
   const [opened, setOpened] = useState({ ...start, revealed: false });
   const [failed, setFailed] = useState(false);
   const wanted = useRef(start.day.date);
-  const dates = listEvenings(history, calls);
+  const dates = useMemo(() => listEvenings(history, calls), [history, calls]);
   const { day, month } = opened;
   const index = dates.indexOf(day.date);
   useNeighbours(history.months, month.key);
