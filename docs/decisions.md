@@ -1,0 +1,29 @@
+# Main decisions
+
+What we chose and why. A decision that changes is edited here in the same pull request.
+
+## The call
+
+- **Compare a chance with a cost, instead of chasing a sharper demand forecast.** ERCOT's own forecast of tomorrow's peak is still the better one. What a site needs is whether a pause is worth its cost, and that is where the backtest gains ([results](../README.md#how-it-does-on-past-data)).
+- **Simulate the rest of the month.** Tomorrow only matters if no other day ends up higher, so a forecast for tomorrow alone can't answer the question. The simulation replays whole past forecast runs, because the errors in one run tend to share a sign ([`peak_day.py`](../forecast/src/peakcall/peak_day.py)).
+- **Lower the chances with one correction.** Uncorrected, they added up to more peaks than happened. In the backtest each month is corrected using only the months before it ([`correction.py`](../forecast/src/peakcall/correction.py)).
+- **Wait until 6 PM Central.** The backtest treats the day before as fully known, so a live call waits until most of that day has been measured ([`live.py`](../forecast/src/peakcall/live.py)).
+- **Read the 14:30 ERCOT forecast and one named weather model, even when something newer exists.** The backtest only has those, and live calls must see the same inputs ([`fetch.py`](../forecast/src/peakcall/fetch.py)).
+- **Give the opponent every advantage.** The rule we compare with uses ERCOT's free forecast and settings picked with hindsight. Beating a weak rule would prove nothing.
+
+## The record
+
+- **Keep the log as a public file in Git, not in a database.** Anyone can check it, and the time of each push shows that the call came first. Every entry carries the hash of the one before it, and the checks compare the log with its earlier version, because a hash chain can't show that the end was cut off. GitHub refuses force pushes to `main` ([`ledger.py`](../forecast/src/peakcall/ledger.py)).
+- **A missing call is better than a guessed one.** If a source is missing or changes shape, the job fails and the evening stays empty.
+- **Only live calls count as a fair test.** The method was chosen while looking at the backtest months, so the two are always labelled and never added together.
+
+## Running it
+
+- **Train again every evening.** It takes under a minute, and there is no saved model to go stale ([`infra/`](../infra/README.md)).
+- **Make the call on Azure and watch it from GitHub.** A watcher in the same place would go silent together with the job ([`watch.yml`](../.github/workflows/watch.yml)).
+- **Build the page as plain files that load nothing from elsewhere.** An outage at a data source can't break it, and visitors aren't tracked ([page standards](../site/STANDARDS.md#decisions)).
+
+## The agent
+
+- **Fixed rules, no AI.** It stops someone's work without asking, so it has to be predictable ([agent](../agent/README.md)).
+- **No call means keep running, and a job that won't stop is killed when the window opens.** The first avoids stopping work on a guess. The second is there because one job still running in the window can lose the month's saving ([agent standards](../agent/STANDARDS.md#promises)).
