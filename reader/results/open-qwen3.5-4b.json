@@ -1,0 +1,405 @@
+{
+ "model": "qwen3.5-4b",
+ "counts": {
+  "right": 34,
+  "missed": 4,
+  "wrong": 1,
+  "other line": 1
+ },
+ "results": [
+  {
+   "id": "open-01",
+   "outcome": "right",
+   "answer": {
+    "value": 6.260839,
+    "page": 8,
+    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "heading": "Transmission Servi ce ($/4C P kW>"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-02",
+   "outcome": "right",
+   "answer": {
+    "value": 6.536625,
+    "page": 8,
+    "quote": "Effective Date  ($/kwh)  (GA<Wh)  ($/NCP kW)  ($/4CP kW)  ($/1<Wh)  ($/NCP IW)  ($MCP JW)  (SMC PkW)  ($/4C P kW>\nOct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "heading": "Secondary Service >10 kW ($/4CP kW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-03",
+   "outcome": "right",
+   "answer": {
+    "value": 6.207957,
+    "page": 8,
+    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "heading": "Primary Service Line ($MCP JW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-04",
+   "outcome": "right",
+   "answer": {
+    "value": 5.801711,
+    "page": 8,
+    "quote": "Effective Date  ($/kwh)  (GA<Wh)  ($/NCP kW)  ($/4CP kW)  ($/1<Wh)  ($/NCP IW)  ($MCP JW)  (SMC PkW)  ($/4C P kW>\nOct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "heading": "Primary Service Substation (SMC PkW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-05",
+   "outcome": "right",
+   "answer": {
+    "value": 4.606104,
+    "page": 8,
+    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "heading": "Secondary Service >10 kW ($/NCP kW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-06",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it took 6.536625 from a row or column for another date or unit"
+  },
+  {
+   "id": "open-07",
+   "outcome": "right",
+   "answer": {
+    "value": 3.395215,
+    "page": 8,
+    "quote": "Sept. 1, 2025  0.023580  0.018157  5.114972  5.480386  0.013230  6.496621  4.230986  5.204374  3.395215",
+    "heading": "Transmission Servi ce ($/4C P kW>"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-08",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it pointed at lines without 2026-10-04"
+  },
+  {
+   "id": "open-09",
+   "outcome": "right",
+   "answer": {
+    "value": true,
+    "page": 2,
+    "quote": "correspondence  and,  therefore,  will implement  the  rates  Oncor  requested  in this  case  on  a\ntemporary  basis  on  October  4,2026,  pursuant  to the  provisions  of  PURA  \u00a7  36.216(i)  and  as",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-10",
+   "outcome": "right",
+   "answer": {
+    "value": 26.870832,
+    "page": 5,
+    "quote": "$ 26.870832/kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-11",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "June",
+     "July",
+     "August",
+     "September"
+    ],
+    "page": 5,
+    "quote": "DSP's Utility System Demand is the average of the demand, expressed in kilowatts, of the DSP's retail load for the\n15-minute interval that is coincident with the ERCOT system coincident peak demand forthe months ofJune, July,\nAugust and September in the preceding calendar year.",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-12",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-13",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-14",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-15",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "June",
+     "July",
+     "August",
+     "September"
+    ],
+    "page": 82,
+    "quote": "The 4CP kW applicable under the Monthly Rate section shall  be the average of the Retail\nCustomer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute\npeak demand forthe  months of June, July, August and  September of the  previous calendar year.",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-16",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it pointed at lines without 140"
+  },
+  {
+   "id": "open-17",
+   "outcome": "right",
+   "answer": {
+    "value": 0.506367,
+    "page": 82,
+    "quote": "Distribution System Charge  $0.506367  per Distribution System  billing",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-18",
+   "outcome": "right",
+   "answer": {
+    "value": 3.706828,
+    "page": 78,
+    "quote": "Distribution  System Charge  $3.706828  per Distribution  System billing",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-19",
+   "outcome": "right",
+   "answer": {
+    "value": 80,
+    "page": 83,
+    "quote": "The Billing kW applicable to the Distribution  System Charge shall be the  higher of the 15-minute\nNCP kW for the current billing  month  or 80% of the  highest monthly 15-minute  NCP  kW established\nin the 11  months preceding the current billing month  (80%  ratchet).",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-20",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "January"
+    ],
+    "page": 79,
+    "quote": "The Retail Customer's average 4CP demand will  be  updated effective on January 1  of each",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-21",
+   "outcome": "right",
+   "answer": {
+    "value": 15,
+    "page": 82,
+    "quote": "The 4CP kW applicable under the Monthly Rate section shall  be the average of the Retail\nCustomer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute\npeak demand forthe  months of June, July, August and  September of the  previous calendar year.",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-22",
+   "outcome": "right",
+   "answer": {
+    "value": 334.33,
+    "page": 80,
+    "quote": "Customer Charge  $191.05  per Retail Customer\nMetering  Charge  $334.33  per Retail Customer",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-23",
+   "outcome": "right",
+   "answer": {
+    "value": "2023-05-01",
+    "page": 82,
+    "quote": "Effective Date:  May  1, 2023  Revision:  Eleven",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-24",
+   "outcome": "right",
+   "answer": {
+    "value": false,
+    "page": 76,
+    "quote": "The 80%  ratchet and the Annual Load Factor Provisions shall  not apply to Retail Seasonal",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-25",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-26",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-27",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-28",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "June",
+     "July",
+     "August",
+     "September"
+    ],
+    "page": 5,
+    "quote": "ERCOT system  15 minute peak demand for the months of June, July, August and September of",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-29",
+   "outcome": "right",
+   "answer": {
+    "value": 700,
+    "page": 5,
+    "quote": "section of this Rate Schedule are applicable to Retail Customers who have established an NCP\ndemand greater than 700 kVA in any previous billing month, and to Retail  Customers who were\nbilled on a 4CP kVA basis prior to the effective date of this Rate  Schedule, regardless of whether",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-30",
+   "outcome": "right",
+   "answer": {
+    "value": 4.893378,
+    "page": 4,
+    "quote": "Distribution System  Charge  $4.893378  per Billing kVA",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-31",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "February"
+    ],
+    "page": 5,
+    "quote": "with the February billing month of each year and remain fixed for a year.  Retail Customer's",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-32",
+   "outcome": "right",
+   "answer": {
+    "value": "2025-09-17",
+    "page": 5,
+    "quote": "Revision Number:  22nd  90  Effective: 09/17/25",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-33",
+   "outcome": "wrong",
+   "answer": {
+    "value": 0.0,
+    "page": 4,
+    "quote": "IDR Metered  $0.00  per 4CP kVA",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-34",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-35",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it pointed at lines without 2027-06-01"
+  },
+  {
+   "id": "open-36",
+   "outcome": "right",
+   "answer": {
+    "value": "2027-12-01",
+    "page": 9,
+    "quote": "the  transition period. Accordingly,  the  commission  adds  a provision  stating that not later\nthan December 1, 2027, ERCOT must file the initial report required by subsection (f) using",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-37",
+   "outcome": "other line",
+   "answer": {
+    "value": 30,
+    "page": 76,
+    "quote": "as measured over each 30-minute period that starts at the beginning of each hour",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-38",
+   "outcome": "right",
+   "answer": {
+    "value": 85,
+    "page": 97,
+    "quote": "(i)  85%  of the  large  load  customer's  contracted  peak  demand,  as",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "open-39",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "open-40",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  }
+ ]
+}

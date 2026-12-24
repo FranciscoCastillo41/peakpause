@@ -1,0 +1,35 @@
+[project]
+name = "ratereader"
+version = "0.1.0"
+description = "Finds the facts in a power rate document that decide whether a pause pays, with the line that proves each one."
+requires-python = ">=3.13,<3.14"
+license = "Apache-2.0"
+dependencies = ["pypdf>=6"]
+
+[project.scripts]
+ratereader = "ratereader.cli:main"
+
+[dependency-groups]
+dev = ["pyright>=1.1.400", "pytest>=8.4", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PL", "PTH", "ANN", "S", "N", "C901", "PERF"]
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "PLR2004"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
