@@ -10,6 +10,7 @@ Someone may move work or money because of what the reader says, so it has to sho
 |---|---|
 | A quote is copied from the document by code. The model only gives line numbers, so it can't make one up | `test_reader.py` |
 | A number, date or list of months that isn't in the quoted lines is thrown away | `test_reader.py`, `test_answers.py` |
+| An answer that fails a check gets one more try, with the reason, and has to pass the same checks | `test_reader.py` |
 | Quotes are at most 4 lines, from one page | `test_reader.py` |
 | A number from a table comes with its column heading, worked out from positions on the page. If the column is unclear, there is no heading | `test_tables.py` |
 | A number from a table row for another date, or a column for another unit, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
@@ -43,6 +44,7 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 
 ## What a person checks
 
+- A line added to the answer key after a run is named in the pull request, and proves the answer without the lines around it.
 - A changed limit or prompt was tried on the open questions, and the pull request shows the score before and after.
 - A new dependency says why the standard library isn't enough.
 - A comment gives a reason the code can't show.

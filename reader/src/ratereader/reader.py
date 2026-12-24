@@ -19,6 +19,7 @@ misread letters.
 - first_line and last_line: the numbers of the fewest lines that prove the answer, usually one line.
 - In a table, each number has its column in brackets. The columns are described above the rows.
 - Write dates as year-month-day."""
+SECOND_TRY = "\n\nA first answer was thrown away because {}. Look again, or set found to false."
 
 
 @dataclass(frozen=True)
@@ -30,19 +31,26 @@ class Reading:
 def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Reading:
     """The model only points at lines. The quote is copied from the document here, so it can't be made up."""
     lines = best_lines(question, pages)
-    reply = model(_prompt(question, lines), _schema(kind, len(lines)))
+    prompt, schema = _prompt(question, lines), _schema(kind, len(lines))
+    reading = _check(model(prompt, schema), question, kind, lines)
+    if reading.thrown_away is None:
+        return reading
+    return _check(model(prompt + SECOND_TRY.format(reading.thrown_away), schema), question, kind, lines)
+
+
+def _check(reply: dict[str, Any], question: str, kind: Kind, lines: list[Line]) -> Reading:
     if not reply["found"]:
         return Reading(None)
     first, last, value = reply["first_line"], reply["last_line"], reply["value"]
     if not 1 <= first <= last <= len(lines):
-        return Reading(None, "pointed at no single passage")
+        return Reading(None, "it pointed at no single passage")
     proof = _proof(lines, range(first - 1, last), kind, value)
     if not proof:
-        return Reading(None, f"pointed at lines without {value}")
+        return Reading(None, f"it pointed at lines without {value}")
     quote = "\n".join(line.text for line in proof)
     heading = _heading(value, proof)
     if heading and answers_another_question(question, quote, heading):
-        return Reading(None, f"took {value} from the wrong row or column")
+        return Reading(None, f"it took {value} from a row or column for another date or unit")
     return Reading(Answer(value, proof[0].page, quote, heading))
 
 
@@ -82,7 +90,7 @@ def _prompt(question: str, lines: list[Line]) -> str:
             shown.append(f"--- page {line.page} ---")
         if line.columns and not (above and above.columns):
             shown.extend(f"[{column.number}] = {column.heading}" for column in line.columns)
-        shown.append(f"{number}| {number_cells(line.text, line.columns) if line.columns else line.text}")
+        shown.append(f"L{number}| {number_cells(line.text, line.columns) if line.columns else line.text}")
         above = line
     return "\n".join([*shown, "", INSTRUCTIONS, "", f"Question: {question}"])
 

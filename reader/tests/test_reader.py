@@ -90,7 +90,7 @@ def test_pointing_at_no_single_passage_is_thrown_away(first: int, last: int) -> 
 def test_a_value_its_line_does_not_have_is_thrown_away() -> None:
     reading = ask(pointing_at(6, 6, 6.260839))
     assert reading.answer is None
-    assert reading.thrown_away == "pointed at lines without 6.260839"
+    assert reading.thrown_away == "it pointed at lines without 6.260839"
 
 
 def test_the_model_sees_numbered_lines_pages_and_columns() -> None:
@@ -101,10 +101,10 @@ def test_the_model_sees_numbered_lines_pages_and_columns() -> None:
         return {"found": False}
 
     ask(model)
-    assert "--- page 1 ---\n1| Transmission Charge\n[1] = Secondary Service" in prompts[0]
-    assert "2| Oct. 4, 2026  [1] 6.536625  [2] 6.260839" in prompts[0]
-    assert "5| The access rate is $26.870832 per kW." in prompts[0]
-    assert "--- page 2 ---\n7| The charge starts" in prompts[0]
+    assert "--- page 1 ---\nL1| Transmission Charge\n[1] = Secondary Service" in prompts[0]
+    assert "L2| Oct. 4, 2026  [1] 6.536625  [2] 6.260839" in prompts[0]
+    assert "L5| The access rate is $26.870832 per kW." in prompts[0]
+    assert "--- page 2 ---\nL7| The charge starts" in prompts[0]
 
 
 def test_the_model_can_only_point_at_lines_it_was_shown() -> None:
@@ -120,4 +120,27 @@ def test_the_model_can_only_point_at_lines_it_was_shown() -> None:
 
 def test_a_number_from_another_dates_row_is_thrown_away() -> None:
     reading = read("What is the charge from August 1, 2026?", "number", PAGES, pointing_at(2, 2, 6.260839))
-    assert reading == Reading(None, "took 6.260839 from the wrong row or column")
+    assert reading == Reading(None, "it took 6.260839 from a row or column for another date or unit")
+
+
+def test_a_thrown_away_answer_gets_one_more_try_with_the_reason() -> None:
+    prompts: list[str] = []
+    replies = iter([pointing_at(6, 6, 6.260839), pointing_at(2, 2, 6.260839)])
+
+    def model(prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        prompts.append(prompt)
+        return next(replies)(prompt, schema)
+
+    assert ask(model).answer
+    assert "it pointed at lines without 6.260839" in prompts[1]
+
+
+def test_not_found_is_taken_at_its_word() -> None:
+    calls: list[str] = []
+
+    def model(prompt: str, _schema: dict[str, Any]) -> dict[str, Any]:
+        calls.append(prompt)
+        return {"found": False}
+
+    ask(model)
+    assert len(calls) == 1
