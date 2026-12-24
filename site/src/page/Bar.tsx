@@ -59,7 +59,7 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
         <circle cx="8" cy="8" r="5.25" />
         <path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentcolor" />
       </IconButton>
-      <button type="button" className={css.tab} onClick={() => onSheet('about')}>
+      <button type="button" className={`${css.tab} ${css.about}`} onClick={() => onSheet('about')}>
         <span className={css.face}>About</span>
       </button>
     </header>

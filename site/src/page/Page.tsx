@@ -42,6 +42,11 @@ export function Page({ history, live, place, opened }: Props) {
     <div className={css.page}>
       <Bar view={screen.view} theme={theme} onView={see} onSheet={setSheet} />
       <Main history={history} live={live} screen={screen} />
+      <footer className={css.footer}>
+        <button type="button" className={css.about} onClick={() => setSheet('about')}>
+          About peakpause and its data
+        </button>
+      </footer>
       {sheet === 'about' && (
         <Sheet title="About" onClose={() => setSheet(null)}>
           <About months={history.months.length} firstCall={live?.first ?? null} />

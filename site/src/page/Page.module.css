@@ -22,6 +22,20 @@
   color: var(--miss);
 }
 
+/* A phone's bar has no room for About, so it closes the page instead. */
+.footer {
+  display: none;
+}
+
+.about {
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 @media (width < 48rem) {
   .page {
     display: block;
@@ -31,7 +45,14 @@
 
   .surface {
     min-height: 100%;
-    padding: var(--space-4) var(--space-5) var(--space-10);
+    padding: var(--space-4) var(--gutter) var(--space-6);
     overflow: visible;
+  }
+
+  .footer {
+    display: block;
+    margin: 0 var(--gutter);
+    padding: var(--space-2) 0 var(--space-6);
+    border-top: var(--line) solid var(--hairline);
   }
 }
