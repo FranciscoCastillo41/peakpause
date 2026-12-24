@@ -2,7 +2,7 @@
 
 Someone may move work or money because of what the reader says, so it has to show its proof or stay quiet. A rule here is either enforced by a check or listed under [What a person checks](#what-a-person-checks). If a change can't meet a rule, change the rule in its own pull request and say why.
 
-`bash reader/check.sh` runs everything in seconds, without a model. The answers are only compared with the documents once `uv run ratereader fetch` has downloaded them.
+`bash reader/check.sh` runs everything in seconds, without a model. GitHub runs it too, except for comparing the answer key with the documents, because the commission's site often refuses GitHub's machines. That part runs once `uv run ratereader fetch` has downloaded them.
 
 ## Promises
 
@@ -23,7 +23,7 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 
 | Rule | Check |
 |---|---|
-| Every answer in the key is on the page it names | `test_answer_key.py` |
+| Every answer in the key is on the page it names | `test_answer_key.py`, not on GitHub |
 | A quarter of the questions have no answer in the document, because guessing is the worst mistake | `test_answer_key.py` |
 | The 20 sealed questions use a utility that no open question uses | `test_answer_key.py` |
 | Sealed questions are run once, after the last change to the reader. If the reader changes afterwards, they no longer count as unseen | A person |
@@ -44,6 +44,7 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 
 ## What a person checks
 
+- A change to the answer key was checked with the documents downloaded.
 - A line added to the answer key after a run is named in the pull request, and proves the answer without the lines around it.
 - A changed limit or prompt was tried on the open questions, and the pull request shows the score before and after.
 - A new dependency says why the standard library isn't enough.
