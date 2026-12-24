@@ -99,6 +99,9 @@ def _describe_month_so_far(values_by_day: pd.DataFrame, today: pd.Timestamp) -> 
     return {
         "peaks_so_far_mw": [round(float(peaks[day])) if day in peaks else None for day in so_far.index],
         "highest_hours_so_far": [int(hours[day]) if day in hours else None for day in so_far.index],
+        "hourly_so_far_mw": [
+            _whole(values_on(measured, day)) if day in peaks else None for day in so_far.index
+        ],
     }
 
 

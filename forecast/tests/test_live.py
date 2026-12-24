@@ -49,6 +49,9 @@ def test_logs_what_the_page_reads(evening: tuple[Demand, pd.DataFrame]) -> None:
     assert page_reads | {"peaks_so_far_mw", "highest_hours_so_far"} <= call.keys()
     assert len(call["peaks_so_far_mw"]) == len(call["highest_hours_so_far"]) == NOW.day
     assert max(call["peaks_so_far_mw"]) == call["month_high_mw"]
+    assert [max(day) for day in call["hourly_so_far_mw"]] == call["peaks_so_far_mw"]
+    assert [day.index(max(day)) for day in call["hourly_so_far_mw"]] == call["highest_hours_so_far"]
+    assert {len(day) for day in call["hourly_so_far_mw"]} == {24}
 
 
 def test_the_last_evening_of_a_month_logs_the_whole_month(evening: tuple[Demand, pd.DataFrame]) -> None:
@@ -75,6 +78,7 @@ def test_a_day_with_missing_hours_does_not_cost_the_first_call_of_a_month(
     assert call["day"] == "2023-08-01"
     assert [day for day, peak in enumerate(call["peaks_so_far_mw"], 1) if peak is None] == [5]
     assert [day for day, hour in enumerate(call["highest_hours_so_far"], 1) if hour is None] == [5]
+    assert [day for day, hours in enumerate(call["hourly_so_far_mw"], 1) if hours is None] == [5]
 
 
 def test_waits_for_the_evening(evening: tuple[Demand, pd.DataFrame]) -> None:

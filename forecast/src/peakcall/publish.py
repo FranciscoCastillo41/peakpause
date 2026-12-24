@@ -33,9 +33,9 @@ class LogStore:
             return PublishedLog("", None)
         response.raise_for_status()
         file = response.json()
-        # GitHub leaves the content out above 1 MB. Reading that as empty would restart the log.
+        # Above 1 MB GitHub leaves the content out here. Reading that as empty would restart the log.
         if file["encoding"] != "base64":
-            raise ValueError("the call log is too large for GitHub's contents API")
+            file = self._read_blob(file["sha"])
         return PublishedLog(base64.b64decode(file["content"]).decode("utf-8"), file["sha"])
 
     def write(self, text: str, replacing: PublishedLog, message: str) -> None:
@@ -50,6 +50,15 @@ class LogStore:
         if replacing.version is not None:
             body["sha"] = replacing.version
         requests.put(self._url, json=body, headers=self._headers, timeout=TIMEOUT).raise_for_status()
+
+    def _read_blob(self, sha: str) -> dict[str, Any]:
+        url = f"{API}/repos/{self.repository}/git/blobs/{sha}"
+        response = requests.get(url, headers=self._headers, timeout=TIMEOUT)
+        response.raise_for_status()
+        blob = response.json()
+        if blob["encoding"] != "base64":
+            raise ValueError("GitHub did not return the call log")
+        return blob
 
     def _check_repository_is_reachable(self) -> None:
         # A token without access also gets "not found", which must not look like an empty log.
