@@ -2,11 +2,11 @@ import { devices, expect, test, type Locator, type Page } from '@playwright/test
 
 const visits = [1, 2, 3, 4, 5];
 
-test('is fast on a mid-range phone with a slow connection', async ({ browser, baseURL = '' }) => {
+test('is fast on a mid-range phone with a slow connection', async ({ browser, baseURL }) => {
   test.setTimeout(60_000);
   const seen: Vitals[] = [];
   for (const _ of visits) {
-    const page = await browser.newPage({ ...devices['Pixel 7'], baseURL });
+    const page = await browser.newPage({ ...devices['Pixel 7'], baseURL: baseURL ?? '' });
     seen.push(await visit(page));
     await page.close();
   }
@@ -24,8 +24,10 @@ async function visit(page: Page) {
   await page.goto('/', { waitUntil: 'networkidle' });
   await tap(page, page.getByRole('button', { name: 'Evening before' }));
   await page.keyboard.press('ArrowLeft');
-  await tap(page, page.getByLabel('Downtime cost'));
-  await page.getByLabel('Downtime cost').press('ArrowRight');
+  await tap(page, page.getByRole('button', { name: /^Downtime cost/ }));
+  const cost = page.getByRole('slider', { name: 'Downtime cost' });
+  await tap(page, cost);
+  await cost.press('ArrowRight');
   await tap(page, page.getByRole('button', { name: 'Track record' }));
   await tap(page, page.getByRole('button', { name: 'Tomorrow', exact: true }));
   await page.waitForTimeout(500);

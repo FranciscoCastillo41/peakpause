@@ -7,20 +7,24 @@
 }
 
 .number {
-  padding: var(--space-1) 0 0;
+  min-width: var(--target);
+  height: var(--target);
+  margin: calc((1lh - var(--target)) / 2) calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
   border: 0;
-  border-bottom: var(--line) dashed var(--control);
   background: none;
   color: var(--ink);
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
+  text-decoration: underline dashed var(--control) var(--line);
+  text-underline-offset: var(--space-1);
   cursor: pointer;
 }
 
 .number:hover,
 .number[aria-expanded='true'] {
-  border-bottom-color: var(--ink);
-  border-bottom-style: solid;
+  text-decoration-color: var(--ink);
+  text-decoration-style: solid;
 }
 
 .change {

@@ -1,4 +1,5 @@
 import type { DayHours, Range } from './hours.ts';
+import { monthKey } from './record.ts';
 
 export type LiveCall = Omit<DayHours, 'actual'> & {
   date: string;
@@ -7,6 +8,8 @@ export type LiveCall = Omit<DayHours, 'actual'> & {
   // Every day of the month the call was made in, up to that evening. Null where demand is missing.
   peaksSoFar: (number | null)[];
   highestSoFar: (number | null)[];
+  // Midnight to midnight for each of those days. Only on a month's newest call, which has them all.
+  hoursSoFar?: (number[] | null)[];
 };
 export type LiveFile = { first: string | null; made: number; missed: number; calls: LiveCall[] };
 
@@ -19,6 +22,8 @@ type LoggedCall = {
   later_mw: Range | null;
   peaks_so_far_mw: (number | null)[];
   highest_hours_so_far: (number | null)[];
+  // Missing from the first calls.
+  hourly_so_far_mw?: (number[] | null)[];
 };
 
 // Two months of evenings to step through. The whole log would outgrow the rest of the page.
@@ -37,7 +42,12 @@ export function readLog(log: string): LiveFile {
     first,
     made: calls.length,
     missed: first && last ? daysBetween(first, last) + 1 - calls.length : 0,
-    calls: calls.slice(-kept).map(trim),
+    calls: calls.slice(-kept).map((call, index, all) => {
+      const next = all[index + 1];
+      return next && monthKey(next.day) === monthKey(call.day)
+        ? trim(call)
+        : { ...trim(call), ...hoursOf(call) };
+    }),
   };
 }
 
@@ -49,6 +59,9 @@ const rangeOf = ([low, middle, high]: Range): Range => [
   gigawatts(middle),
   gigawatts(high),
 ];
+
+const hoursOf = ({ hourly_so_far_mw: days }: LoggedCall) =>
+  days ? { hoursSoFar: days.map((hours) => hours && hours.map(gigawatts)) } : {};
 
 const trim = (call: LoggedCall): LiveCall => ({
   date: call.day,

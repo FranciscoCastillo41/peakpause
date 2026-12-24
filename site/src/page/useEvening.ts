@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { loadMonth } from '../data/load.ts';
 import type { LiveCall } from '../data/calls.ts';
 import type { History, Month, RaceDay } from '../data/record.ts';
@@ -35,7 +35,10 @@ export function useEvening(history: History, calls: LiveCall[], start: Opened): 
       wanted.current = day.date;
       return false;
     }
-    setOpened((now) => ({ ...next, revealed: now.revealed && now.month.key === next.month.key }));
+    // The button answers first and the charts follow, so a slow phone never feels stuck.
+    startTransition(() =>
+      setOpened((now) => ({ ...next, revealed: now.revealed && now.month.key === next.month.key })),
+    );
     return true;
   };
 

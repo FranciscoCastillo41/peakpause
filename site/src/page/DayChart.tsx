@@ -52,7 +52,7 @@ export function DayChart(props: Props) {
             <Line
               key={each.date}
               day={each}
-              actual={hours[each.date]?.actual}
+              actual={each.hours ?? hours[each.date]?.actual}
               look={lookOf(each, best, pointed)}
             />
           ))}
@@ -96,7 +96,7 @@ function highestOf(days: RaceDay[]) {
 
 type LineProps = { day: RaceDay; actual: number[] | undefined; look: string | undefined };
 
-// Live calls log each past day's highest hour, not the whole day, so there it is a dot.
+// The first live calls logged each past day's highest hour, not the whole day, so there it is a dot.
 const Line = memo(function Line({ day: { highest, peak }, actual, look }: LineProps) {
   if (actual) return <path className={look} d={dayCurve(actual)} />;
   if (peak === null || highest === undefined || highest === null) return null;
