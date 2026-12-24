@@ -1,12 +1,16 @@
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import cache
 
 from ratereader.answers import COMMA_FOR_POINT, numbers
 
 FEWEST_COLUMNS = 4
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
 MOST_HEADING_LINES = 7
+# In column widths.
+BARE_COLUMN_COST = 0.4
+UNUSED_HEADING_COST = 1.0
 
 CELL = re.compile(rf"\(?(?:\d+\.\d{{3,}}|{COMMA_FOR_POINT})\)?")
 _PHRASE = re.compile(r"\S+(?: \S+)*")
@@ -70,16 +74,31 @@ def _headings(above: Sequence[str], centres: list[float]) -> tuple[str, ...]:
 
 
 def _spread(line: str, centres: list[float]) -> list[str]:
-    """Each column's words in one heading line. A heading over several columns belongs to all of them."""
+    """Each column's words in one heading line.
+
+    A heading is centred over the columns it covers. So this picks the columns for each heading that put it
+    closest to their middle, at the lowest total cost. The row labels' own heading is over no column.
+    """
     phrases = [(_centre(phrase), phrase.group()) for phrase in _PHRASE.finditer(line)]
-    own = [
-        " ".join(text for centre, text in phrases if _nearest(centre, centres) == column)
-        for column in range(len(centres))
-    ]
-    if len(phrases) == 1:
-        return own
-    starts = [centre for centre, _ in phrases]
-    return [text or phrases[_nearest(centre, starts)][1] for centre, text in zip(centres, own, strict=True)]
+    column_width = (centres[-1] - centres[0]) / (len(centres) - 1)
+
+    @cache
+    def cheapest(phrase: int, column: int) -> tuple[float, tuple[str, ...]]:
+        if column == len(centres):
+            return (len(phrases) - phrase) * UNUSED_HEADING_COST * column_width, ()
+        cost, rest = cheapest(phrase, column + 1)
+        options: list[tuple[float, tuple[str, ...]]] = [(cost + BARE_COLUMN_COST * column_width, ("", *rest))]
+        if phrase < len(phrases):
+            centre, text = phrases[phrase]
+            cost, rest = cheapest(phrase + 1, column)
+            options.append((cost + UNUSED_HEADING_COST * column_width, rest))
+            for end in range(column, len(centres)):
+                cost, rest = cheapest(phrase + 1, end + 1)
+                off_centre = abs(centre - (centres[column] + centres[end]) / 2)
+                options.append((cost + off_centre, (text,) * (end + 1 - column) + rest))
+        return min(options)
+
+    return list(cheapest(0, 0)[1])
 
 
 def _nearest(position: float, centres: list[float]) -> int:

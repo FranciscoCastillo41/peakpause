@@ -11,7 +11,7 @@ Sept. 1, 2025      0.023580         0.018157        5.480386         3.395215
 The charge is updated twice a year.""".splitlines()
 
 COLUMNS = (
-    Column(1, "Residential Service Effective Date ($/kWh)"),
+    Column(1, "Residential Service ($/kWh)"),
     Column(2, "Secondary Service 10 kW or less ($/kWh)"),
     Column(3, "Secondary Service Over 10 kW ($/4CP kW)"),
     Column(4, "Primary Service ($/4CP kW)"),
@@ -60,3 +60,21 @@ def test_a_lost_number_does_not_shift_the_columns_after_it() -> None:
 def test_a_point_scanned_as_a_comma_is_still_a_cell() -> None:
     row = "0.021669  0.013382  6,536625  6.260839"
     assert heading_over(6.536625, row, COLUMNS) == "Secondary Service Over 10 kW ($/4CP kW)"
+
+
+def test_a_group_heading_covers_only_the_columns_it_is_centred_over() -> None:
+    page = """\
+                Small                   Large                   Huge
+Effective      ($/kWh)     Line       Substation    Other     ($/4CP kW)
+May 1, 2026    0.021669    6.207957    5.801711    4.606104    6.260839""".splitlines()
+    assert [column.heading for column in table_columns(page)[2]] == [
+        "Small ($/kWh)",
+        "Large Line",
+        "Large Substation",
+        "Large Other",
+        "Huge ($/4CP kW)",
+    ]
+
+
+def test_a_year_right_after_the_day_is_not_a_cell() -> None:
+    assert len(table_columns(["Oct. 4,2026  0.021669  0.013382  6.536625  6.260839"])[0]) == 4

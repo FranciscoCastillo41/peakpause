@@ -20,8 +20,8 @@ MONTHS = (
     "November",
     "December",
 )
-# Scans turn some points into commas, such as 2,124988.
-COMMA_FOR_POINT = r"\b\d+,\d{4,}"
+# Scans turn some points into commas, such as 2,124988. Four digits would be a year, as in "Oct. 4,2026".
+COMMA_FOR_POINT = r"\b\d+,\d{5,}"
 VALUE_SCHEMAS: dict[Kind, dict[str, Any]] = {
     "number": {"type": "number"},
     "months": {"type": "array", "items": {"enum": list(MONTHS)}, "minItems": 1, "maxItems": 12},
