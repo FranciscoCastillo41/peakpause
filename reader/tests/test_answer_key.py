@@ -28,14 +28,14 @@ def test_the_sealed_document_is_in_no_open_question() -> None:
 
 
 @pytest.mark.parametrize("question", ANSWERED, ids=lambda question: question.id)
-def test_the_evidence_is_on_its_page_and_has_the_answer(question: Question) -> None:
+def test_every_proof_is_on_its_page_and_has_the_answer(question: Question) -> None:
     if not DOCUMENTS[question.document].path.exists():
         pytest.skip("run `uv run ratereader fetch` to check the answers against the documents")
-    assert question.page
-    assert question.evidence
+    assert question.proofs
     assert question.answer is not None
-    lines = [line.text for line in pages(question.document)[question.page - 1]]
-    assert squash(question.evidence) in squash("".join(lines))
-    # In a table the evidence is the row's label, and the answer is further along the row.
-    rows = [line for line in lines if squash(question.evidence) in squash(line)]
-    assert any(holds(text, question.kind, question.answer) for text in [question.evidence, *rows])
+    for proof in question.proofs:
+        lines = [line.text for line in pages(question.document)[proof.page - 1]]
+        assert squash(proof.evidence) in squash("".join(lines))
+        # In a table the evidence is the row's label, and the answer is further along the row.
+        rows = [line for line in lines if squash(proof.evidence) in squash(line)]
+        assert any(holds(text, question.kind, question.answer) for text in [proof.evidence, *rows])

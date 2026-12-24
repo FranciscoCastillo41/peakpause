@@ -34,7 +34,7 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
     if not reply["found"]:
         return Reading(None)
     first, last, value = reply["first_line"], reply["last_line"], reply["value"]
-    if not 1 <= first <= last <= len(lines) or last - first >= LONGEST_QUOTE_LINES:
+    if not 1 <= first <= last <= len(lines):
         return Reading(None, "pointed at no single passage")
     proof = _proof(lines, range(first - 1, last), kind, value)
     if not proof:
@@ -47,15 +47,20 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
 
 
 def _proof(lines: list[Line], pointed_at: range, kind: Kind, value: Value) -> list[Line] | None:
-    """The lines pointed at, or else the closest line with the value. Small models often point at a table's
-    heading instead of the row below it.
+    """The lines pointed at, or else the closest line with the value.
+
+    Small models often point at a whole paragraph, or at a table's heading instead of the row below it.
     """
+    if len(pointed_at) > LONGEST_QUOTE_LINES and kind == "yes_no":
+        return None  # any line would pass, because a yes or no isn't in the words
     nearby = sorted(
         range(max(0, pointed_at.start - NEARBY_LINES), min(len(lines), pointed_at.stop + NEARBY_LINES)),
         key=lambda number: min(abs(number - pointed) for pointed in pointed_at),
     )
     page = lines[pointed_at.start].page
-    for passage in ([lines[number] for number in pointed_at], *([lines[number]] for number in nearby)):
+    whole = [lines[number] for number in pointed_at]
+    single = [[lines[number]] for number in nearby]
+    for passage in [whole, *single] if len(whole) <= LONGEST_QUOTE_LINES else single:
         on_one_page = all(line.page == page for line in passage)
         if on_one_page and holds("\n".join(line.text for line in passage), kind, value):
             return passage

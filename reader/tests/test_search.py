@@ -1,5 +1,5 @@
 from ratereader.documents import Line
-from ratereader.search import HEADING_LINES, PASSAGE_LINES, PASSAGES_SHOWN, best_lines
+from ratereader.search import HEADING_LINES, PASSAGE_LINES, PASSAGES_SHOWN, best_lines, section_start
 
 
 def page(number: int, *lines: str) -> list[Line]:
@@ -35,3 +35,16 @@ def test_a_table_is_not_passed_over_for_being_full_of_numbers() -> None:
     table = page(30, "Distribution charge", *["Sept. 1  " + "  ".join(["0.018157"] * 9)] * 8)
     found = best_lines("What is the distribution charge from September 1?", [*FILLER, table])
     assert any(line.page == 30 for line in found)
+
+
+def test_a_continued_page_brings_its_sections_title() -> None:
+    pages = [
+        page(1, "Page 1 of 2", "Service for small sites"),
+        page(2, "Page 2 of 2", *["Nothing here."] * 20, "The ratchet is 80 percent."),
+    ]
+    assert best_lines("What is the ratchet?", pages)[1].text == "Service for small sites"
+
+
+def test_a_section_starts_where_its_page_count_does() -> None:
+    pages = [page(1, "Page 1 of 3"), page(2, "Page 2 of 3"), page(3, "Page 3 of 4"), page(4, "Meters")]
+    assert [section_start(pages, number) for number in range(4)] == [0, 0, 2, 3]

@@ -41,6 +41,17 @@ def test_the_heading_shows_which_column_was_read() -> None:
     assert answer.heading == "Secondary Service ($/4CP kW)"
 
 
+def test_pointing_at_a_paragraph_quotes_its_line_with_the_value() -> None:
+    answer = ask(pointing_at(1, LONGEST_QUOTE_LINES + 1, 700)).answer
+    assert answer
+    assert answer.quote == "Applies above 700 kW."
+
+
+def test_a_yes_from_a_whole_paragraph_is_thrown_away() -> None:
+    assert ask(pointing_at(1, LONGEST_QUOTE_LINES + 1, True), "yes_no").answer is None
+    assert ask(pointing_at(1, 1, True), "yes_no").answer
+
+
 def test_pointing_at_the_heading_quotes_the_row_below_it() -> None:
     answer = ask(pointing_at(1, 1, 6.260839)).answer
     assert answer
@@ -65,11 +76,10 @@ def test_not_found_gives_no_answer() -> None:
     ("first", "last"),
     [
         (3, 2),
-        (1, LONGEST_QUOTE_LINES + 1),
         (0, 0),
         (99, 99),
     ],
-    ids=["backwards", "too long", "before the first line", "after the last line"],
+    ids=["backwards", "before the first line", "after the last line"],
 )
 def test_pointing_at_no_single_passage_is_thrown_away(first: int, last: int) -> None:
     reading = ask(pointing_at(first, last, 6.260839))

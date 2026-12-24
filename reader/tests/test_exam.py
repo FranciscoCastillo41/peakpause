@@ -1,11 +1,13 @@
 import pytest
 
 from ratereader.answers import Answer, Value
-from ratereader.exam import Outcome, Question, grade
+from ratereader.exam import Outcome, Proof, Question, grade
 from ratereader.reader import Reading
 
-ASKED = Question("q", "doc", "How high?", "number", 700, 3, "greater than 700 kW")
-NOT_THERE = Question("q", "doc", "How wide?", "number", None)
+ASKED = Question(
+    "q", "doc", "How high?", "number", 700, (Proof(3, "greater than 700 kW"), Proof(9, "at least 700 kW"))
+)
+NOT_THERE = Question("q", "doc", "How wide?", "number", None, ())
 
 
 def answered(value: Value, page: int = 3, quote: str = "sites greaterthan 700 kW") -> Reading:
@@ -17,6 +19,8 @@ def answered(value: Value, page: int = 3, quote: str = "sites greaterthan 700 kW
     [
         (ASKED, answered(700), "right"),
         (ASKED, answered(700, quote="700 kW"), "right"),
+        (ASKED, answered(700, page=9, quote="at least 700 kW"), "right"),
+        (ASKED, answered(700, page=9), "other line"),
         (ASKED, answered(700, page=4), "other line"),
         (ASKED, answered(700, quote="fee of 700 dollars"), "other line"),
         (ASKED, answered(800), "wrong"),

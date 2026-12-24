@@ -14,6 +14,8 @@ HEADING_LINES = 9
 REPEAT_WEIGHT = 1.5
 LENGTH_WEIGHT = 0.75
 
+_PAGE_COUNTER = re.compile(r"Page +(\d+) +of +(\d+)")
+
 
 @dataclass(frozen=True)
 class _Passage:
@@ -23,23 +25,36 @@ class _Passage:
 
 
 def best_lines(question: str, pages: list[list[Line]]) -> list[Line]:
-    """The closest passages, each with the top of its page, where titles and column headings are."""
-    shown = {
-        (passage.page, line)
-        for passage in _closest_passages(question, pages)[:PASSAGES_SHOWN]
-        for line in _shown(passage, len(pages[passage.page]))
-    }
+    """The closest passages, each with the top of its page and of the first page of its section.
+
+    That is where titles and column headings are.
+    """
+    shown: set[tuple[int, int]] = set()
+    for passage in _closest_passages(question, pages)[:PASSAGES_SHOWN]:
+        total = len(pages[passage.page])
+        body = range(passage.start, min(passage.start + PASSAGE_LINES, total))
+        shown |= {(passage.page, line) for line in (*body, total - 1)}
+        for page in {passage.page, section_start(pages, passage.page)}:
+            shown |= {(page, line) for line in range(min(HEADING_LINES, len(pages[page])))}
     return [pages[page][line] for page, line in sorted(shown)]
 
 
-def _shown(passage: _Passage, total: int) -> set[int]:
-    top = range(min(HEADING_LINES, total))
-    body = range(passage.start, min(passage.start + PASSAGE_LINES, total))
-    return {*top, *body, total - 1}
+def section_start(pages: list[list[Line]], page: int) -> int:
+    """The page that says "Page 1 of 3" when this one says "Page 2 of 3". Pages count from 0 here."""
+    counter = _PAGE_COUNTER.search(_text(pages[page][:HEADING_LINES]))
+    if not counter:
+        return page
+    first = page + 1 - int(counter[1])
+    opening = _PAGE_COUNTER.search(_text(pages[first][:HEADING_LINES])) if 0 <= first < page else None
+    return first if opening and opening.groups() == ("1", counter[2]) else page
 
 
 def _closest_passages(question: str, pages: list[list[Line]]) -> list[_Passage]:
-    passages = [passage for number, lines in enumerate(pages) for passage in _passages(number, lines)]
+    passages = [
+        passage
+        for number, lines in enumerate(pages)
+        for passage in _passages(number, lines, _text(pages[section_start(pages, number)][:HEADING_LINES]))
+    ]
     average = sum(_length(passage.terms) for passage in passages) / len(passages)
     rarity = {
         term: _rarity(sum(term in passage.terms for passage in passages), len(passages))
@@ -56,9 +71,9 @@ def _closest_passages(question: str, pages: list[list[Line]]) -> list[_Passage]:
     return sorted(passages, key=closeness, reverse=True)
 
 
-def _passages(page: int, lines: list[Line]) -> list[_Passage]:
-    # A passage about a charge rarely repeats which service it is for. The top of the page says so.
-    heading = Counter(set(_terms(_text(lines[:HEADING_LINES]))))
+def _passages(page: int, lines: list[Line], section: str) -> list[_Passage]:
+    # A passage about a charge rarely repeats which service it is for. The top of its page or section says so.
+    heading = Counter(set(_terms(f"{section}\n{_text(lines[:HEADING_LINES])}")))
     step = PASSAGE_LINES // 2
     return [
         _Passage(page, start, heading + Counter(_terms(_text(lines[start : start + PASSAGE_LINES]))))
