@@ -27,7 +27,7 @@ export const RaceDays = memo(function RaceDays({ frame }: { frame: RaceFrame }) 
   return (
     <>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={css.lines}>
-        {climb && <path className={css.climbed} d={`${climb}V100H${x(0.5)}Z`} />}
+        {climb && <path className={css.climbed} d={`${climb}V100H0Z`} />}
         <path className={css.high} d={climb} />
       </svg>
       <Bars frame={frame} y={y} />
@@ -55,10 +55,11 @@ function highLine(highs: number[], settled: number, x: Scale, y: Scale) {
   const whole = Math.floor(settled);
   const steps = highs
     .slice(0, whole)
-    .map((high, index) => `${index ? 'H' : 'M'}${x(index + 0.5)}${index ? 'V' : ' '}${y(high)}`);
+    .map((high, index) => (index ? `H${x(index + 0.5)}V${y(high)}` : `M0 ${y(high)}`));
   const [from, to] = [highs[whole - 1], highs[whole]];
   if (from !== undefined && to !== undefined && settled > whole)
     steps.push(`H${x(settled - 0.5)}V${y(from + (to - from) * (settled - whole))}`);
+  if (whole) steps.push(`H${x(settled)}`);
   return steps.join('');
 }
 
@@ -83,7 +84,7 @@ function Bars({ frame, y }: BarsProps) {
             width={share(width * slot)}
             y={share(y(high))}
             height={share(Math.max(0, y(low) - y(high)))}
-            rx="99"
+            rx="4"
           />
         );
       })}

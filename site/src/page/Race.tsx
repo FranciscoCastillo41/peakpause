@@ -94,7 +94,8 @@ function nameRest({ month: { days }, day, hours, revealed }: Known & Pick<Props,
   const { ahead, later } = hoursOn(hours, day.date);
   const first = days[day.dayOfMonth - 1 + ahead.length];
   if (!first || !later || revealed) return '';
-  const last = days.length > first.dayOfMonth ? ` to ${days.length}` : '';
+  const more = days.length - first.dayOfMonth;
+  const last = more ? ` ${more > 1 ? 'to' : 'and'} ${days.length}` : '';
   return `Likely high for ${monthDay(first.date)}${last}`;
 }
 

@@ -355,3 +355,12 @@ test('a broken link opens the first evening', async ({ page }) => {
   await expect(page.getByText('Evening of Sun, Aug 23, 2026')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Your site, 10 MW' })).toBeVisible();
 });
+
+test('the month says how far the day could go, and what its wide band is', async ({ page }) => {
+  await page.goto('/?day=2023-09-08', { waitUntil: 'networkidle' });
+  await expect(page.getByText('Could top 84.1 by 1.3 GW')).toBeVisible();
+  await expect(page.getByText('Likely high for Sep 14 to 30')).toBeVisible();
+  await page.goto('/?day=2023-09-28', { waitUntil: 'networkidle' });
+  await expect(page.getByText('Likely 9.5 GW short')).toBeVisible();
+  await expect(page.getByText(/^Likely high for/)).toBeHidden();
+});

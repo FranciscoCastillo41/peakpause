@@ -38,7 +38,7 @@
 
 .rest {
   position: absolute;
-  top: 0;
+  top: var(--space-1);
   right: 0;
   color: var(--ink-muted);
   font-size: var(--text-small);

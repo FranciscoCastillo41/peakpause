@@ -13,7 +13,7 @@ A rule here is either enforced by a check or listed under [What a person checks]
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a strip of dates shows how the high climbed and which later days could still pass it. Track record is a field with a square for every day, amber where the call was to switch off. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 
@@ -32,7 +32,7 @@ The ideas come from [Linear's](https://linear.app/now/behind-the-latest-design-r
 
 Text is 14px, with one 40px headline per screen, 36px on a phone, because the call is the reason for the visit. Everything else stays small. Controls are 28px with a mouse. With a finger they take 44px but look 32px. We don't copy its weight: Linear's home page loads over 1 MB of compressed JavaScript.
 
-Motion only shows what changed. In the strip every day is the same mark, a tick for the demand in a bar as tall as what isn't known yet, so a forecast bar shrinks onto the day's result and the high climbs in a replay. Any key or click interrupts it. A tap answers first and the charts follow.
+Motion only shows what changed. In the month's chart every day is the same mark, a dot for the demand in a bar as tall as what isn't known yet, so a forecast bar shrinks onto the day's result and the high climbs in a replay. Any key or click interrupts it. A tap answers first and the charts follow.
 
 A site's numbers are words in a sentence. Tapping one opens its slider.
 

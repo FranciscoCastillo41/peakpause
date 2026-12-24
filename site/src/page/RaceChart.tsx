@@ -8,7 +8,7 @@ import css from './RaceChart.module.css';
 import { RaceDays } from './RaceDays.tsx';
 import { fromNumbers, raceFrame, raceSpan, toNumbers } from './raceFrame.ts';
 import type { RaceMonth } from './evenings.ts';
-import { gigawatts, scaleBetween, share } from './scale.ts';
+import { gigawatts, scaleBetween, share, slotCenter } from './scale.ts';
 import { pace } from './useReplay.ts';
 
 type Props = {
@@ -41,7 +41,7 @@ export function RaceChart({ month, day, pointed, hours, revealed, playing }: Pro
       {hasLine && (
         <ToBeat y={y(frame.line)} from={frame.settled / count}>
           {!playing && (
-            <Reach range={target.days[tomorrow]} line={target.line} at={(tomorrow + 0.5) / count} />
+            <Reach range={target.days[tomorrow]} line={target.line} slot={tomorrow} count={count} />
           )}
         </ToBeat>
       )}
@@ -64,21 +64,16 @@ function ToBeat({ y, from, children }: { y: number; from: number; children: Reac
   );
 }
 
-type ReachProps = { range: Range | undefined; line: number; at: number };
+type ReachProps = { range: Range | undefined; line: number; slot: number; count: number };
 
 // Says in words what a sliver of amber can't: how far over the month's high the day could go.
-function Reach({ range, line, at }: ReachProps) {
+function Reach({ range, line, slot, count }: ReachProps) {
   if (!range) return null;
   const over = range[2] - line;
+  const [x, anchor] = placeOver(slot, count);
   const canBeat = over >= 0.05;
   return (
-    <text
-      className={canBeat ? css.beats : css.short}
-      x={share(at)}
-      y="0"
-      dy="-8"
-      textAnchor={anchorAt(at)}
-    >
+    <text className={canBeat ? css.beats : css.short} x={x} y="0" dy="-8" textAnchor={anchor}>
       {canBeat
         ? `Could top ${gigawatts(line)} by ${gigawatts(over)} GW`
         : `Likely ${gigawatts(-over)} GW short`}
@@ -86,9 +81,11 @@ function Reach({ range, line, at }: ReachProps) {
   );
 }
 
-function anchorAt(part: number) {
-  if (part < 0.2) return 'start';
-  return part > 0.8 ? 'end' : 'middle';
+// Near either end of the month the words start or stop with the day's own column.
+function placeOver(slot: number, count: number) {
+  if (slot < count * 0.2) return [share(slot / count), 'start'] as const;
+  if (slot > count * 0.8) return [share((slot + 1) / count), 'end'] as const;
+  return [slotCenter(slot, count), 'middle'] as const;
 }
 
 type SlotProps = { className: string | undefined; index: number; count: number };

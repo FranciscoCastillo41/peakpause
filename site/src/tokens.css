@@ -65,8 +65,8 @@
   --replay: 6.875rem;
   --icon: 1rem;
   --column: 23rem;
-  --strip: clamp(8.5rem, 20dvh, 16rem);
-  --chart: clamp(23rem, 100dvh - 20.5rem - var(--strip), 34rem);
+  --strip: clamp(8rem, 28dvh - 5.5rem, 16rem);
+  --chart: clamp(21rem, 100dvh - 20.5rem - var(--strip), 34rem);
   --field: 310px;
   --square: 7px;
   --sheet: 35rem;
