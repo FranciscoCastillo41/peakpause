@@ -1,14 +1,13 @@
 import type { LiveFile } from '../data/calls.ts';
 import type { Day, History } from '../data/record.ts';
+import { useState } from 'react';
 import { Badge } from '../ui/Badge.tsx';
+import { Button } from '../ui/Button.tsx';
 import { Headline } from '../ui/Headline.tsx';
-import { Key } from '../ui/Key.tsx';
-import { Rows } from '../ui/Rows.tsx';
-import { Section } from '../ui/Section.tsx';
-import { dollars, shortDay, signedDollars } from '../ui/words.ts';
-import { MonthTile } from './MonthTile.tsx';
+import { clock, dollars, monthAndYear, shortDay, signedDollars } from '../ui/words.ts';
+import { Field } from './Field.tsx';
 import { OutcomeMark } from './OutcomeMark.tsx';
-import { SiteSliders } from './SiteSliders.tsx';
+import { SiteSentence } from './SiteSentence.tsx';
 import css from './TrackRecord.module.css';
 import {
   ercotRuleResult,
@@ -33,37 +32,56 @@ export function TrackRecord({ history, live, site, onSite, onOpen }: Props) {
   const ours = ourResult(history, site.costPerMwh);
   const yearly = dollars(ours.dollarsAYear * site.megawatts);
   const results = history.months.map((month) => monthResult(month, site));
+  const [chosen, setChosen] = useState(results.length - 1);
+  const result = results[chosen];
+  const words = result ? describeMonth(result) : '';
   return (
     <div className={css.record}>
       <div className={css.top}>
-        <Badge>Backtest</Badge>
+        <div className={css.label}>
+          <Badge>Backtest</Badge>
+        </div>
         <Headline
           then={`Worth ${yearly} a\u00a0year, for ${Math.round(ours.hoursAYear)} hours off.`}
         >
           {ours.caught} of {history.months.length} monthly peaks caught.
         </Headline>
+        <SiteSentence
+          site={site}
+          onChange={onSite}
+          notes={{
+            megawatts: `${dollars(ours.dollarsAYear)} a year for each MW`,
+            costPerMwh: `Below $${leadMayBeLuckBelow}/MWh, our lead over a simple rule could be luck`,
+          }}
+        />
         <Legend results={results} />
       </div>
-      <Years results={results} site={site} onOpen={onOpen} />
-      <div className={css.foot}>
-        <div className={css.site}>
-          <Section title="For your site">
-            <Rows>
-              <SiteSliders
-                site={site}
-                onChange={onSite}
-                notes={{
-                  megawatts: `${dollars(ours.dollarsAYear)} a year for each MW`,
-                  costPerMwh: `Below $${leadMayBeLuckBelow}/MWh, our lead over a simple rule could be luck`,
-                }}
-              />
-            </Rows>
-          </Section>
-        </div>
-        <Comparison history={history} live={live} site={site} ours={ours} />
-      </div>
+      <figure className={css.days}>
+        <Field
+          results={results}
+          chosen={chosen}
+          words={words}
+          costPerMwh={site.costPerMwh}
+          onChoose={setChosen}
+        />
+        <figcaption className={css.month}>
+          {result && (
+            <>
+              <OutcomeMark outcome={result.outcome} />
+              <span className={css.words}>{words}</span>
+              <Button onPress={() => onOpen(result.month.peak)}>Open that evening</Button>
+            </>
+          )}
+        </figcaption>
+      </figure>
+      <Comparison history={history} live={live} site={site} ours={ours} />
     </div>
   );
+}
+
+function describeMonth({ month: { key, peak }, outcome, pauses }: MonthResult) {
+  const off = `${pauses} ${pauses === 1 ? 'day' : 'days'} off`;
+  return `${monthAndYear(key)}: ${outcomeWords[outcome].toLowerCase()}. Peak ${shortDay(peak.date)} at ${clock(peak.highest)}, ${off}.`;
 }
 
 const outcomes = ['caught', 'ran', 'wrongHours'] as const;
@@ -81,48 +99,9 @@ function Legend({ results }: { results: MonthResult[] }) {
         </li>
       ))}
       <li>
-        <Key
-          entries={[
-            ['line', 'Daily demand'],
-            ['off', 'Days switched off'],
-          ]}
-        />
+        <span className={css.square} /> Day switched off
       </li>
     </ul>
-  );
-}
-
-const monthNumbers = Array.from({ length: 12 }, (_, index) => index + 1);
-
-type YearsProps = Pick<Props, 'site' | 'onOpen'> & { results: MonthResult[] };
-
-function Years({ results, site, onOpen }: YearsProps) {
-  const years = [...Map.groupBy(results, ({ month }) => month.key.slice(0, 4))].toReversed();
-  return (
-    <div className={css.years}>
-      {years.map(([year, inYear]) => (
-        <section key={year} className={css.year}>
-          <h2 className={css.name}>
-            {year}{' '}
-            <span className={css.count}>
-              {inYear.filter(({ outcome }) => outcome === 'caught').length} of {inYear.length}
-            </span>
-          </h2>
-          <ul className={css.months}>
-            {monthNumbers.map((number) => {
-              const result = inYear.find(({ month }) => Number(month.key.slice(5)) === number);
-              return result ? (
-                <li key={number}>
-                  <MonthTile result={result} costPerMwh={site.costPerMwh} onOpen={onOpen} />
-                </li>
-              ) : (
-                <li key={number} className={css.empty} />
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
   );
 }
 

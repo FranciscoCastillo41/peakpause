@@ -69,12 +69,15 @@
     position: sticky;
     top: 0;
     gap: 0;
-    padding: 0 var(--space-1) 0 var(--space-4);
+
+    /* The last icon, not the finger's space around it, ends at the edge of the page. */
+    padding: 0 calc(var(--gutter) - (var(--target) - var(--icon)) / 2 - var(--space-half)) 0
+      var(--gutter);
     border-bottom: var(--line) solid var(--hairline);
   }
 
   .name {
-    margin-right: var(--space-1-half);
+    margin-right: var(--space-2-half);
   }
 
   .face {
@@ -86,7 +89,8 @@
     min-width: var(--target);
   }
 
-  .word {
+  .word,
+  .about {
     display: none;
   }
 }

@@ -7,11 +7,7 @@
 
 .surface {
   min-height: 0;
-  margin: 0 var(--space-2) var(--space-2);
   padding: var(--space-6) var(--space-12) 0;
-  border: var(--line) solid var(--hairline);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
   overflow-y: auto;
 }
 
@@ -26,6 +22,20 @@
   color: var(--miss);
 }
 
+/* A phone's bar has no room for About, so it closes the page instead. */
+.footer {
+  display: none;
+}
+
+.about {
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 @media (width < 48rem) {
   .page {
     display: block;
@@ -35,10 +45,14 @@
 
   .surface {
     min-height: 100%;
-    margin: 0;
-    padding: var(--space-4) var(--space-4) var(--space-10);
-    border: 0;
-    border-radius: 0;
+    padding: var(--space-4) var(--gutter) var(--space-6);
     overflow: visible;
+  }
+
+  .footer {
+    display: block;
+    margin: 0 var(--gutter);
+    padding: var(--space-2) 0 var(--space-6);
+    border-top: var(--line) solid var(--hairline);
   }
 }

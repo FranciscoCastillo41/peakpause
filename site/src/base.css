@@ -43,29 +43,3 @@ a {
   color: inherit;
   text-underline-offset: 0.2lh;
 }
-
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-group(.big),
-::view-transition-group(.small),
-::view-transition-old(.small) {
-  animation-duration: var(--slow);
-  animation-timing-function: var(--ease);
-}
-
-/* Only the big chart is drawn on the way in and out, because the small one blurs when stretched. */
-::view-transition-new(.big),
-::view-transition-old(.small) {
-  height: 100%;
-}
-
-::view-transition-new(.big) {
-  animation: none;
-}
-
-::view-transition-old(.big),
-::view-transition-new(.small) {
-  display: none;
-}

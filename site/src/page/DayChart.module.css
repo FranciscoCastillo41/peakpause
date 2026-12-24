@@ -1,0 +1,111 @@
+.field {
+  min-width: 0;
+  grid-area: chart;
+  margin: var(--space-6) 0 0 var(--axis);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: var(--chart);
+  overflow: visible;
+}
+
+.lines {
+  fill: none;
+  overflow: hidden;
+}
+
+.lines path {
+  vector-effect: non-scaling-stroke;
+}
+
+.past {
+  stroke: var(--ink-faint);
+  stroke-width: var(--line);
+  opacity: 0.38;
+}
+
+.best {
+  stroke: var(--ink-muted);
+  stroke-width: var(--line-chart);
+}
+
+.pointed {
+  stroke: var(--ink);
+  stroke-width: var(--line-chart);
+}
+
+.coming {
+  stroke: var(--ink);
+  stroke-width: var(--line-meter);
+}
+
+.call {
+  stroke: var(--accent);
+  stroke-width: var(--line-halo);
+}
+
+.lines .dot {
+  stroke-linecap: round;
+  stroke-width: var(--space-2);
+}
+
+.likely {
+  fill: var(--range);
+  opacity: 0.5;
+}
+
+.above {
+  fill: var(--accent);
+  opacity: 0.32;
+}
+
+.line {
+  stroke: var(--ink-faint);
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  stroke-width: var(--line-chart);
+}
+
+.record,
+.answer {
+  fill: var(--ink-muted);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-linejoin: round;
+  stroke-width: var(--space-1-half);
+}
+
+.record tspan {
+  fill: var(--ink);
+}
+
+.answer {
+  fill: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.off {
+  fill: var(--accent);
+}
+
+.note {
+  fill: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+
+.times {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
+}
+
+.times text {
+  fill: var(--ink-faint);
+  font-size: var(--text-small);
+}

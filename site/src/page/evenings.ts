@@ -40,19 +40,23 @@ export function openLive(calls: LiveCall[], date: string): Opened | null {
   if (!call) return null;
   const key = monthKey(date);
   const dayOfMonth = Number(date.slice(8));
+  const inMonth = calls.filter((each) => monthKey(each.date) === key);
+  const drawn = inMonth.at(-1)?.hoursSoFar?.slice(0, dayOfMonth - 1);
+  const evening = dayOfMonth - 2;
+  const measured = (hours?: number[] | null) => hours?.slice(0, hours.length - call.estimated);
   const known = dayOfMonth === 1 ? [] : call.peaksSoFar;
   const days: RaceDay[] = Array.from({ length: daysIn(key) }, (_, index) => ({
     date: `${key}-${String(index + 1).padStart(2, '0')}`,
     dayOfMonth: index + 1,
     peak: known[index] ?? null,
+    highest: known.length ? (call.highestSoFar[index] ?? null) : null,
+    hours: (index === evening ? measured(drawn?.[index]) : drawn?.[index]) ?? null,
     monthHigh: highestOf(known.slice(0, index)),
   }));
   const { chance, start } = call;
   const monthHigh = highestOf(known);
   const day = { date, dayOfMonth, peak: null, monthHigh, chance, start };
-  const hours = Object.fromEntries(
-    calls.filter((each) => monthKey(each.date) === key).map((each) => [each.date, each]),
-  );
+  const hours = Object.fromEntries(inMonth.map((each) => [each.date, each]));
   return { day, month: { key, days: days.with(dayOfMonth - 1, day) }, hours, ending: null };
 }
 
