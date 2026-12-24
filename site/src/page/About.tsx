@@ -16,6 +16,7 @@ export function About({ months, firstCall }: { months: number; firstCall: string
       </p>
       <h3>What to be careful about</h3>
       <ul>
+        <BillingRule />
         <li>
           The method was chosen while looking at these same {months} months. Only live calls will be
           a fair test, and they{' '}
@@ -55,6 +56,21 @@ export function About({ months, firstCall }: { months: number; firstCall: string
       </p>
       <Keys />
     </div>
+  );
+}
+
+function BillingRule() {
+  return (
+    <li>
+      Every saving here, and in the track record, assumes the rule Texas adopted in December 2026,
+      where all 12 months count. Utilities have until June 2027 to apply for rates that use it.
+      Until then,{' '}
+      <a href="https://interchange.puc.texas.gov/Documents/54817_28_1322201.PDF">
+        Oncor&rsquo;s rules
+      </a>{' '}
+      count only June to September: a pause in any other month saves nothing on this charge, and a
+      summer peak is worth three times as much.
+    </li>
   );
 }
 

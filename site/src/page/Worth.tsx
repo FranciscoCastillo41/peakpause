@@ -3,6 +3,7 @@ import { Meter } from '../ui/Meter.tsx';
 import { Row, Rows } from '../ui/Rows.tsx';
 import { dollars, percent } from '../ui/words.ts';
 import { SiteSentence } from './SiteSentence.tsx';
+import css from './Worth.module.css';
 import {
   breakEvenCost,
   likelySaving,
@@ -48,6 +49,7 @@ export function Worth({ day, site, onChange }: Props) {
           <Meter part={cost / most} strong={cost >= saving} />
         </Row>
       </Rows>
+      <p className={css.rule}>Assumes all 12 months count. Oncor still counts June to Sept.</p>
     </section>
   );
 }
