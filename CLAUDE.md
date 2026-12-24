@@ -17,4 +17,4 @@
 - Weather comes from Open-Meteo's free service, which is for non-commercial use and needs a credit on anything public.
 - Don't use ERCOT's name or logo as branding. Their terms allow the data, not the mark.
 - Comments and docstrings only where they explain something the code can't. Prefer a better name.
-- The commit history goes public later. Keep personal details out of code, commits and pull requests.
+- The repository is public, history included. Keep personal details out of code, commits and pull requests.

@@ -6,7 +6,7 @@ The `watch` workflow runs on GitHub instead of Azure. It fails when a call is mi
 
 ## Set it up once
 
-The repository has to be public first. The image is only built then, and the first call should be public.
+The image is only built while the repository is public.
 
 1. Run the `image` workflow by hand from the Actions tab, then make the `peakpause` package public in its settings, so that Azure can pull it without a login.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository only, with **Contents: read and write** and nothing else. It expires after the time you pick, and the `watch` email is the reminder.

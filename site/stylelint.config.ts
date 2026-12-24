@@ -50,6 +50,11 @@ const config: Config = {
       rules: { 'function-disallowed-list': null, 'unit-disallowed-list': null },
     },
     {
+      // Font faces have to spell out the names and weights that the tokens then point to.
+      files: ['src/fallback.css'],
+      rules: { 'declaration-property-value-allowed-list': null },
+    },
+    {
       files: ['src/ui/Dialog.module.css'],
       rules: {
         'property-disallowed-list': disallowed.filter((property) => property !== 'box-shadow'),
