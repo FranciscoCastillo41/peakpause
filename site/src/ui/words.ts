@@ -5,6 +5,7 @@ const formatDate = (options: Intl.DateTimeFormatOptions) => {
 
 export const monthName = formatDate({ month: 'long' });
 export const monthAndYear = formatDate({ month: 'long', year: 'numeric' });
+export const monthDay = formatDate({ month: 'short', day: 'numeric' });
 export const shortDay = formatDate({ weekday: 'short', month: 'short', day: 'numeric' });
 const dayAndYear = formatDate({
   weekday: 'short',

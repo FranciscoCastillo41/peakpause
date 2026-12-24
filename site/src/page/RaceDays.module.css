@@ -10,13 +10,19 @@
   vector-effect: non-scaling-stroke;
 }
 
-.short {
-  stroke: var(--hairline);
+.dots {
+  overflow: visible;
+  stroke-width: var(--dot);
+}
+
+.climbed {
+  fill: var(--hover);
+  opacity: 0.6;
 }
 
 .high {
   stroke: var(--ink-faint);
-  stroke-width: var(--line);
+  stroke-width: var(--line-chart);
   stroke-linejoin: round;
 }
 
@@ -38,7 +44,7 @@
 
 .rest {
   fill: var(--range);
-  opacity: 0.3;
+  opacity: 0.22;
 }
 
 .above {
@@ -52,5 +58,5 @@
 }
 
 .above .rest {
-  opacity: 0.14;
+  opacity: 0.2;
 }

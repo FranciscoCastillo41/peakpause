@@ -65,13 +65,14 @@
   --replay: 6.875rem;
   --icon: 1rem;
   --column: 23rem;
-  --chart: clamp(20rem, 100dvh - 23.5rem, 34rem);
-  --strip: 3.5rem;
+  --strip: clamp(8.5rem, 20dvh, 16rem);
+  --chart: clamp(23rem, 100dvh - 20.5rem - var(--strip), 34rem);
   --field: 310px;
   --square: 7px;
   --sheet: 35rem;
   --sheet-height: 45rem;
 
+  --dot: 7px;
   --line: 1px;
   --line-chart: 1.5px;
   --line-strong: 2px;
@@ -96,6 +97,8 @@
   :root {
     --text-display: 2.25rem;
     --chart: 19rem;
+    --strip: 10rem;
+    --dot: 5px;
     --bar: 3rem;
     --gutter: 1.25rem;
     --axis: 1.625rem;
