@@ -1,0 +1,6 @@
+.rule {
+  margin-top: var(--space-2-half);
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}

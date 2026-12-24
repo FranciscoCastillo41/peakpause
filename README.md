@@ -39,7 +39,7 @@ What to keep in mind:
 - ERCOT's past forecasts come from an archive kept by the US energy agency EIA. In December 2026 its values matched the report ERCOT publishes at 14:30 the day before. Earlier years are assumed to be the same version.
 - December 2023 and January 2024 are missing because the archived weather forecasts have a gap.
 - It treats the previous evening's demand and weather as fully known, and uses ERCOT's settled demand. Live, forecasts fill in the evening's remaining hours, and recent demand is preliminary.
-- Texas adopted billing on 12 monthly peaks in December 2026. Utilities have until June 2027 to apply for rates that use it, so savings reach bills later.
+- Texas adopted billing on 12 monthly peaks in December 2026. Utilities have until June 2027 to apply for rates that use it, so savings reach bills later. Until then, [Oncor's rules](https://interchange.puc.texas.gov/Documents/54817_28_1322201.PDF) (2023 copy, page 80) count only June to September: a pause in any other month saves nothing on this charge, and one summer peak is worth three times as much, because four peaks share the yearly bill instead of twelve.
 
 ## How it works
 
