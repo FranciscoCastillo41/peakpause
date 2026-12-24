@@ -30,7 +30,7 @@ export function raceFrame(moment: Moment, steady?: [number, number]): RaceFrame 
     high,
     tomorrow,
     settled: revealed ? days.length : tomorrow,
-    line: days[tomorrow]?.monthHigh ?? low,
+    line: days[tomorrow]?.monthHigh ?? high,
     restFrom: later && !revealed ? tomorrow + ahead.length : days.length,
     rest,
     days: days.map(range),

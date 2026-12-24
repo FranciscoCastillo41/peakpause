@@ -18,9 +18,11 @@ export function useGlide(target: number[], sweep?: number): number[] {
     let frame = requestAnimationFrame(function move(now, begun = now) {
       const part = still ? 1 : Math.min(1, (now - begun) / (sweep ?? settle));
       const along = sweep ? part : easeOut(part);
-      place(
-        part === 1 ? target : target.map((to, at) => (from[at] ?? to) * (1 - along) + to * along),
-      );
+      // Nothing has moved in the first frame, and drawing it anyway would hold up the answer to a tap.
+      if (part > 0)
+        place(
+          part === 1 ? target : target.map((to, at) => (from[at] ?? to) * (1 - along) + to * along),
+        );
       if (part < 1) frame = requestAnimationFrame((next) => move(next, begun));
     });
     return () => cancelAnimationFrame(frame);

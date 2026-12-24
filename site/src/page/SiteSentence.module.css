@@ -1,0 +1,33 @@
+.site {
+  margin-bottom: var(--space-4);
+}
+
+.words {
+  color: var(--ink-muted);
+}
+
+.number {
+  padding: var(--space-1) 0 0;
+  border: 0;
+  border-bottom: var(--line) dashed var(--control);
+  background: none;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.number:hover,
+.number[aria-expanded='true'] {
+  border-bottom-color: var(--ink);
+  border-bottom-style: solid;
+}
+
+.change {
+  margin-top: var(--space-2);
+}
+
+.note {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}

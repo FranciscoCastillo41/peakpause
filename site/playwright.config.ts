@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testMatch: '**/*.spec.ts',
+  testMatch: ['page.spec.ts', 'live.spec.ts'],
   forbidOnly: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173' },
@@ -9,5 +9,12 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    // Waits for the others, because tests running beside it would slow down what it times.
+    {
+      name: 'speed',
+      testMatch: 'speed.spec.ts',
+      dependencies: ['phone', 'desktop'],
+      use: { ...devices['Pixel 7'] },
+    },
   ],
 });

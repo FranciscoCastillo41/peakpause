@@ -26,6 +26,7 @@ export function liveLog(days: number[]): string {
         hourly_forecast_mw: megawatts(evening.forecast),
         ahead_mw: evening.ahead.map(megawatts),
         later_mw: evening.later && megawatts(evening.later),
+        highest_hours_so_far: record.highest_hour.slice(first, row),
         peaks_so_far_mw: day === 1 ? Array(31).fill(60_000) : record.peak_mw.slice(first, row),
       };
       return `${JSON.stringify({ number: 1, call })}\n`;

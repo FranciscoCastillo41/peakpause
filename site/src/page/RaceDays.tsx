@@ -1,11 +1,11 @@
+import { memo } from 'react';
 import css from './RaceDays.module.css';
 import type { RaceFrame } from './raceFrame.ts';
-import { share, type Scale } from './scale.ts';
-
-type Props = { frame: RaceFrame; y: Scale };
+import { scaleBetween, share, type Scale } from './scale.ts';
 
 // One mark for every day: a tick for the demand, in a bar as tall as what isn't known yet.
-export function RaceDays({ frame, y }: Props) {
+export const RaceDays = memo(function RaceDays({ frame }: { frame: RaceFrame }) {
+  const y = scaleBetween(frame.low, frame.high);
   const { days, line, settled } = frame;
   const top = Math.min(1, Math.max(0, y(line)));
   const highs = highsAfter(frame);
@@ -49,7 +49,7 @@ export function RaceDays({ frame, y }: Props) {
       </svg>
     </>
   );
-}
+});
 
 function highsAfter({ days }: RaceFrame) {
   let high = 0;
@@ -67,7 +67,9 @@ function highLine(highs: number[], settled: number, x: Scale, y: Scale) {
   return steps.join('');
 }
 
-function Bars({ frame, y }: Props) {
+type BarsProps = { frame: RaceFrame; y: Scale };
+
+function Bars({ frame, y }: BarsProps) {
   const { days, settled, restFrom, rest, tomorrow } = frame;
   const slot = 1 / days.length;
   const from = Math.max(0, Math.floor(settled) - 1);

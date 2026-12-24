@@ -3,10 +3,8 @@ import { hoursOn, type MonthHours } from '../data/hours.ts';
 import type { CallDay, RaceDay } from '../data/record.ts';
 import { useGlide } from '../ui/useGlide.ts';
 import { monthName } from '../ui/words.ts';
-import { Grid } from './Grid.tsx';
 import css from './RaceChart.module.css';
 import { RaceDays } from './RaceDays.tsx';
-import { RaceLabels } from './RaceLabels.tsx';
 import { fromNumbers, raceFrame, raceSpan, toNumbers } from './raceFrame.ts';
 import type { RaceMonth } from './evenings.ts';
 import { gigawatts, scaleBetween, share } from './scale.ts';
@@ -15,14 +13,13 @@ import { pace } from './useReplay.ts';
 type Props = {
   month: RaceMonth;
   day: CallDay;
-  dayName: string;
   pointed: RaceDay | null;
   hours: MonthHours;
   revealed: boolean;
   playing: boolean;
 };
 
-export function RaceChart({ month, day, dayName, pointed, hours, revealed, playing }: Props) {
+export function RaceChart({ month, day, pointed, hours, revealed, playing }: Props) {
   const { days, key } = month;
   const count = days.length;
   const tomorrow = days.indexOf(day);
@@ -30,7 +27,8 @@ export function RaceChart({ month, day, dayName, pointed, hours, revealed, playi
   const steady = useMemo(() => raceSpan(days, Object.values(hours)), [days, hours]);
   const moment = { days, tomorrow, hours: hoursOn(hours, day.date), revealed };
   const target = toNumbers(raceFrame(moment, playing ? steady : undefined));
-  const frame = fromNumbers(useGlide(target, playing ? pace : undefined));
+  const drawn = useGlide(target, playing ? pace : undefined);
+  const frame = useMemo(() => fromNumbers(drawn), [drawn]);
   const y = scaleBetween(frame.low, frame.high);
   const name = monthName(key);
   const summary =
@@ -39,10 +37,9 @@ export function RaceChart({ month, day, dayName, pointed, hours, revealed, playi
       : `${name}'s high so far is ${gigawatts(day.monthHigh)} gigawatts.`;
   return (
     <svg className={css.canvas} role="img" aria-label={summary}>
-      <Grid low={frame.low} high={frame.high} y={y} />
       <Slot className={css.tomorrow} index={frame.tomorrow} count={count} />
       {pointed && <Slot className={css.pointed} index={days.indexOf(pointed)} count={count} />}
-      <RaceDays frame={frame} y={y} />
+      <RaceDays frame={frame} />
       {day.monthHigh !== null && !revealed && (
         <line
           className={css.line}
@@ -52,14 +49,6 @@ export function RaceChart({ month, day, dayName, pointed, hours, revealed, playi
           y2={share(y(frame.line))}
         />
       )}
-      <RaceLabels
-        frame={frame}
-        y={y}
-        month={month}
-        day={day}
-        dayName={dayName}
-        revealed={revealed}
-      />
     </svg>
   );
 }

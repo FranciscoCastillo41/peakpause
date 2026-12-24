@@ -45,6 +45,7 @@ export function openLive(calls: LiveCall[], date: string): Opened | null {
     date: `${key}-${String(index + 1).padStart(2, '0')}`,
     dayOfMonth: index + 1,
     peak: known[index] ?? null,
+    highest: known.length ? (call.highestSoFar[index] ?? null) : null,
     monthHigh: highestOf(known.slice(0, index)),
   }));
   const { chance, start } = call;

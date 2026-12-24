@@ -65,18 +65,18 @@ Everything can be done from the keyboard, and the `⌘K` or `Ctrl K` menu lists 
 
 ## Budgets
 
-| What                                 | Limit  | Check          |
-| ------------------------------------ | ------ | -------------- |
-| JavaScript, compressed               | 90 kB  | size-limit     |
-| CSS, compressed                      | 8 kB   | size-limit     |
-| HTML, compressed                     | 20 kB  | size-limit     |
-| Record of every day, compressed      | 25 kB  | size-limit     |
-| Hours of the first month, compressed | 6 kB   | size-limit     |
-| Largest paint                        | 2 s    | `page.spec.ts` |
-| Slowest reaction to input            | 100 ms | `page.spec.ts` |
-| Layout shift                         | 0.02   | `page.spec.ts` |
+| What                                 | Limit  | Check           |
+| ------------------------------------ | ------ | --------------- |
+| JavaScript, compressed               | 90 kB  | size-limit      |
+| CSS, compressed                      | 8 kB   | size-limit      |
+| HTML, compressed                     | 20 kB  | size-limit      |
+| Record of every day, compressed      | 25 kB  | size-limit      |
+| Hours of the first month, compressed | 6 kB   | size-limit      |
+| Largest paint                        | 2 s    | `speed.spec.ts` |
+| Slowest reaction to input            | 100 ms | `speed.spec.ts` |
+| Layout shift                         | 0.02   | `speed.spec.ts` |
 
-The last three run with the processor slowed four times on a 1.6 Mbps connection. They are stricter than Google's [good scores](https://web.dev/articles/defining-core-web-vitals-thresholds) of 2.5 s, 200 ms and 0.1, because a lab run is kinder than real life.
+The last three run with the processor slowed four times on a 1.6 Mbps connection, after every other test. The page is visited five times: the worst paint and shift count, and the middle visit's slowest input, because a busy computer can add half to one visit. They are stricter than Google's [good scores](https://web.dev/articles/defining-core-web-vitals-thresholds) of 2.5 s, 200 ms and 0.1, because a lab run is kinder than real life.
 
 ## Access
 

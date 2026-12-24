@@ -69,12 +69,12 @@
     position: sticky;
     top: 0;
     gap: 0;
-    padding: 0 var(--space-1) 0 var(--space-4);
+    padding: 0 var(--space-1) 0 var(--space-3);
     border-bottom: var(--line) solid var(--hairline);
   }
 
   .name {
-    margin-right: var(--space-1-half);
+    margin-right: 0;
   }
 
   .face {
