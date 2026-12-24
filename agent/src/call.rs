@@ -25,10 +25,29 @@ pub struct Window {
     pub closes: Timestamp,
 }
 
+impl Window {
+    /// How long before and after a pause the power is logged by the minute, and reported.
+    pub const MARGIN: SignedDuration = SignedDuration::from_hours(2);
+
+    #[must_use]
+    pub fn is_around(&self, now: Timestamp) -> bool {
+        now.duration_since(self.opens) >= -Self::MARGIN
+            && now.duration_since(self.closes) < Self::MARGIN
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decision {
     pub day: Date,
-    pub pause: Option<Window>,
+    pub window: Window,
+    pub pauses: bool,
+}
+
+impl Decision {
+    #[must_use]
+    pub fn pause(&self) -> Option<Window> {
+        self.pauses.then_some(self.window)
+    }
 }
 
 #[derive(Deserialize)]
@@ -71,7 +90,7 @@ pub fn decide(call: &[u8], site: Site) -> Result<Decision> {
         Site::Middle => call.sites.middle,
         Site::Costly => call.sites.costly,
     };
-    Ok(Decision { day: call.day, pause: site.pause.forecast.then_some(window) })
+    Ok(Decision { day: call.day, window, pauses: site.pause.forecast })
 }
 
 #[cfg(test)]
@@ -90,9 +109,19 @@ mod tests {
             opens: "2027-02-05T13:00:00Z".parse().unwrap(),
             closes: "2027-02-05T15:00:00Z".parse().unwrap(),
         };
-        assert_eq!(decide(CALL.as_bytes(), Site::Cheap).unwrap().pause, Some(window));
-        assert_eq!(decide(CALL.as_bytes(), Site::Middle).unwrap().pause, None);
-        assert_eq!(decide(CALL.as_bytes(), Site::Costly).unwrap().pause, None);
+        assert_eq!(decide(CALL.as_bytes(), Site::Cheap).unwrap().pause(), Some(window));
+        assert_eq!(decide(CALL.as_bytes(), Site::Middle).unwrap().pause(), None);
+        assert_eq!(decide(CALL.as_bytes(), Site::Costly).unwrap().pause(), None);
+    }
+
+    #[test]
+    fn around_a_pause_ends_two_hours_after_it() {
+        let at = |second| Timestamp::from_second(second).unwrap();
+        let window = Window { opens: at(100_000), closes: at(107_200) };
+        for (second, around) in [(92_799, false), (92_800, true), (114_399, true), (114_400, false)]
+        {
+            assert_eq!(window.is_around(at(second)), around, "at {second}");
+        }
     }
 
     #[test]

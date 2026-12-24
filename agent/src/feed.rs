@@ -102,15 +102,22 @@ impl Feed {
     /// The pause in force, or the next one.
     #[must_use]
     pub fn pause(&self, now: Timestamp) -> Option<Window> {
-        let windows = self.decisions.iter().flatten().filter_map(|decision| decision.pause);
+        let windows = self.decisions.iter().flatten().filter_map(Decision::pause);
         windows.filter(|window| now < window.closes).min_by_key(|window| window.opens)
     }
 
+    #[must_use]
+    pub fn is_around_pause(&self, now: Timestamp) -> bool {
+        let mut windows = self.decisions.iter().flatten().filter_map(Decision::pause);
+        windows.any(|window| window.is_around(now))
+    }
+
     fn newest_call(&self) -> Option<Event<'static>> {
-        let [Some(Decision { day, pause }), _] = self.decisions else { return None };
+        let newest = self.decisions[0]?;
+        let pause = newest.pause();
         Some(Event::CallReceived {
             number: self.tip?.number,
-            day,
+            day: newest.day,
             opens: pause.map(|window| window.opens),
             closes: pause.map(|window| window.closes),
         })

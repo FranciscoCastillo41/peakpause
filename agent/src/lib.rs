@@ -8,4 +8,6 @@ pub mod feed;
 pub mod job;
 pub mod ledger;
 pub mod power;
+pub mod report;
 pub mod supervisor;
+pub mod watch;

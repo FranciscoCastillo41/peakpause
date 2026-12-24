@@ -36,6 +36,16 @@ pub struct LedgerReader {
 impl LedgerReader {
     /// Checks every entry, and that `known` is still among them.
     pub fn read(&mut self, input: impl BufRead, known: Option<Tip>) -> Result<Option<Tip>> {
+        self.read_each(input, known, |_, _| Ok(()))
+    }
+
+    /// The same, and hands over each entry's number and call once it is checked.
+    pub fn read_each(
+        &mut self,
+        input: impl BufRead,
+        known: Option<Tip>,
+        mut visit: impl FnMut(u64, &[u8]) -> Result<()>,
+    ) -> Result<Option<Tip>> {
         self.newest.clear();
         self.previous.clear();
         // One byte over the limit, so a log that is too long fails instead of looking complete.
@@ -47,6 +57,7 @@ impl LedgerReader {
             if let Some(known) = known.filter(|known| known.number == next.number) {
                 ensure!(known == next, "entry {} was rewritten", next.number);
             }
+            visit(next.number, entry.call)?;
             tip = Some(next);
         }
         ensure!(input.limit() > 0, "the log is over {MAX_LEDGER_BYTES} bytes");

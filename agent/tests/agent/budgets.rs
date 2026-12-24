@@ -32,13 +32,18 @@ fn deciding_and_logging_allocate_nothing() {
     let pause = Some(Window { opens: from_now(60), closes: from_now(3600) });
     let seen = Situation { now, pause, exit: None, calls_checked: true, shutdown: false };
     let mut supervisor = Supervisor::new(now, SignedDuration::from_secs(1));
-    let power =
-        Event::Power { state: "running", seconds: 300.0, system_watts: 41.25, gpu_watts: 30.0 };
+    let awake = Event::Awake {
+        since: now,
+        until: from_now(300),
+        state: "running",
+        system_watts: Some(41.25),
+        gpu_watts: Some(30.0),
+    };
     let used = measure(|| {
         for _ in 0..100 {
             let _action = supervisor.step(&seen);
             let _quiet = supervisor.quiet_for(&seen);
-            log.write(now, &power).unwrap();
+            log.write(now, &awake).unwrap();
         }
     });
     assert_no_allocations("deciding and logging", &used);

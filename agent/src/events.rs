@@ -39,12 +39,14 @@ pub enum Event<'a> {
         in_a_row: u32,
     },
     Finished,
-    /// Average power while the job was in one state.
-    Power {
+    /// The agent was awake from `since` to `until`, and the job was in one state. The watts are
+    /// averages, and null without a meter.
+    Awake {
+        since: Timestamp,
+        until: Timestamp,
         state: &'static str,
-        seconds: f64,
-        system_watts: f64,
-        gpu_watts: f64,
+        system_watts: Option<f64>,
+        gpu_watts: Option<f64>,
     },
 }
 

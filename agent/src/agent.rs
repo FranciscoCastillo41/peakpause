@@ -7,8 +7,8 @@ use crate::bell::Bell;
 use crate::events::{Event, EventLog};
 use crate::feed::Feed;
 use crate::job::Job;
-use crate::power::PowerAverage;
 use crate::supervisor::{Action, Situation, Supervisor};
+use crate::watch::Watch;
 
 #[derive(Debug)]
 pub struct Agent {
@@ -16,9 +16,9 @@ pub struct Agent {
     feed: Feed,
     job: Job,
     log: EventLog,
-    power: PowerAverage,
     supervisor: Supervisor,
     time_to_save: SignedDuration,
+    watch: Watch,
 }
 
 impl Agent {
@@ -29,9 +29,9 @@ impl Agent {
             feed,
             job,
             log,
-            power: PowerAverage::start(),
             supervisor: Supervisor::new(now, time_to_save),
             time_to_save,
+            watch: Watch::start(now),
         })
     }
 
@@ -57,7 +57,8 @@ impl Agent {
             };
             let state = self.supervisor.state();
             let (action, event) = self.supervisor.step(&seen);
-            self.log_power(now, state)?;
+            let leaving = matches!(action, Action::Quit | Action::GiveUp);
+            self.log_awake(now, state, leaving)?;
             if let Some(event) = event {
                 self.log.write(now, &event)?;
             }
@@ -77,13 +78,17 @@ impl Agent {
         self.bell.wait(quiet.try_into().unwrap_or_default())
     }
 
-    fn log_power(&mut self, now: Timestamp, state: &'static str) -> Result<()> {
-        self.power.read();
-        if state == self.supervisor.state() && !self.power.is_due() {
-            return Ok(());
+    fn log_awake(&mut self, now: Timestamp, state: &'static str, leaving: bool) -> Result<()> {
+        if let Some(before_sleep) = self.watch.look(now, state) {
+            self.log.write(now, &before_sleep)?;
         }
-        let average: Option<Event> = self.power.take(state);
-        average.map_or(Ok(()), |event| self.log.write(now, &event))
+        let changed = state != self.supervisor.state();
+        if changed || leaving || self.watch.is_due(self.feed.is_around_pause(now)) {
+            if let Some(stretch) = self.watch.take(state) {
+                self.log.write(now, &stretch)?;
+            }
+        }
+        Ok(())
     }
 
     /// The log may be what failed, for example on a full disk, so nothing is logged here.

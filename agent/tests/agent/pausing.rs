@@ -37,7 +37,9 @@ impl Running {
     }
 
     fn names(&self) -> Vec<String> {
-        self.events().iter().map(|event| event["event"].as_str().unwrap().to_owned()).collect()
+        let events = self.events();
+        let names = events.iter().map(|event| event["event"].as_str().unwrap().to_owned());
+        names.filter(|name| name != "awake").collect()
     }
 
     fn wait_for(&self, name: &str) -> Value {
