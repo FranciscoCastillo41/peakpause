@@ -18,6 +18,6 @@ class TrainConfig:
     grad_clip: float = 1.0
 
     def fingerprint(self, data_sha256: str, device: str) -> str:
-        """Two runs with the same fingerprint must end with the same weights."""
+        """Names what a checkpoint may continue. On the CPU, equal fingerprints also mean equal weights."""
         payload = json.dumps({**asdict(self), "data": data_sha256, "device": device}, sort_keys=True)
         return hashlib.sha256(payload.encode()).hexdigest()

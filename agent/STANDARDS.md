@@ -13,7 +13,7 @@ The agent runs unattended on someone's machine and stops their work, so it has t
 | A changed, shortened or rewritten call log is refused, and the last good one stays in force | `ledger.rs` changes every byte and cuts at every length |
 | No call means keep running. The agent never guesses | `pausing.rs` |
 | Tomorrow's call doesn't end today's pause | `pausing.rs` |
-| A paused job ends with the same weights and losses as one that never stopped | `test_resume.py` |
+| On the CPU, a paused job ends with the same weights and losses as one that never stopped. On a Mac's GPU even two runs that never stop differ slightly | `test_resume.py`, on the CPU |
 | If the agent dies, the job saves and leaves, because nobody would pause it any more | `test_cli.py` |
 
 ## Budgets
