@@ -27,6 +27,7 @@ export function liveLog(days: number[], { hourly = false } = {}): string {
         hourly_forecast_mw: megawatts(evening.forecast),
         ahead_mw: evening.ahead.map(megawatts),
         later_mw: evening.later && megawatts(evening.later),
+        hours_of_today_estimated: 6,
         highest_hours_so_far: record.highest_hour.slice(first, row),
         ...(hourly && { hourly_so_far_mw: demandBefore(evenings, day) }),
         peaks_so_far_mw: day === 1 ? Array(31).fill(60_000) : record.peak_mw.slice(first, row),

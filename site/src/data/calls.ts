@@ -10,6 +10,8 @@ export type LiveCall = Omit<DayHours, 'actual'> & {
   highestSoFar: (number | null)[];
   // Midnight to midnight for each of those days. Only on a month's newest call, which has them all.
   hoursSoFar?: (number[] | null)[];
+  // The last hours of the evening it was made, which weren't measured yet.
+  estimated: number;
 };
 export type LiveFile = { first: string | null; made: number; missed: number; calls: LiveCall[] };
 
@@ -24,6 +26,7 @@ type LoggedCall = {
   highest_hours_so_far: (number | null)[];
   // Missing from the first calls.
   hourly_so_far_mw?: (number[] | null)[];
+  hours_of_today_estimated: number;
 };
 
 // Two months of evenings to step through. The whole log would outgrow the rest of the page.
@@ -72,4 +75,5 @@ const trim = (call: LoggedCall): LiveCall => ({
   later: call.later_mw && rangeOf(call.later_mw),
   peaksSoFar: call.peaks_so_far_mw.map((peak) => peak && gigawatts(peak)),
   highestSoFar: call.highest_hours_so_far,
+  estimated: call.hours_of_today_estimated,
 });

@@ -102,7 +102,7 @@ The build reads `ledger/calls.jsonl` and keeps the last 62 calls for the page. W
 | Its words follow the clock in Texas: tomorrow, today, "Out of date" once its hours are over                 | `live.test.ts`, `live.spec.ts` |
 | At 10 PM without a call for the next day, the page says "No call" and shows no advice                       | `live.test.ts`, `live.spec.ts` |
 | A log that doesn't load is said, and a replayed evening never passes for a live one                         | `live.spec.ts`                 |
-| A past day without logged hours is a dot at its highest hour, never a made-up line                          | `live.test.ts`                 |
+| A past day's line stops at its last measured hour. Without logged hours it is a dot at its highest hour     | `live.test.ts`                 |
 | Live calls are never counted into the backtest, and missed evenings are counted                             | `live.spec.ts`                 |
 | Without JavaScript the page stays a replayed evening, because plain HTML can't know that a call has expired | A person                       |
 

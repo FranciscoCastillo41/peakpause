@@ -75,14 +75,23 @@ test('the first day of a month starts without a high to beat', () => {
   expect(opened?.month.days.every(({ peak }) => peak === null)).toBe(true);
 });
 
-test('past days have their hours once the log does, and never the hours still to come', () => {
+test('past days have their measured hours once the log does', () => {
   const { calls } = readLog(liveLog([4, 5], { hourly: true }));
   const drawn = (date: string) =>
     openLive(calls, date)?.month.days.flatMap(({ dayOfMonth, hours }) =>
       hours ? [[dayOfMonth, hours.length]] : [],
     );
-  expect(drawn('2027-01-05')).toEqual([1, 2, 3, 4].map((day) => [day, 24]));
-  expect(drawn('2027-01-04')).toEqual([1, 2, 3].map((day) => [day, 24]));
+  expect(drawn('2027-01-05')).toEqual([
+    [1, 24],
+    [2, 24],
+    [3, 24],
+    [4, 18],
+  ]);
+  expect(drawn('2027-01-04')).toEqual([
+    [1, 24],
+    [2, 24],
+    [3, 18],
+  ]);
 });
 
 test('calls logged without past hours still open', () => {
