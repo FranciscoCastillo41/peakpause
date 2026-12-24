@@ -1,0 +1,27 @@
+{
+  "oncor-rates": {
+    "title": "Oncor's rate sheets from October 4, 2026",
+    "url": "https://interchange.puc.texas.gov/Documents/59249_105_1676040.PDF",
+    "sha256": "d720de53533d2774f2b238604c06c445c1a4c788c6ae938ec967ac5cfaaed7ae"
+  },
+  "oncor-rules": {
+    "title": "Oncor's tariff approved in 2023, pages 1 to 98",
+    "url": "https://interchange.puc.texas.gov/Documents/54817_28_1322201.PDF",
+    "sha256": "cba4381815fcc2fa3ad3620fcdcae0c4fc13bbb2c3633df8ff1973c7aaf6d1fc"
+  },
+  "centerpoint-rules": {
+    "title": "CenterPoint's rules for sites above 10 kVA, from 2025",
+    "url": "https://interchange.puc.texas.gov/Documents/58855_12_1583481.PDF",
+    "sha256": "e66933fd37f77f23645fdd4e8fb703c2b2fb4a0d5ecdc7b5e3d36893d93d7d64"
+  },
+  "twelve-month-order": {
+    "title": "The state's order on the 12-month rule, pages 100 to 199",
+    "url": "https://interchange.puc.texas.gov/Documents/58000_89_1711276.PDF",
+    "sha256": "6ce918452ff5f46ab1104e4135a829600db06176649c48732406f046c2ee337c"
+  },
+  "tnmp-rates": {
+    "title": "Texas-New Mexico Power's rate sheet from September 1, 2024",
+    "url": "https://interchange.puc.texas.gov/Documents/56677_12_1412688.PDF",
+    "sha256": "352d512a5d42bffef6fe184db71aeafe174dfd1e669ab9c15729c86c006e81f3"
+  }
+}
