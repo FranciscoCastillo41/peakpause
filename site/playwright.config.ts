@@ -5,7 +5,11 @@ export default defineConfig({
   forbidOnly: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173' },
-  webServer: { command: 'vite preview --strictPort', url: 'http://localhost:4173/' },
+  webServer: {
+    // Built without the real log, which grows every evening and would change what the page opens on.
+    command: 'node build.ts /dev/null && vite preview --strictPort',
+    url: 'http://localhost:4173/',
+  },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

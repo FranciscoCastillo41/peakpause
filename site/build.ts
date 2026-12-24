@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
-const logFile = '../ledger/calls.jsonl';
+const logFile = process.argv[2] ?? '../ledger/calls.jsonl';
 const page = 'dist/index.html';
 const policy = [
   "default-src 'none'",
