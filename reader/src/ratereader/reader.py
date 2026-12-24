@@ -90,7 +90,7 @@ def _prompt(question: str, lines: list[Line]) -> str:
             shown.append(f"--- page {line.page} ---")
         if line.columns and not (above and above.columns):
             shown.extend(f"[{column.number}] = {column.heading}" for column in line.columns)
-        shown.append(f"L{number}| {number_cells(line.text, line.columns) if line.columns else line.text}")
+        shown.append(f"{number}| {number_cells(line.text, line.columns) if line.columns else line.text}")
         above = line
     return "\n".join([*shown, "", INSTRUCTIONS, "", f"Question: {question}"])
 

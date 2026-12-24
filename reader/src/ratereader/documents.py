@@ -40,7 +40,9 @@ def load_documents() -> dict[str, Document]:
 
 def fetch(document: Document) -> None:
     if not document.path.exists():
-        with urllib.request.urlopen(document.url, timeout=120) as response:  # noqa: S310
+        # The commission's site turns away clients that don't say who they are.
+        request = urllib.request.Request(document.url, headers={"User-Agent": "ratereader"})  # noqa: S310
+        with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
             content = response.read(MAX_BYTES)
         _verify(document, content)
         DOWNLOADS.mkdir(exist_ok=True)

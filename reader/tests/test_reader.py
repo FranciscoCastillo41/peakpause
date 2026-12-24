@@ -101,10 +101,10 @@ def test_the_model_sees_numbered_lines_pages_and_columns() -> None:
         return {"found": False}
 
     ask(model)
-    assert "--- page 1 ---\nL1| Transmission Charge\n[1] = Secondary Service" in prompts[0]
-    assert "L2| Oct. 4, 2026  [1] 6.536625  [2] 6.260839" in prompts[0]
-    assert "L5| The access rate is $26.870832 per kW." in prompts[0]
-    assert "--- page 2 ---\nL7| The charge starts" in prompts[0]
+    assert "--- page 1 ---\n1| Transmission Charge\n[1] = Secondary Service" in prompts[0]
+    assert "2| Oct. 4, 2026  [1] 6.536625  [2] 6.260839" in prompts[0]
+    assert "5| The access rate is $26.870832 per kW." in prompts[0]
+    assert "--- page 2 ---\n7| The charge starts" in prompts[0]
 
 
 def test_the_model_can_only_point_at_lines_it_was_shown() -> None:
