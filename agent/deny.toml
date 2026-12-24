@@ -1,0 +1,17 @@
+[graph]
+targets = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0"]
+
+[bans]
+wildcards = "deny"
+# A TLS stack or an async runtime would be most of the program. curl and signals do the job.
+deny = ["openssl-sys", "ring", "rustls", "tokio"]
+
+[sources]
+unknown-git = "deny"
+unknown-registry = "deny"

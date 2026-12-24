@@ -1,0 +1,80 @@
+[package]
+name = "peakpause-agent"
+version = "0.1.0"
+description = "Runs a job, and stops it for the hours of the evening call."
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+repository = "https://github.com/FranciscoCastillo41/peakpause"
+readme = "README.md"
+keywords = ["ercot", "demand-response", "supervisor"]
+categories = ["command-line-utilities"]
+publish = false
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "serde"] }
+nix = { version = "0.31", features = ["signal"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+signal-hook = "0.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+macmon = { version = "0.12", default-features = false }
+
+[dev-dependencies]
+allocation-counter = "0.8"
+tempfile = "3.27"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+overflow-checks = true
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+cargo = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# From Microsoft's Rust guidelines.
+allow_attributes_without_reason = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+empty_drop = "warn"
+if_then_some_else_none = "warn"
+map_err_ignore = "warn"
+redundant_type_annotations = "warn"
+renamed_function_params = "warn"
+semicolon_outside_block = "warn"
+unneeded_field_pattern = "warn"
+unused_result_ok = "warn"
+# No panics, silent number changes or forgotten output.
+allow_attributes = "warn"
+arithmetic_side_effects = "warn"
+as_conversions = "warn"
+dbg_macro = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+mem_forget = "warn"
+panic = "warn"
+print_stdout = "warn"
+string_slice = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+unwrap_used = "warn"
+# Two crates we don't control can pull different versions of a third.
+multiple_crate_versions = "allow"
+# Errors are explained once, in the README, for the one program that uses this library.
+missing_errors_doc = "allow"
