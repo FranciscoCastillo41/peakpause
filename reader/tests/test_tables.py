@@ -1,4 +1,6 @@
-from ratereader.tables import Column, heading_over, number_cells, table_columns
+import pytest
+
+from ratereader.tables import Column, answers_another_question, heading_over, number_cells, table_columns
 
 PAGE = """\
 Transmission Charge
@@ -78,3 +80,30 @@ May 1, 2026    0.021669    6.207957    5.801711    4.606104    6.260839""".split
 
 def test_a_year_right_after_the_day_is_not_a_cell() -> None:
     assert len(table_columns(["Oct. 4,2026  0.021669  0.013382  6.536625  6.260839"])[0]) == 4
+
+
+ASKED = "What is the charge from October 4, 2026, in dollars per 4CP kW?"
+
+
+@pytest.mark.parametrize(
+    ("row", "heading"),
+    [
+        ("August 1, 2026  6.050798", "Secondary ($/4CP kW)"),
+        ("Oct. 4, 2026  4.606104", "Secondary ($/NCP kW)"),
+    ],
+)
+def test_notices_another_date_or_unit(row: str, heading: str) -> None:
+    assert answers_another_question(ASKED, row, heading)
+
+
+@pytest.mark.parametrize(
+    ("row", "heading"),
+    [
+        ("Oct. 4,2026  6.536625", "Secondary ($/4 CP kW)"),
+        ("Oct. 4, 2026  6.207957", "Primary ($MCP JW)"),
+        ("Transmission Service  6.260839", "($/4CP kW)"),
+    ],
+    ids=["the same", "a unit the scan garbled", "a row without a date"],
+)
+def test_lets_the_rest_through(row: str, heading: str) -> None:
+    assert not answers_another_question(ASKED, row, heading)

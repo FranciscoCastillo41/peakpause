@@ -46,7 +46,7 @@ def holds(quote: str, kind: Kind, value: Value) -> bool:
         case "months":
             return isinstance(value, list) and set(value) == _months(quote)
         case "date":
-            return value in _dates(quote)
+            return value in dates(quote)
         case "yes_no":
             return True
 
@@ -65,7 +65,7 @@ def _months(text: str) -> set[str]:
     return {month for month in MONTHS if month in squash(text)}
 
 
-def _dates(text: str) -> set[str]:
+def dates(text: str) -> set[str]:
     written = re.findall(r"([A-Z][a-z]{2})[a-z]*\.?(\d{1,2}),(\d{4})", squash(text))
     numbered = re.findall(r"(\d{2})/(\d{2})/(\d{2})\b", text)
     parts = [

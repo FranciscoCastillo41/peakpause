@@ -106,3 +106,8 @@ def test_the_model_can_only_point_at_lines_it_was_shown() -> None:
 
     ask(model)
     assert schemas[0]["anyOf"][0]["properties"]["last_line"]["maximum"] == 7
+
+
+def test_a_number_from_another_dates_row_is_thrown_away() -> None:
+    reading = read("What is the charge from August 1, 2026?", "number", PAGES, pointing_at(2, 2, 6.260839))
+    assert reading == Reading(None, "took 6.260839 from the wrong row or column")

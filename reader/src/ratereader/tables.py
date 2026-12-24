@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
 
-from ratereader.answers import COMMA_FOR_POINT, numbers
+from ratereader.answers import COMMA_FOR_POINT, dates, numbers
 
 FEWEST_COLUMNS = 4
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
@@ -54,10 +54,23 @@ def heading_over(value: float, row: str, columns: tuple[Column, ...]) -> str | N
     return columns[cells.index([value])].heading
 
 
+def answers_another_question(question: str, row: str, heading: str) -> bool:
+    """Whether a table's row is for another date, or its column for another unit, than the question names."""
+    asked, given = dates(question), dates(row)
+    if asked and given and not asked & given:
+        return True
+    asked, given = _units(question), _units(heading)
+    return bool(asked and given and not asked & given)
+
+
 def number_cells(row: str, columns: tuple[Column, ...]) -> str:
     """Writes the column's number in front of each cell of a row."""
     remaining = iter(columns)
     return CELL.sub(lambda cell: f"[{next(remaining).number}] {cell.group()}", row)
+
+
+def _units(text: str) -> set[str]:
+    return set(re.findall(r"\b(?:12cp|4cp|ncp|kwh)\b", re.sub(r"(\d) +cp", r"\1cp", text.lower())))
 
 
 def _columns(above: Sequence[str], centres: list[float]) -> list[Column]:

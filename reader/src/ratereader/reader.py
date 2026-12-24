@@ -5,7 +5,7 @@ from typing import Any
 from ratereader.answers import VALUE_SCHEMAS, Answer, Kind, Value, holds
 from ratereader.documents import Line
 from ratereader.search import best_lines
-from ratereader.tables import heading_over, number_cells
+from ratereader.tables import answers_another_question, heading_over, number_cells
 
 LONGEST_QUOTE_LINES = 4
 NEARBY_LINES = 3
@@ -40,7 +40,10 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
     if not proof:
         return Reading(None, f"pointed at lines without {value}")
     quote = "\n".join(line.text for line in proof)
-    return Reading(Answer(value, proof[0].page, quote, _heading(value, proof)))
+    heading = _heading(value, proof)
+    if heading and answers_another_question(question, quote, heading):
+        return Reading(None, f"took {value} from the wrong row or column")
+    return Reading(Answer(value, proof[0].page, quote, heading))
 
 
 def _proof(lines: list[Line], pointed_at: range, kind: Kind, value: Value) -> list[Line] | None:

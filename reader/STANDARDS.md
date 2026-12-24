@@ -12,6 +12,7 @@ Someone may move work or money because of what the reader says, so it has to sho
 | A number, date or list of months that isn't in the quoted lines is thrown away | `test_reader.py`, `test_answers.py` |
 | Quotes are at most 4 lines, from one page | `test_reader.py` |
 | A number from a table comes with its column heading, worked out from positions on the page. If the column is unclear, there is no heading | `test_tables.py` |
+| A number from a table row for another date, or a column for another unit, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
 | A document that changed since its questions were written is refused | `test_documents.py` |
 | The model never does math and never makes the call | A person |
 
