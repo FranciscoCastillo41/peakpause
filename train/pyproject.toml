@@ -1,10 +1,11 @@
 [project]
 name = "peakpause-train"
 version = "0.1.0"
-description = "A small training job that can stop at any step and end up with the same weights."
+description = "A small training job that can stop at any step and continue from there."
 requires-python = ">=3.13,<3.14"
 license = "Apache-2.0"
-dependencies = ["numpy>=2.3", "torch>=2.16,<3"]
+# 2.15 and 2.16 crash on the GPU of a Mac with macOS 14.
+dependencies = ["numpy>=2.3", "torch>=2.14.1,<2.15"]
 
 [project.scripts]
 peakpause-train = "peakpause_train.cli:main"
