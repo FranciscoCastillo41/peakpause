@@ -8,6 +8,7 @@
 
 # What the code can't tell you
 
+- Reasons for the main choices are in `docs/decisions.md`, open problems in `docs/known-gaps.md`. Update them in the same change, and delete a gap's row once it is fixed.
 - Call times assume the evening before. A change that lets a call use anything published later makes the public record worthless, even if every score improves.
 - `reports/backtest.json` and any number in the README come from `peakcall backtest`. Never type one by hand.
 - Peak forecasting settings were chosen while looking at the 2023 to 2026 backtest. Only live calls count as an unseen test, so say "backtest" whenever you quote it.

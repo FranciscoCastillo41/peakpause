@@ -72,6 +72,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `infra/` | The evening job on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
 | `reports/` | The backtest, as written by `peakcall backtest` |
+| `docs/` | [Why it is built this way](docs/decisions.md) and [what is still missing](docs/known-gaps.md) |
 
 ## Data
 
