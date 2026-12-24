@@ -2,6 +2,7 @@
 
 - The forecast: `bash scripts/check.sh`
 - The public page: `cd site && pnpm install && pnpm check`, rules in `site/STANDARDS.md`
+- The agent and the job it pauses: `bash agent/check.sh` and `bash train/check.sh`, rules in `agent/STANDARDS.md`
 - One test file: `cd forecast && uv run pytest tests/test_policy.py`
 - Real data, about a minute the first time: `cd forecast && uv run peakcall fetch`
 

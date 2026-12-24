@@ -67,6 +67,8 @@ cd ../site && pnpm install && pnpm dev   # the page
 |---|---|
 | `forecast/` | The model, the simulation, the call and its log (Python) |
 | `site/` | The page (TypeScript, React) and [its standards](site/STANDARDS.md) |
+| `agent/` | [The program](agent/README.md) that pauses a job for the call (Rust) |
+| `train/` | The training job it pauses (Python, PyTorch) |
 | `infra/` | The evening job on Azure (Bicep) |
 | `reports/` | The backtest, as written by `peakcall backtest` |
 
@@ -74,7 +76,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 
 Demand data comes from the public reports of ERCOT, the Texas grid operator. This project isn't affiliated with or endorsed by ERCOT. ERCOT's past forecasts come from the [U.S. Energy Information Administration](https://www.eia.gov/electricity/gridmonitor/). Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0.
 
-Advice only. Nothing here controls equipment at any site.
+The calls are advice. The only thing this project switches off is a job you start yourself through [the agent](agent/README.md).
 
 ## License
 

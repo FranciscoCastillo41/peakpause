@@ -1,0 +1,14 @@
+too-many-lines-threshold = 40
+too-many-arguments-threshold = 4
+cognitive-complexity-threshold = 10
+allow-unwrap-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+disallowed-methods = [
+  { path = "std::thread::sleep", reason = "wait on the Bell, which a signal can interrupt" },
+  { path = "std::process::Child::wait", reason = "blocks the loop, use try_wait" },
+  { path = "std::process::Command::output", reason = "blocks the loop and has no size limit" },
+  { path = "std::process::Command::status", reason = "blocks the loop" },
+  { path = "std::fs::read", reason = "has no size limit" },
+  { path = "std::fs::read_to_string", reason = "has no size limit" },
+]
