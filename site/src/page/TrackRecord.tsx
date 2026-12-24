@@ -38,7 +38,9 @@ export function TrackRecord({ history, live, site, onSite, onOpen }: Props) {
   return (
     <div className={css.record}>
       <div className={css.top}>
-        <Badge>Backtest</Badge>
+        <div className={css.label}>
+          <Badge>Backtest</Badge>
+        </div>
         <Headline
           then={`Worth ${yearly} a\u00a0year, for ${Math.round(ours.hoursAYear)} hours off.`}
         >

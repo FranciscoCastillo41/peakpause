@@ -9,7 +9,7 @@ A rule here is either enforced by a check or listed under [What a person checks]
 - **React and TypeScript, turned into plain HTML at build time.** The first evening is complete without JavaScript. JavaScript adds the other evenings.
 - **The browser only loads our own files.** `peakcall backtest` writes one file for the record and one per month of hours, and `src/data/load.ts` is the only place that may fetch. The page's security policy blocks every other host, so a visitor is never tracked and an outage elsewhere can't break the page.
 - **No component library, CSS framework, state library or chart library.** Two screens don't need them. A new runtime dependency needs its size and reason in the pull request.
-- **One screen on a laptop, one column on a phone.** Styles change at 48rem and 64rem, and everything works from 320 pixels.
+- **One screen on a laptop, one column on a phone.** Styles change at 48rem and 64rem, and everything works from 320 pixels. On a phone the bar, its icons and the page share the same left and right edge, and About closes the page because the bar has no room for it.
 
 ## The idea
 

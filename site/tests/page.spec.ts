@@ -43,10 +43,40 @@ for (const view of views) {
     expect(widths).toEqual([0, 0]);
   });
 
+  test(`${view}: the top bar and the page share their edges on every phone`, async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name !== 'phone');
+    await open(page, view);
+    for (const width of [320, 360, 375, 393, 440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const { edges, narrowest } = await page.evaluate(() => {
+        const box = (part: Element | undefined) => part?.getBoundingClientRect();
+        const marks = [...document.querySelectorAll('header svg > :first-child')].filter(
+          (mark) => mark.getBoundingClientRect().width,
+        );
+        const arrows = [...document.querySelectorAll('main [class*="steps"] svg > *')];
+        const controls = [...document.querySelectorAll('header button')]
+          .map((control) => control.getBoundingClientRect().width)
+          .filter(Boolean);
+        return {
+          edges: [
+            box(marks[0])?.left,
+            innerWidth - (box(marks.at(-1))?.right ?? 0),
+            ...arrows.slice(-1).map((arrow) => innerWidth - arrow.getBoundingClientRect().right),
+          ],
+          narrowest: Math.min(...controls),
+        };
+      });
+      for (const edge of edges) expect(Math.abs((edge ?? 0) - 20)).toBeLessThan(2);
+      expect(narrowest).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test(`${view}: every control is big enough to hit`, async ({ page }, { project }) => {
     await open(page, view);
     const minimum = project.name === 'phone' ? 44 : 24;
-    const small = await page.locator('button, input').evaluateAll(
+    const small = await page.locator('button:visible, input:visible').evaluateAll(
       (controls, least) =>
         controls
           .filter((control) => {
@@ -65,7 +95,7 @@ for (const view of views) {
       await page.keyboard.press('2');
       await expect(headline(page)).toContainText('monthly peaks');
     }
-    const controls = await page.locator('button:enabled, input').count();
+    const controls = await page.locator('button:enabled:visible, input:visible').count();
     const reached = new Set<string>();
     for (let index = 0; index < controls; index += 1) {
       await page.keyboard.press('Tab');

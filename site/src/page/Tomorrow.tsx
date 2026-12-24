@@ -85,12 +85,14 @@ function When({ evening, standing, onStep }: Props & { standing: Standing }) {
     <div className={css.when}>
       <Badge strong={warning !== undefined}>{warning ?? (ending ? 'Backtest' : 'Live')}</Badge>
       <span className={css.evening}>Evening of {eveningBefore(day.date)}</span>
-      <IconButton label="Evening before" disabled={isFirst} onPress={() => onStep(-1)}>
-        <path d="M10 3.5L5.5 8l4.5 4.5" />
-      </IconButton>
-      <IconButton label="Next evening" disabled={isLast} onPress={() => onStep(1)}>
-        <path d="M6 3.5L10.5 8L6 12.5" />
-      </IconButton>
+      <span className={css.steps}>
+        <IconButton label="Evening before" disabled={isFirst} onPress={() => onStep(-1)}>
+          <path d="M10 3.5L5.5 8l4.5 4.5" />
+        </IconButton>
+        <IconButton label="Next evening" disabled={isLast} onPress={() => onStep(1)}>
+          <path d="M6 3.5L10.5 8L6 12.5" />
+        </IconButton>
+      </span>
     </div>
   );
 }

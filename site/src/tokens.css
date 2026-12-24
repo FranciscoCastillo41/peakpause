@@ -48,7 +48,6 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-9: 2.25rem;
-  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
@@ -98,6 +97,7 @@
     --text-display: 2.25rem;
     --chart: 19rem;
     --bar: 3rem;
+    --gutter: 1.25rem;
     --axis: 1.625rem;
   }
 }
