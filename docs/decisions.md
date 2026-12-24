@@ -27,3 +27,11 @@ What we chose and why. A decision that changes is edited here in the same pull r
 
 - **Fixed rules, no AI.** It stops someone's work without asking, so it has to be predictable ([agent](../agent/README.md)).
 - **No call means keep running, and a job that won't stop is killed when the window opens.** The first avoids stopping work on a guess. The second is there because one job still running in the window can lose the month's saving ([agent standards](../agent/STANDARDS.md#promises)).
+
+## The rate reader
+
+- **The model points at lines, and code copies them.** Asked to repeat a line, a small model changed some of its words. A line number can't be misquoted ([`reader.py`](../reader/src/ratereader/reader.py)).
+- **Code works out which column a number is in.** Asked to count columns, the model picked the right row and the wrong rate. Positions on the page settle it ([`tables.py`](../reader/src/ratereader/tables.py)).
+- **Word search instead of a second model.** Rate documents use the same few terms throughout, so matching words finds the passages, and there is nothing more to install ([`search.py`](../reader/src/ratereader/search.py)).
+- **An open model on your own machine.** A contract is private, so the reader has to work without sending it anywhere.
+- **The questions came before the reader, and 20 stay sealed until the end.** Otherwise the score would only show how well it was tuned ([reader standards](../reader/STANDARDS.md#the-exam)).

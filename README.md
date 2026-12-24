@@ -69,6 +69,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `site/` | The page (TypeScript, React) and [its standards](site/STANDARDS.md) |
 | `agent/` | [The program](agent/README.md) that pauses a job for the call (Rust) |
 | `train/` | The training job it pauses (Python, PyTorch) |
+| `reader/` | [A reader](reader/README.md) that finds rates and rules in a power company's documents and shows the line. Not connected to the call (Python) |
 | `infra/` | The evening job on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
 | `reports/` | The backtest, as written by `peakcall backtest` |
