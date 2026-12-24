@@ -2,7 +2,7 @@ import { hoursOn, type MonthHours } from '../data/hours.ts';
 import type { CallDay, RaceDay } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
 import { useDrag } from '../ui/useDrag.ts';
-import { monthName, shortDay } from '../ui/words.ts';
+import { monthDay, monthName, shortDay } from '../ui/words.ts';
 import css from './Race.module.css';
 import { RaceChart } from './RaceChart.tsx';
 import type { RaceMonth } from './evenings.ts';
@@ -49,7 +49,7 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
           )}
         </div>
       </figcaption>
-      <div>
+      <div className={css.body}>
         <div className={css.plot} {...drag}>
           <RaceChart key={key} {...race} playing={playing} />
           <input
@@ -64,6 +64,7 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
           />
         </div>
         <Dates days={days} chosen={day} />
+        <p className={css.rest}>{nameRest(race)}</p>
       </div>
     </figure>
   );
@@ -87,6 +88,15 @@ function Dates({ days, chosen }: { days: RaceDay[]; chosen: RaceDay }) {
       ))}
     </svg>
   );
+}
+
+function nameRest({ month: { days }, day, hours, revealed }: Known & Pick<Props, 'month'>) {
+  const { ahead, later } = hoursOn(hours, day.date);
+  const first = days[day.dayOfMonth - 1 + ahead.length];
+  if (!first || !later || revealed) return '';
+  const more = days.length - first.dayOfMonth;
+  const last = more ? ` ${more > 1 ? 'to' : 'and'} ${days.length}` : '';
+  return `Likely high for ${monthDay(first.date)}${last}`;
 }
 
 type Known = Pick<Props, 'day' | 'hours' | 'revealed'>;

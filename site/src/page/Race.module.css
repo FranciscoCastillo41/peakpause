@@ -30,6 +30,20 @@
   min-width: var(--replay);
 }
 
+.body {
+  position: relative;
+  margin-left: var(--axis);
+  padding-top: var(--space-6);
+}
+
+.rest {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
 .plot {
   position: relative;
   cursor: pointer;
@@ -87,6 +101,11 @@
     flex-basis: 100%;
     order: 1;
     margin: 0 0 var(--space-2);
+  }
+
+  .rest {
+    position: static;
+    text-align: right;
   }
 
   .minor {

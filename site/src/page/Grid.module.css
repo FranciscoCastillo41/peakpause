@@ -9,3 +9,7 @@
   dominant-baseline: central;
   transform: translateX(calc(-1 * var(--axis)));
 }
+
+.grid .line {
+  fill: var(--ink);
+}

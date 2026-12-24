@@ -3,15 +3,14 @@ import css from './RaceDays.module.css';
 import type { RaceFrame } from './raceFrame.ts';
 import { scaleBetween, share, type Scale } from './scale.ts';
 
-// One mark for every day: a tick for the demand, in a bar as tall as what isn't known yet.
+// One mark for every day: a dot for the demand, in a bar as tall as what isn't known yet.
 export const RaceDays = memo(function RaceDays({ frame }: { frame: RaceFrame }) {
   const y = scaleBetween(frame.low, frame.high);
   const { days, line, settled } = frame;
   const top = Math.min(1, Math.max(0, y(line)));
   const highs = highsAfter(frame);
   const x = (index: number) => (index / days.length) * 100;
-  const tick = (index: number, value: number) =>
-    `M${x(index + 0.26)} ${y(value) * 100}H${x(index + 0.74)}`;
+  const dot = (index: number, value: number) => `M${x(index + 0.5)} ${y(value) * 100}h0`;
   const whole = Math.floor(settled);
   const coming = days.slice(whole, Math.ceil(frame.restFrom));
   const past = days.slice(0, whole).map(([, peak], index) => ({
@@ -19,32 +18,28 @@ export const RaceDays = memo(function RaceDays({ frame }: { frame: RaceFrame }) 
     peak,
     isHigh: peak >= (highs[index] ?? 0) && peak > (highs[index - 1] ?? 0),
   }));
-  const ticks = (wanted: boolean) =>
+  const dots = (wanted: boolean) =>
     past
       .filter(({ isHigh }) => isHigh === wanted)
-      .map(({ index, peak }) => tick(index, peak))
+      .map(({ index, peak }) => dot(index, peak))
       .join('');
-  const short = past
-    .map(
-      ({ index, peak }) => `M${x(index + 0.5)} ${y(highs[index] ?? peak) * 100}V${y(peak) * 100}`,
-    )
-    .join('');
+  const climb = highLine(highs, settled, x, (value) => y(value) * 100);
   return (
     <>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={css.lines}>
-        <path className={css.short} d={short} />
-        <path className={css.high} d={highLine(highs, settled, x, (value) => y(value) * 100)} />
+        {climb && <path className={css.climbed} d={`${climb}V100H0Z`} />}
+        <path className={css.high} d={climb} />
       </svg>
       <Bars frame={frame} y={y} />
       <svg height={share(top)} className={css.above}>
         <Bars frame={frame} y={(value) => y(value) / (top || 1)} />
       </svg>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={css.lines}>
-        <path className={css.missed} d={ticks(false)} />
-        <path className={css.beat} d={ticks(true)} />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`${css.lines} ${css.dots}`}>
+        <path className={css.missed} d={dots(false)} />
+        <path className={css.beat} d={dots(true)} />
         <path
           className={css.middle}
-          d={coming.map(([, middle], at) => tick(whole + at, middle)).join('')}
+          d={coming.map(([, middle], at) => dot(whole + at, middle)).join('')}
         />
       </svg>
     </>
@@ -60,10 +55,11 @@ function highLine(highs: number[], settled: number, x: Scale, y: Scale) {
   const whole = Math.floor(settled);
   const steps = highs
     .slice(0, whole)
-    .map((high, index) => `${index ? 'H' : 'M'}${x(index + 0.5)}${index ? 'V' : ' '}${y(high)}`);
+    .map((high, index) => (index ? `H${x(index + 0.5)}V${y(high)}` : `M0 ${y(high)}`));
   const [from, to] = [highs[whole - 1], highs[whole]];
   if (from !== undefined && to !== undefined && settled > whole)
     steps.push(`H${x(settled - 0.5)}V${y(from + (to - from) * (settled - whole))}`);
+  if (whole) steps.push(`H${x(settled)}`);
   return steps.join('');
 }
 
@@ -78,7 +74,7 @@ function Bars({ frame, y }: BarsProps) {
       {days.slice(from, Math.ceil(restFrom)).map(([low, , high], at) => {
         const index = from + at;
         const near = Math.max(0, 1 - Math.abs(index - tomorrow));
-        const width = 0.26 + near * 0.22;
+        const width = 0.34 + near * 0.2;
         return (
           <rect
             key={index}
@@ -88,7 +84,7 @@ function Bars({ frame, y }: BarsProps) {
             width={share(width * slot)}
             y={share(y(high))}
             height={share(Math.max(0, y(low) - y(high)))}
-            rx="3"
+            rx="4"
           />
         );
       })}
@@ -99,7 +95,7 @@ function Bars({ frame, y }: BarsProps) {
           width={share(Math.max(0, days.length - restFrom - 0.52) * slot)}
           y={share(y(rest[2]))}
           height={share(y(rest[0]) - y(rest[2]))}
-          rx="3"
+          rx="6"
         />
       )}
     </>
