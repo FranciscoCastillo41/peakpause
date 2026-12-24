@@ -1,10 +1,10 @@
 {
  "model": "qwen3.5-4b",
  "counts": {
-  "right": 26,
-  "wrong": 3,
-  "other line": 9,
-  "missed": 2
+  "right": 34,
+  "missed": 4,
+  "wrong": 1,
+  "other line": 1
  },
  "results": [
   {
@@ -24,19 +24,19 @@
    "answer": {
     "value": 6.536625,
     "page": 8,
-    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "quote": "Effective Date  ($/kwh)  (GA<Wh)  ($/NCP kW)  ($/4CP kW)  ($/1<Wh)  ($/NCP IW)  ($MCP JW)  (SMC PkW)  ($/4C P kW>\nOct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
     "heading": "Secondary Service >10 kW ($/4CP kW)"
    },
    "thrown_away": null
   },
   {
    "id": "open-03",
-   "outcome": "wrong",
+   "outcome": "right",
    "answer": {
-    "value": 6.536625,
+    "value": 6.207957,
     "page": 8,
     "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
-    "heading": "Secondary Service >10 kW ($/4CP kW)"
+    "heading": "Primary Service Line ($MCP JW)"
    },
    "thrown_away": null
   },
@@ -64,14 +64,9 @@
   },
   {
    "id": "open-06",
-   "outcome": "wrong",
-   "answer": {
-    "value": 6.536625,
-    "page": 8,
-    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
-    "heading": "Secondary Service >10 kW ($/4CP kW)"
-   },
-   "thrown_away": null
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it took 6.536625 from a row or column for another date or unit"
   },
   {
    "id": "open-07",
@@ -86,22 +81,17 @@
   },
   {
    "id": "open-08",
-   "outcome": "other line",
-   "answer": {
-    "value": "2026-10-04",
-    "page": 6,
-    "quote": "Effective Date:  October 4,2026  Revision: Fifty-three",
-    "heading": null
-   },
-   "thrown_away": null
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "it pointed at lines without 2026-10-04"
   },
   {
    "id": "open-09",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": true,
     "page": 2,
-    "quote": "correspondence  and,  therefore,  will implement  the  rates  Oncor  requested  in this  case  on  a",
+    "quote": "correspondence  and,  therefore,  will implement  the  rates  Oncor  requested  in this  case  on  a\ntemporary  basis  on  October  4,2026,  pursuant  to the  provisions  of  PURA  \u00a7  36.216(i)  and  as",
     "heading": null
    },
    "thrown_away": null
@@ -153,7 +143,7 @@
   },
   {
    "id": "open-15",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": [
      "June",
@@ -161,8 +151,8 @@
      "August",
      "September"
     ],
-    "page": 75,
-    "quote": "Customer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute\npeak demand forthe  months of June, July, August and  September of the  previous calendar year.",
+    "page": 82,
+    "quote": "The 4CP kW applicable under the Monthly Rate section shall  be the average of the Retail\nCustomer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute\npeak demand forthe  months of June, July, August and  September of the  previous calendar year.",
     "heading": null
    },
    "thrown_away": null
@@ -171,7 +161,7 @@
    "id": "open-16",
    "outcome": "missed",
    "answer": null,
-   "thrown_away": "pointed at lines without 109"
+   "thrown_away": "it pointed at lines without 140"
   },
   {
    "id": "open-17",
@@ -201,31 +191,31 @@
    "answer": {
     "value": 80,
     "page": 83,
-    "quote": "NCP kW for the current billing  month  or 80% of the  highest monthly 15-minute  NCP  kW established\nin the 11  months preceding the current billing month  (80%  ratchet).",
+    "quote": "The Billing kW applicable to the Distribution  System Charge shall be the  higher of the 15-minute\nNCP kW for the current billing  month  or 80% of the  highest monthly 15-minute  NCP  kW established\nin the 11  months preceding the current billing month  (80%  ratchet).",
     "heading": null
    },
    "thrown_away": null
   },
   {
    "id": "open-20",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": [
      "January"
     ],
-    "page": 75,
-    "quote": "The Retail Customer's average 4CP demand will  be updated effective on January 1  of each",
+    "page": 79,
+    "quote": "The Retail Customer's average 4CP demand will  be  updated effective on January 1  of each",
     "heading": null
    },
    "thrown_away": null
   },
   {
    "id": "open-21",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": 15,
-    "page": 81,
-    "quote": "Customer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute",
+    "page": 82,
+    "quote": "The 4CP kW applicable under the Monthly Rate section shall  be the average of the Retail\nCustomer's  integrated  15-minute demands at the time of the monthly ERCOT system 15-minute\npeak demand forthe  months of June, July, August and  September of the  previous calendar year.",
     "heading": null
    },
    "thrown_away": null
@@ -236,7 +226,7 @@
    "answer": {
     "value": 334.33,
     "page": 80,
-    "quote": "Metering  Charge  $334.33  per Retail Customer",
+    "quote": "Customer Charge  $191.05  per Retail Customer\nMetering  Charge  $334.33  per Retail Customer",
     "heading": null
    },
    "thrown_away": null
@@ -254,7 +244,7 @@
   },
   {
    "id": "open-24",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": false,
     "page": 76,
@@ -334,11 +324,11 @@
   },
   {
    "id": "open-32",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": "2025-09-17",
-    "page": 4,
-    "quote": "Revision Number:  22nd  89  Effective: 09/17/25",
+    "page": 5,
+    "quote": "Revision Number:  22nd  90  Effective: 09/17/25",
     "heading": null
    },
    "thrown_away": null
@@ -364,11 +354,11 @@
    "id": "open-35",
    "outcome": "missed",
    "answer": null,
-   "thrown_away": "pointed at no single passage"
+   "thrown_away": "it pointed at lines without 2027-06-01"
   },
   {
    "id": "open-36",
-   "outcome": "other line",
+   "outcome": "right",
    "answer": {
     "value": "2027-12-01",
     "page": 9,
