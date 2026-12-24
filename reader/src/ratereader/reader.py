@@ -8,6 +8,7 @@ from ratereader.search import best_lines
 from ratereader.tables import heading_over, number_cells
 
 LONGEST_QUOTE_LINES = 4
+NEARBY_LINES = 3
 
 type Model = Callable[[str, dict[str, Any]], dict[str, Any]]
 
@@ -32,19 +33,36 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
     reply = model(_prompt(question, lines), _schema(kind, len(lines)))
     if not reply["found"]:
         return Reading(None)
-    proof = lines[reply["first_line"] - 1 : reply["last_line"]]
-    quote = "\n".join(line.text for line in proof)
-    if not 0 < len(proof) <= LONGEST_QUOTE_LINES or len({line.page for line in proof}) > 1:
+    first, last, value = reply["first_line"], reply["last_line"], reply["value"]
+    if not 1 <= first <= last <= len(lines) or last - first >= LONGEST_QUOTE_LINES:
         return Reading(None, "pointed at no single passage")
-    if not holds(quote, kind, reply["value"]):
-        return Reading(None, f"pointed at lines without {reply['value']}")
-    return Reading(Answer(reply["value"], proof[0].page, quote, _heading(reply["value"], proof)))
+    proof = _proof(lines, range(first - 1, last), kind, value)
+    if not proof:
+        return Reading(None, f"pointed at lines without {value}")
+    quote = "\n".join(line.text for line in proof)
+    return Reading(Answer(value, proof[0].page, quote, _heading(value, proof)))
+
+
+def _proof(lines: list[Line], pointed_at: range, kind: Kind, value: Value) -> list[Line] | None:
+    """The lines pointed at, or else the closest line with the value. Small models often point at a table's
+    heading instead of the row below it.
+    """
+    nearby = sorted(
+        range(max(0, pointed_at.start - NEARBY_LINES), min(len(lines), pointed_at.stop + NEARBY_LINES)),
+        key=lambda number: min(abs(number - pointed) for pointed in pointed_at),
+    )
+    page = lines[pointed_at.start].page
+    for passage in ([lines[number] for number in pointed_at], *([lines[number]] for number in nearby)):
+        on_one_page = all(line.page == page for line in passage)
+        if on_one_page and holds("\n".join(line.text for line in passage), kind, value):
+            return passage
+    return None
 
 
 def _heading(value: Value, proof: list[Line]) -> str | None:
     if not isinstance(value, float):
         return None
-    headings = (heading_over(value, line.text, line.headings) for line in proof)
+    headings = (heading_over(value, line.text, line.columns) for line in proof)
     return next(filter(None, headings), None)
 
 
@@ -54,9 +72,9 @@ def _prompt(question: str, lines: list[Line]) -> str:
     for number, line in enumerate(lines, 1):
         if above is None or line.page != above.page:
             shown.append(f"--- page {line.page} ---")
-        if line.headings and not (above and above.headings):
-            shown.extend(f"[{column}] = {heading}" for column, heading in enumerate(line.headings, 1))
-        shown.append(f"{number}| {number_cells(line.text) if line.headings else line.text}")
+        if line.columns and not (above and above.columns):
+            shown.extend(f"[{column.number}] = {column.heading}" for column in line.columns)
+        shown.append(f"{number}| {number_cells(line.text, line.columns) if line.columns else line.text}")
         above = line
     return "\n".join([*shown, "", INSTRUCTIONS, "", f"Question: {question}"])
 

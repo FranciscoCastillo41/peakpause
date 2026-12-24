@@ -1,52 +1,63 @@
-import itertools
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+
+from ratereader.answers import COMMA_FOR_POINT, numbers
 
 FEWEST_COLUMNS = 4
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
 MOST_HEADING_LINES = 7
 
-CELL = re.compile(r"\(?\d+\.\d{3,}\)?")
+CELL = re.compile(rf"\(?(?:\d+\.\d{{3,}}|{COMMA_FOR_POINT})\)?")
 _PHRASE = re.compile(r"\S+(?: \S+)*")
+
+
+@dataclass(frozen=True)
+class Column:
+    number: int
+    heading: str
 
 
 @dataclass(frozen=True)
 class _Table:
     centres: list[float]
-    headings: tuple[str, ...]
+    columns: list[Column]
 
 
-def column_headings(lines: Sequence[str]) -> list[tuple[str, ...]]:
-    """For each line of a page, the heading over each of its numbers. Empty for lines that aren't table rows.
+def table_columns(lines: Sequence[str]) -> list[tuple[Column, ...]]:
+    """For each line of a page, the column of each of its cells. Empty for lines that aren't table rows.
 
     Read off the positions on the page, because a small model asked to count columns takes the wrong one.
     """
-    headings: list[tuple[str, ...]] = []
+    columns: list[tuple[Column, ...]] = []
     table: _Table | None = None
     for number, line in enumerate(lines):
         centres = [_centre(cell) for cell in CELL.finditer(line)]
         if len(centres) < (FEWEST_CELLS if table else FEWEST_COLUMNS):
             table = None
-            headings.append(())
+            columns.append(())
             continue
-        table = table or _Table(centres, _headings(lines[:number], centres))
-        headings.append(tuple(table.headings[_nearest(centre, table.centres)] for centre in centres))
-    return headings
+        table = table or _Table(centres, _columns(lines[:number], centres))
+        columns.append(tuple(table.columns[_nearest(centre, table.centres)] for centre in centres))
+    return columns
 
 
-def heading_over(value: float, line: str, headings: tuple[str, ...]) -> str | None:
+def heading_over(value: float, row: str, columns: tuple[Column, ...]) -> str | None:
     """The heading over this number in a row, or nothing if the row has the number twice or not at all."""
-    cells = [float(cell.group().strip("()")) for cell in CELL.finditer(line)]
-    if cells.count(value) != 1 or len(cells) != len(headings):
+    cells = [numbers(cell.group()) for cell in CELL.finditer(row)]
+    if cells.count([value]) != 1 or len(cells) != len(columns):
         return None
-    return headings[cells.index(value)]
+    return columns[cells.index([value])].heading
 
 
-def number_cells(line: str) -> str:
+def number_cells(row: str, columns: tuple[Column, ...]) -> str:
     """Writes the column's number in front of each cell of a row."""
-    columns = itertools.count(1)
-    return CELL.sub(lambda cell: f"[{next(columns)}] {cell.group()}", line)
+    remaining = iter(columns)
+    return CELL.sub(lambda cell: f"[{next(remaining).number}] {cell.group()}", row)
+
+
+def _columns(above: Sequence[str], centres: list[float]) -> list[Column]:
+    return [Column(number, heading) for number, heading in enumerate(_headings(above, centres), 1)]
 
 
 def _headings(above: Sequence[str], centres: list[float]) -> tuple[str, ...]:

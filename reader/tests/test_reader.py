@@ -5,15 +5,16 @@ import pytest
 from ratereader.answers import Kind, Value
 from ratereader.documents import Line
 from ratereader.reader import LONGEST_QUOTE_LINES, Model, Reading, read
+from ratereader.tables import Column
 
-HEADINGS = ("Secondary Service ($/4CP kW)", "Transmission Service ($/4CP kW)")
+COLUMNS = (Column(1, "Secondary Service ($/4CP kW)"), Column(2, "Transmission Service ($/4CP kW)"))
 PAGES = [
     [
         Line(1, "Transmission Charge"),
-        Line(1, "Oct. 4, 2026  6.536625  6.260839", HEADINGS),
+        Line(1, "Oct. 4, 2026  6.536625  6.260839", COLUMNS),
         Line(1, "Billed on the average of June, July, August and September."),
         Line(1, "Applies above 700 kW."),
-        Line(1, "Power factor is measured at the meter."),
+        Line(1, "The access rate is $26.870832 per kW."),
         Line(1, "Bills are due in 35 days."),
     ],
     [Line(2, "The charge starts October 4, 2026.")],
@@ -40,6 +41,16 @@ def test_the_heading_shows_which_column_was_read() -> None:
     assert answer.heading == "Secondary Service ($/4CP kW)"
 
 
+def test_pointing_at_the_heading_quotes_the_row_below_it() -> None:
+    answer = ask(pointing_at(1, 1, 6.260839)).answer
+    assert answer
+    assert answer.quote == "Oct. 4, 2026  6.536625  6.260839"
+
+
+def test_a_value_on_the_next_page_is_not_the_one_pointed_at() -> None:
+    assert ask(pointing_at(6, 6, "2026-10-04"), "date").answer is None
+
+
 def test_a_whole_number_is_still_a_number() -> None:
     answer = ask(pointing_at(4, 4, 700)).answer
     assert answer
@@ -55,11 +66,10 @@ def test_not_found_gives_no_answer() -> None:
     [
         (3, 2),
         (1, LONGEST_QUOTE_LINES + 1),
-        (6, 7),
         (0, 0),
         (99, 99),
     ],
-    ids=["backwards", "too long", "across two pages", "before the first line", "after the last line"],
+    ids=["backwards", "too long", "before the first line", "after the last line"],
 )
 def test_pointing_at_no_single_passage_is_thrown_away(first: int, last: int) -> None:
     reading = ask(pointing_at(first, last, 6.260839))
@@ -68,7 +78,7 @@ def test_pointing_at_no_single_passage_is_thrown_away(first: int, last: int) -> 
 
 
 def test_a_value_its_line_does_not_have_is_thrown_away() -> None:
-    reading = ask(pointing_at(4, 4, 6.260839))
+    reading = ask(pointing_at(6, 6, 6.260839))
     assert reading.answer is None
     assert reading.thrown_away == "pointed at lines without 6.260839"
 
@@ -83,6 +93,7 @@ def test_the_model_sees_numbered_lines_pages_and_columns() -> None:
     ask(model)
     assert "--- page 1 ---\n1| Transmission Charge\n[1] = Secondary Service" in prompts[0]
     assert "2| Oct. 4, 2026  [1] 6.536625  [2] 6.260839" in prompts[0]
+    assert "5| The access rate is $26.870832 per kW." in prompts[0]
     assert "--- page 2 ---\n7| The charge starts" in prompts[0]
 
 

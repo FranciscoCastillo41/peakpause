@@ -20,6 +20,8 @@ MONTHS = (
     "November",
     "December",
 )
+# Scans turn some points into commas, such as 2,124988.
+COMMA_FOR_POINT = r"\b\d+,\d{4,}"
 VALUE_SCHEMAS: dict[Kind, dict[str, Any]] = {
     "number": {"type": "number"},
     "months": {"type": "array", "items": {"enum": list(MONTHS)}, "minItems": 1, "maxItems": 12},
@@ -40,7 +42,7 @@ def holds(quote: str, kind: Kind, value: Value) -> bool:
     """Whether the quoted words contain the value. A yes or no can't be checked this way."""
     match kind:
         case "number":
-            return value in _numbers(quote)
+            return value in numbers(quote)
         case "months":
             return isinstance(value, list) and set(value) == _months(quote)
         case "date":
@@ -54,8 +56,9 @@ def squash(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
-def _numbers(text: str) -> set[float]:
-    return {float(number.replace(",", "")) for number in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", text)}
+def numbers(text: str) -> list[float]:
+    text = re.sub(COMMA_FOR_POINT, lambda number: number.group().replace(",", "."), text)
+    return [float(number.replace(",", "")) for number in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", text)]
 
 
 def _months(text: str) -> set[str]:

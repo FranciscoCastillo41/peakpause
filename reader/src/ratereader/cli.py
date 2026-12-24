@@ -47,7 +47,7 @@ def _exam(arguments: argparse.Namespace) -> None:
     for question in load_questions(arguments.questions):
         reading = read(question.question, question.kind, pages(question.document), ask)
         outcome = grade(question, reading)
-        print(f"{question.id} {outcome}", flush=True)
+        print(question.id, outcome, reading.thrown_away or "", flush=True)
         results.append({"id": question.id, "outcome": outcome, **asdict(reading)})
     _write_report(
         ROOT / "results" / f"{arguments.questions}-{arguments.model}.json", arguments.model, results

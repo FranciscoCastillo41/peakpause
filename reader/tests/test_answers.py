@@ -8,6 +8,7 @@ from ratereader.answers import Kind, Value, holds
     [
         ("Oct. 4,2026  0.021669  6.260839", "number", 6.260839),
         ("an estimate of $1,250.50 per year", "number", 1250.5),
+        ("Transmission Service  12,71852006%", "number", 12.71852006),
         ("greater than 700 kW", "number", 700.0),
         ("June, July, August and September", "months", ["June", "July", "August", "September"]),
         ("the months ofJune and J uly", "months", ["July", "June"]),
@@ -25,6 +26,7 @@ def test_finds_the_value_as_scans_write_it(quote: str, kind: Kind, value: Value)
     [
         ("6.260839", "number", 6.26),
         ("6.260839", "number", 260839.0),
+        ("a fee of $12,718", "number", 12.718),
         ("no numbers here", "number", 0.0),
         ("June, July, August and September", "months", ["June", "July", "August"]),
         ("June and July", "months", ["June", "July", "August"]),

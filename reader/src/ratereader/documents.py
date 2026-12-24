@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from ratereader.tables import column_headings
+from ratereader.tables import Column, table_columns
 
 ROOT = Path(__file__).parents[2]
 DOWNLOADS = ROOT / "data"
@@ -18,7 +18,7 @@ MAX_BYTES = 50_000_000
 class Line:
     page: int
     text: str
-    headings: tuple[str, ...] = ()
+    columns: tuple[Column, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,6 @@ def _verify(document: Document, content: bytes) -> None:
 def _lines(page: int, layout: str) -> list[Line]:
     lines = [line for line in layout.splitlines() if line.strip()]
     return [
-        Line(page, re.sub(r" {3,}", "  ", line).strip(), headings)
-        for line, headings in zip(lines, column_headings(lines), strict=True)
+        Line(page, re.sub(r" {3,}", "  ", line).strip(), columns)
+        for line, columns in zip(lines, table_columns(lines), strict=True)
     ]

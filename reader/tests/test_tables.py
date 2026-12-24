@@ -1,4 +1,4 @@
-from ratereader.tables import column_headings, heading_over, number_cells
+from ratereader.tables import Column, heading_over, number_cells, table_columns
 
 PAGE = """\
 Transmission Charge
@@ -10,47 +10,53 @@ March 1, 2026      0.019046                         6.050798         3.491759
 Sept. 1, 2025      0.023580         0.018157        5.480386         3.395215
 The charge is updated twice a year.""".splitlines()
 
-HEADINGS = (
-    "Residential Service Effective Date ($/kWh)",
-    "Secondary Service 10 kW or less ($/kWh)",
-    "Secondary Service Over 10 kW ($/4CP kW)",
-    "Primary Service ($/4CP kW)",
+COLUMNS = (
+    Column(1, "Residential Service Effective Date ($/kWh)"),
+    Column(2, "Secondary Service 10 kW or less ($/kWh)"),
+    Column(3, "Secondary Service Over 10 kW ($/4CP kW)"),
+    Column(4, "Primary Service ($/4CP kW)"),
 )
 
 
 def test_each_number_gets_the_words_above_it() -> None:
-    assert column_headings(PAGE)[4] == HEADINGS
+    assert table_columns(PAGE)[4] == COLUMNS
 
 
 def test_a_row_that_lost_a_number_keeps_the_others_in_their_columns() -> None:
-    residential, _, secondary, primary = HEADINGS
-    assert column_headings(PAGE)[5] == (residential, secondary, primary)
+    residential, _, secondary, primary = COLUMNS
+    assert table_columns(PAGE)[5] == (residential, secondary, primary)
 
 
 def test_older_rates_are_not_taken_for_headings() -> None:
-    assert column_headings(PAGE)[6] == HEADINGS
+    assert table_columns(PAGE)[6] == COLUMNS
 
 
 def test_lines_outside_the_table_have_no_headings() -> None:
-    headings = column_headings(PAGE)
-    assert not any(headings[:4])
-    assert not headings[-1]
+    columns = table_columns(PAGE)
+    assert not any(columns[:4])
+    assert not columns[-1]
 
 
 def test_a_table_at_the_top_of_a_page_has_empty_headings() -> None:
-    assert column_headings(PAGE[4:5]) == [("",) * 4]
+    assert {column.heading for column in table_columns(PAGE[4:5])[0]} == {""}
 
 
-def test_two_rates_a_digit_apart_keep_their_own_headings() -> None:
+def test_two_rates_in_a_row_keep_their_own_headings() -> None:
     row = "0.021669  0.013382  6.536625  6.260839"
-    assert heading_over(6.260839, row, HEADINGS) == "Primary Service ($/4CP kW)"
-    assert heading_over(6.536625, row, HEADINGS) == "Secondary Service Over 10 kW ($/4CP kW)"
+    assert heading_over(6.260839, row, COLUMNS) == "Primary Service ($/4CP kW)"
+    assert heading_over(6.536625, row, COLUMNS) == "Secondary Service Over 10 kW ($/4CP kW)"
 
 
 def test_no_heading_when_the_column_is_unclear() -> None:
-    assert heading_over(1.111, "1.111  1.111  2.222", ("a", "b", "c")) is None
-    assert heading_over(3.333, "1.111  2.222", ("a", "b")) is None
+    assert heading_over(1.111, "1.111  1.111  2.222  3.333", COLUMNS) is None
+    assert heading_over(4.444, "1.111  1.112  2.222  3.333", COLUMNS) is None
 
 
-def test_cells_are_numbered_from_one() -> None:
-    assert number_cells("Oct. 4, 2026  0.021669  6.260839") == "Oct. 4, 2026  [1] 0.021669  [2] 6.260839"
+def test_a_lost_number_does_not_shift_the_columns_after_it() -> None:
+    row, columns = PAGE[5], table_columns(PAGE)[5]
+    assert number_cells(row, columns).split()[3:] == ["[1]", "0.019046", "[3]", "6.050798", "[4]", "3.491759"]
+
+
+def test_a_point_scanned_as_a_comma_is_still_a_cell() -> None:
+    row = "0.021669  0.013382  6,536625  6.260839"
+    assert heading_over(6.536625, row, COLUMNS) == "Secondary Service Over 10 kW ($/4CP kW)"
