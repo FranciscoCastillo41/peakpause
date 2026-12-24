@@ -16,24 +16,6 @@
   grid-area: worth;
 }
 
-.when {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--ink-muted);
-}
-
-.steps {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
-}
-
-.evening {
-  margin: 0 var(--space-1) 0 var(--space-1-half);
-  font-variant-numeric: tabular-nums;
-}
-
 @media (width < 64rem) {
   .screen {
     display: flex;
@@ -43,18 +25,5 @@
 
   .answer {
     margin-top: 0;
-  }
-}
-
-@media (width < 48rem) {
-  .evening {
-    flex: 1;
-    font-size: var(--text-small);
-  }
-
-  /* The arrow, not the finger's space around it, ends at the edge of the page. */
-  .steps {
-    gap: 0;
-    margin-right: calc((var(--icon) - var(--target)) / 2 - var(--space-1));
   }
 }

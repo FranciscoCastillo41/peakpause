@@ -30,7 +30,28 @@ export const percent = (share: number) => {
 
 export const clock = (hour: number) => `${hour % 12 || 12}\u00a0${hour % 24 < 12 ? 'AM' : 'PM'}`;
 
+const between = (from: string, to: string) =>
+  from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)} to ${to}` : `${from} to ${to}`;
+
 export function hours(start: number, length: number): string {
-  const [from, to] = [clock(start), clock(start + length)];
-  return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)} to ${to}` : `${from} to ${to}`;
+  return between(clock(start), clock(start + length));
+}
+
+const inTexas = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('en-US', {
+    ...options,
+    hour: 'numeric',
+    timeZone: 'America/Chicago',
+  });
+  return (time: string) => format.format(new Date(time)).replaceAll(/\s/g, '\u00a0');
+};
+const minuteOf = inTexas({ minute: '2-digit' });
+export const secondOf = inTexas({ minute: '2-digit', second: '2-digit' });
+export const timeOf = (time: string) => minuteOf(time).replace(':00', '');
+
+export const fromTo = (from: string, to: string) => between(timeOf(from), timeOf(to));
+
+export function lasting(seconds: number) {
+  if (seconds < 90) return `${seconds} second${seconds === 1 ? '' : 's'}`;
+  return `${Math.round(seconds / 60)} minutes`;
 }

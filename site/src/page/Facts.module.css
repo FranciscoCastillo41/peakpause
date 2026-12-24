@@ -1,0 +1,21 @@
+.facts {
+  display: grid;
+  gap: var(--space-2-half);
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.facts dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  margin-left: var(--space-1);
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}

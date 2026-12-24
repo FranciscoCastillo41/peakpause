@@ -3,13 +3,14 @@ import { text } from 'node:stream/consumers';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { readLog } from '../data/calls.ts';
 import type { MonthHours } from '../data/hours.ts';
+import { readReports } from '../data/machine.ts';
 import { monthKey, readRecord, type RecordFile } from '../data/record.ts';
 import { Page } from './Page.tsx';
 import { openReplayed } from './evenings.ts';
 import { fromQuery } from './link.ts';
 import { homeOf, noCalls } from './start.ts';
 
-export { readLog };
+export { readLog, readReports };
 
 async function read<File>(path: string) {
   const file: File = JSON.parse(await readFile(`public/data/${path}.json`, 'utf8'));

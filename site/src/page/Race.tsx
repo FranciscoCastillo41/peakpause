@@ -72,9 +72,11 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
 const playIcon = <path d="M5 3.5v9l7.5-4.5z" />;
 const stopIcon = <path d="M4.5 4.5h7v7h-7z" />;
 
-function Dates({ days, chosen }: { days: RaceDay[]; chosen: RaceDay }) {
-  const look = (day: RaceDay) => {
-    if (day === chosen) return css.chosen;
+type Dated = { date: string; dayOfMonth: number };
+
+export function Dates({ days, chosen }: { days: Dated[]; chosen: Dated }) {
+  const look = (day: Dated) => {
+    if (day.dayOfMonth === chosen.dayOfMonth) return css.chosen;
     const crowded = Math.abs(day.dayOfMonth - chosen.dayOfMonth) < 3;
     return day.dayOfMonth % 7 === 1 && !crowded ? undefined : css.minor;
   };

@@ -65,7 +65,7 @@ function highestOf(peaks: (number | null)[]) {
   return measured.length ? Math.max(...measured) : null;
 }
 
-function daysIn(key: string) {
+export function daysIn(key: string) {
   const [year = 0, month = 0] = key.split('-').map(Number);
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }

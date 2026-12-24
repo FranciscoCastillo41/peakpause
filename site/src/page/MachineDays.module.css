@@ -1,0 +1,34 @@
+.canvas {
+  display: block;
+  width: 100%;
+  height: var(--strip);
+}
+
+.chosen {
+  fill: var(--selected);
+}
+
+.asked {
+  fill: var(--accent);
+}
+
+.ran {
+  fill: var(--edge);
+}
+
+.off {
+  fill: none;
+  stroke: var(--control);
+  stroke-dasharray: 2 2;
+}
+
+.none {
+  fill: none;
+  stroke: var(--edge);
+}
+
+.mark {
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: var(--line-strong);
+}

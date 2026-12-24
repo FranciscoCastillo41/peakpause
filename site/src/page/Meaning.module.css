@@ -1,0 +1,25 @@
+.meaning {
+  display: grid;
+  grid-area: after;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5) var(--space-12);
+  padding: var(--space-5) 0 var(--space-6);
+  border-top: var(--line) solid var(--hairline);
+}
+
+.meaning h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.meaning p {
+  color: var(--ink-muted);
+}
+
+@media (width < 64rem) {
+  .meaning {
+    grid-template-columns: 1fr;
+    padding-bottom: 0;
+  }
+}

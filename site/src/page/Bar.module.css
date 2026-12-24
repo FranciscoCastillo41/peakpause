@@ -64,6 +64,16 @@
   color: var(--ink);
 }
 
+/* The theme and About close the page on a phone, where the bar has no room for them. */
+.wide {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.short {
+  display: none;
+}
+
 @media (width < 48rem) {
   .bar {
     position: sticky;
@@ -90,7 +100,12 @@
   }
 
   .word,
-  .about {
+  .long,
+  .wide {
     display: none;
+  }
+
+  .short {
+    display: flex;
   }
 }

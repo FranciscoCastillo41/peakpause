@@ -1,0 +1,18 @@
+.day {
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.second {
+  color: var(--ink-faint);
+}
+
+.nothing {
+  max-width: var(--sheet);
+  margin-top: var(--space-6);
+}
+
+@media (width < 64rem) {
+  .nothing {
+    margin-top: var(--space-2);
+  }
+}

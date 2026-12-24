@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
 const logFile = '../ledger/calls.jsonl';
+const reportFile = '../our-machine/days.jsonl';
 const page = 'dist/index.html';
 const policy = [
   "default-src 'none'",
@@ -26,10 +27,14 @@ await build({
   },
 });
 
-const { readLog, render } = await import(pathToFileURL(resolve('dist/server/server.js')).href);
+const { readLog, readReports, render } = await import(
+  pathToFileURL(resolve('dist/server/server.js')).href
+);
 const rendered = await render();
-const log = existsSync(logFile) ? await readFile(logFile, 'utf8') : '';
+const readIfAny = async (path: string) => (existsSync(path) ? readFile(path, 'utf8') : '');
+const log = await readIfAny(logFile);
 await writeFile('dist/data/live.json', JSON.stringify(readLog(log)));
+await writeFile('dist/data/machine.json', JSON.stringify(readReports(await readIfAny(reportFile))));
 // The replayed evening is then only for visitors without JavaScript, so it can't show before the live call.
 const live = `<div id="root" data-live><noscript>${rendered}</noscript>`;
 const template = await readFile(page, 'utf8');

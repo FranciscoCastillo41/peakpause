@@ -6,8 +6,9 @@ import type { View } from './link.ts';
 import type { Theme } from './useTheme.ts';
 
 const tabs = [
-  ['tomorrow', 'Tomorrow'],
-  ['record', 'Track record'],
+  ['tomorrow', 'Tomorrow', 'Tomorrow'],
+  ['record', 'Track record', 'Record'],
+  ['machine', 'Our machine', 'Machine'],
 ] as const;
 
 type Props = {
@@ -28,15 +29,17 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
         <span className={css.word}>peakpause</span>
       </span>
       <nav className={css.tabs} aria-label="Views">
-        {tabs.map(([id, name]) => (
+        {tabs.map(([id, name, short]) => (
           <button
             key={id}
             type="button"
             className={css.tab}
+            aria-label={name}
             aria-current={view === id ? 'page' : undefined}
             onClick={() => onView(id)}
           >
-            <span className={css.face}>{name}</span>
+            <span className={`${css.face} ${css.long}`}>{name}</span>
+            <span className={`${css.face} ${css.short}`}>{short}</span>
           </button>
         ))}
       </nav>
@@ -55,13 +58,15 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
           <Keycap>⌘K</Keycap>
         </span>
       </button>
-      <IconButton label={`Switch to ${theme.other}`} onPress={theme.change}>
-        <circle cx="8" cy="8" r="5.25" />
-        <path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentcolor" />
-      </IconButton>
-      <button type="button" className={`${css.tab} ${css.about}`} onClick={() => onSheet('about')}>
-        <span className={css.face}>About</span>
-      </button>
+      <div className={css.wide}>
+        <IconButton label={`Switch to ${theme.other}`} onPress={theme.change}>
+          <circle cx="8" cy="8" r="5.25" />
+          <path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentcolor" />
+        </IconButton>
+        <button type="button" className={css.tab} onClick={() => onSheet('about')}>
+          <span className={css.face}>About</span>
+        </button>
+      </div>
     </header>
   );
 }

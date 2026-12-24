@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import type { LiveCall } from '../data/calls.ts';
 import type { RaceDay } from '../data/record.ts';
-import { Badge } from '../ui/Badge.tsx';
-import { IconButton } from '../ui/IconButton.tsx';
 import { eveningBefore, shortDay } from '../ui/words.ts';
 import { After, NotYet } from './After.tsx';
 import { Call } from './Call.tsx';
@@ -10,13 +8,14 @@ import { DayChart } from './DayChart.tsx';
 import { Notice } from './Notice.tsx';
 import { Race } from './Race.tsx';
 import css from './Tomorrow.module.css';
+import { When } from './When.tsx';
 import { Worth } from './Worth.tsx';
 import { monthResult, shouldPause, type Site } from './policy.ts';
 import { standingOf, useNow, type Moment, type Standing } from './standing.ts';
-import type { Evening } from './useEvening.ts';
+import type { Evening as OpenEvening } from './useEvening.ts';
 
 type Props = {
-  evening: Evening;
+  evening: OpenEvening;
   latest: LiveCall | undefined;
   site: Site;
   playing: boolean;
@@ -42,7 +41,7 @@ export function Tomorrow(props: Props) {
   return (
     <div className={css.screen}>
       <div className={css.answer}>
-        <When {...props} standing={standing} />
+        <Evening {...props} standing={standing} />
         <Verdict {...props} standing={standing} now={now} />
       </div>
       <DayChart {...chart} dayName={dayName} paused={paused} />
@@ -78,22 +77,20 @@ function Verdict({ evening: { day }, site, standing, now }: VerdictProps) {
 
 const warnings: { [standing in Standing]?: string } = { over: 'Out of date', missing: 'No call' };
 
-function When({ evening, standing, onStep }: Props & { standing: Standing }) {
+function Evening({ evening, standing, onStep }: Props & { standing: Standing }) {
   const { day, ending, isFirst, isLast } = evening;
   const warning = warnings[standing];
   return (
-    <div className={css.when}>
-      <Badge strong={warning !== undefined}>{warning ?? (ending ? 'Backtest' : 'Live')}</Badge>
-      <span className={css.evening}>Evening of {eveningBefore(day.date)}</span>
-      <span className={css.steps}>
-        <IconButton label="Evening before" disabled={isFirst} onPress={() => onStep(-1)}>
-          <path d="M10 3.5L5.5 8l4.5 4.5" />
-        </IconButton>
-        <IconButton label="Next evening" disabled={isLast} onPress={() => onStep(1)}>
-          <path d="M6 3.5L10.5 8L6 12.5" />
-        </IconButton>
-      </span>
-    </div>
+    <When
+      label={warning ?? (ending ? 'Backtest' : 'Live')}
+      strong={warning !== undefined}
+      steps={['Evening before', 'Next evening']}
+      isFirst={isFirst}
+      isLast={isLast}
+      onStep={onStep}
+    >
+      Evening of {eveningBefore(day.date)}
+    </When>
   );
 }
 

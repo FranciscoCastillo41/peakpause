@@ -20,6 +20,32 @@
   vector-effect: non-scaling-stroke;
 }
 
+.whole {
+  overflow: visible;
+}
+
+.power {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--line-strong);
+}
+
+.unit {
+  fill: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: var(--chart);
+  margin-left: 0;
+  border: var(--line) dashed var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--ink-faint);
+}
+
 .past {
   stroke: var(--ink-faint);
   stroke-width: var(--line);
@@ -108,4 +134,11 @@
 .times text {
   fill: var(--ink-faint);
   font-size: var(--text-small);
+}
+
+@media (width < 64rem) {
+  .empty {
+    min-height: var(--space-20);
+    margin-top: 0;
+  }
 }
