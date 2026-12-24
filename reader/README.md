@@ -9,7 +9,7 @@ It isn't connected to the call or the public page.
 1. Code splits the document into lines and gives each number in a table its column heading.
 2. Code picks the passages closest to the question.
 3. An open model, running on your own machine, says which lines hold the answer and what it is.
-4. Code copies those lines from the document and checks that the answer is in them. If not, the model hears why and gets one more try. After that, the answer is thrown away.
+4. Code copies those lines from the document and checks that the answer is in them. If not, the model hears why and gets two more tries. After that, the answer is thrown away.
 
 ## How it does
 
