@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@fontsource-variable/inter/wght.css';
+import '../fallback.css';
 import '../tokens.css';
 import '../base.css';
 import { loadCalls, loadRecord } from '../data/load.ts';

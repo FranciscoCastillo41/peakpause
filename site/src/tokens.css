@@ -18,7 +18,8 @@
   --miss: light-dark(oklch(50% 0.19 12deg), oklch(70% 0.17 22deg));
   --backdrop: oklch(0% 0 0deg / 40%);
 
-  --font: 'Inter Variable', system-ui, sans-serif;
+  --font:
+    'Inter Variable', 'Arial as Inter', 'Roboto as Inter', 'DejaVu as Inter', system-ui, sans-serif;
   --weight-regular: 400;
   --weight-medium: 510;
   --weight-semibold: 590;

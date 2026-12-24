@@ -1,0 +1,62 @@
+/* Until Inter arrives, a font the device already has stands in at Inter's width, so no line breaks
+   differently and nothing jumps. Each size-adjust is Inter's width over that font's, for this page's text. */
+
+@font-face {
+  font-family: 'Arial as Inter';
+  font-weight: 100 549;
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 106.5%;
+  ascent-override: 91%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Arial as Inter';
+  font-weight: 550 900;
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  size-adjust: 101.4%;
+  ascent-override: 95.5%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Roboto as Inter';
+  font-weight: 100 549;
+  src: local('Roboto');
+  size-adjust: 107.2%;
+  ascent-override: 90.4%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Roboto as Inter';
+  font-weight: 550 900;
+  src: local('Roboto Bold');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DejaVu as Inter';
+  font-weight: 100 549;
+  src: local('DejaVu Sans');
+  size-adjust: 94%;
+  ascent-override: 103.1%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DejaVu as Inter';
+  font-weight: 550 900;
+  src: local('DejaVu Sans Bold');
+  size-adjust: 84.8%;
+  ascent-override: 114.2%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
