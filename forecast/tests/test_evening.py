@@ -31,7 +31,7 @@ class FakeGitHub:
     def __init__(self) -> None:
         self.text: str | None = None
         self.version = 0
-        self.encoding = "base64"
+        self.encoding = self.blob_encoding = "base64"
         self.repository_status = 200
         self.commits: list[dict[str, Any]] = []
 
@@ -40,8 +40,9 @@ class FakeGitHub:
             return _response(self.repository_status, {})
         if self.text is None:
             return _response(404, {})
-        content = base64.b64encode(self.text.encode()).decode()
-        return _response(200, {"content": content, "encoding": self.encoding, "sha": str(self.version)})
+        encoding = self.blob_encoding if "/git/blobs/" in url else self.encoding
+        content = base64.b64encode(self.text.encode()).decode() if encoding == "base64" else ""
+        return _response(200, {"content": content, "encoding": encoding, "sha": str(self.version)})
 
     def put(self, _url: str, json: dict[str, Any], **_: object) -> requests.Response:
         expected = None if self.text is None else str(self.version)
@@ -91,6 +92,13 @@ def test_the_next_evening_adds_to_the_published_log(github: FakeGitHub, tmp_path
     assert len(github.commits) == 2
 
 
+def test_a_log_too_large_for_the_contents_api_still_grows(github: FakeGitHub, tmp_path: Path) -> None:
+    publish_call(STORE, tmp_path / "first.jsonl", NOW, lambda: _call(2))
+    github.encoding = "none"
+    publish_call(STORE, tmp_path / "second.jsonl", NOW + pd.Timedelta(days=1), lambda: _call(3))
+    assert len(ledger.read(tmp_path / "second.jsonl")) == 2
+
+
 def test_a_log_that_changed_meanwhile_is_not_overwritten(github: FakeGitHub, tmp_path: Path) -> None:
     def call_while_another_run_publishes() -> dict[str, Any]:
         publish_call(STORE, tmp_path / "other.jsonl", NOW, lambda: _call(2))
@@ -106,6 +114,7 @@ def test_an_unreadable_log_is_not_taken_for_an_empty_one(
     github: FakeGitHub, tmp_path: Path, status: int, encoding: str, text: str | None
 ) -> None:
     github.repository_status, github.encoding, github.text = status, encoding, text
+    github.blob_encoding = encoding
     with pytest.raises((requests.HTTPError, ValueError)):
         publish_call(STORE, tmp_path / "calls.jsonl", NOW, lambda: _call(2))
     assert github.commits == []

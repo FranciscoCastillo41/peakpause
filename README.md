@@ -13,7 +13,7 @@ Texas is moving to sharing out the cost of its power lines by who is using elect
 
 **[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost.
 
-**Status:** no live calls yet, so everything here is a backtest. The evening job that will make them is [set up for Azure](infra/README.md) but not switched on.
+**Status:** live since December 23, 2026. Each evening [a job on Azure](infra/README.md) logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
 
 ## How it does on past data
 
@@ -70,6 +70,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `agent/` | [The program](agent/README.md) that pauses a job for the call (Rust) |
 | `train/` | The training job it pauses (Python, PyTorch) |
 | `infra/` | The evening job on Azure (Bicep) |
+| `ledger/` | Every live call, as logged the evening before |
 | `reports/` | The backtest, as written by `peakcall backtest` |
 
 ## Data

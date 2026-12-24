@@ -1,13 +1,19 @@
+import { readFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readLog } from '../src/data/calls.ts';
+import { eveningBefore } from '../src/ui/words.ts';
 import { liveLog } from './liveLog.ts';
 
 const headline = (page: Page) => page.getByRole('heading', { level: 1 });
 
 // The build marks the page once the log has a call, and `time` is the clock in Texas.
 async function openAt(page: Page, time: string, { days = [19, 21, 22], query = '' } = {}) {
-  await page.clock.install({ time: new Date(`${time}-06:00`) });
+  await openLog(page, `${time}-06:00`, days.length ? liveLog(days) : null, query);
+}
+
+async function openLog(page: Page, time: string | number, log: string | null, query = '') {
+  await page.clock.install({ time: new Date(time) });
   await page.route(/\/(\?.*)?$/, async (route) => {
     const response = await route.fetch();
     const body = (await response.text())
@@ -16,7 +22,7 @@ async function openAt(page: Page, time: string, { days = [19, 21, 22], query = '
     await route.fulfill({ response, body });
   });
   await page.route('**/data/live.json', (route) =>
-    days.length ? route.fulfill({ json: readLog(liveLog(days)) }) : route.abort(),
+    log ? route.fulfill({ json: readLog(log) }) : route.abort(),
   );
   await page.goto(`/${query}`, { waitUntil: 'networkidle' });
 }
@@ -34,6 +40,18 @@ test('opens on the newest call, labelled Live and never Backtest', async ({ page
   await expect(headline(page)).toContainText('tomorrow');
   await expect(page.getByText('Nobody knows yet')).toBeVisible();
   await expect(page.locator('main')).toHaveAttribute('data-evidence', 'live');
+  await hasNoViolations(page);
+});
+
+test('opens on the newest call of the real log', async ({ page }) => {
+  const log = await readFile('../ledger/calls.jsonl', 'utf8');
+  const newest = readLog(log).calls.at(-1);
+  if (!newest) throw new Error('the log has no calls');
+  const evening = Date.parse(`${newest.date}T00:00-06:00`) - 4 * 3_600_000;
+  await openLog(page, evening, log);
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
+  await expect(page.getByText(`Evening of ${eveningBefore(newest.date)}`)).toBeVisible();
+  await expect(headline(page)).toContainText('tomorrow');
   await hasNoViolations(page);
 });
 
