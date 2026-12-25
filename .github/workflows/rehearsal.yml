@@ -31,7 +31,7 @@ jobs:
         with:
           path: data
           key: evening-data-
-      - run: uv run --locked --no-dev peakcall fetch && uv run --locked --no-dev peakcall call --log
+      - run: uv run --locked --no-dev peakcall fetch && uv run --locked --no-dev peakcall call
         working-directory: forecast
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -42,7 +42,7 @@ jobs:
           path: data
           key: evening-data-${{ hashFiles('data/**') }}
       - id: log
-        run: git diff --quiet -- ledger/calls.jsonl || echo "changed=true" >> "$GITHUB_OUTPUT"
+        run: echo "changed=true" >> "$GITHUB_OUTPUT"
 
   # GitHub starts no workflow for a commit made with a workflow's own token, so the page has to be asked for.
   page:

@@ -20,7 +20,9 @@ What we chose and why. A decision that changes is edited here in the same pull r
 ## Running it
 
 - **Train again every evening.** It takes under a minute, and there is no saved model to go stale ([`infra/`](../infra/README.md)).
-- **Make the call on Azure and watch it from GitHub.** A watcher in the same place would go silent together with the job ([`watch.yml`](../.github/workflows/watch.yml)).
+- **Move the evening job from Azure to GitHub.** Azure's free period ends in January 2027. GitHub stays free for public repositories, and it hands each run a token that never has to be renewed. Until the new job has published calls on real evenings, both run and the first to finish publishes ([`evening.yml`](../.github/workflows/evening.yml)).
+- **Start the job every hour, not once in the evening.** GitHub's timer has been hours late for most daily jobs since the autumn of 2026 ([measurements](https://dev.to/nsakenov/how-late-do-github-actions-cron-jobs-run-320c)), and our own watcher once started seven hours late. Any run that lands between 6 PM and midnight Central can make the call, and every other run ends at once.
+- **Two runs can't publish the same evening.** GitHub refuses a write if the log changed since it was read, and the log refuses a second call for a day ([`evening.py`](../forecast/src/peakcall/evening.py)).
 - **Build the page as plain files that load nothing from elsewhere.** An outage at a data source can't break it, and visitors aren't tracked ([page standards](../site/STANDARDS.md#decisions)).
 
 ## The agent
