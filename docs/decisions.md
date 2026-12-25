@@ -34,6 +34,7 @@ What we chose and why. A decision that changes is edited here in the same pull r
 
 - **The model points at lines, and code copies them.** Asked to repeat a line, a small model changed some of its words. A line number can't be misquoted ([`reader.py`](../reader/src/ratereader/reader.py)).
 - **Code works out which column a number is in.** Asked to count columns, the model picked the right row and the wrong rate. Positions on the page settle it ([`tables.py`](../reader/src/ratereader/tables.py)).
+- **Code checks what a number is for, not only that it is there.** Every wrong answer on the first two sealed sets was a real number from the document, for other customers, another charge or another unit ([`customers.py`](../reader/src/ratereader/customers.py), [`charges.py`](../reader/src/ratereader/charges.py)).
 - **Word search instead of a second model.** Rate documents use the same few terms throughout, so matching words finds the passages, and there is nothing more to install ([`search.py`](../reader/src/ratereader/search.py)).
 - **An open model on your own machine.** A contract is private, so the reader has to work without sending it anywhere.
 - **The questions came before the reader, and 20 stay sealed until the end.** Otherwise the score would only show how well it was tuned ([reader standards](../reader/STANDARDS.md#the-exam)).

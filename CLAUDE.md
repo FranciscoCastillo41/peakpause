@@ -3,7 +3,7 @@
 - The forecast: `bash scripts/check.sh`
 - The public page: `cd site && pnpm install && pnpm check`, rules in `site/STANDARDS.md`
 - The agent and the job it pauses: `bash agent/check.sh` and `bash train/check.sh`, rules in `agent/STANDARDS.md`
-- The rate reader: `bash reader/check.sh`, rules in `reader/STANDARDS.md`. `questions/sealed.jsonl` and `questions/sealed-2.jsonl` had their one run and are practice now, so never quote a second score from them
+- The rate reader: `bash reader/check.sh`, rules in `reader/STANDARDS.md`. All three sealed sets in `questions/` had their one run and are practice now, so never quote a second score from them
 - One test file: `cd forecast && uv run pytest tests/test_policy.py`
 - Real data, about a minute the first time: `cd forecast && uv run peakcall fetch`
 

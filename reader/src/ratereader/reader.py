@@ -2,15 +2,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from ratereader.answers import VALUE_SCHEMAS, Answer, Kind, Value, holds
+from ratereader.answers import VALUE_SCHEMAS, Answer, Kind, Value, holds, other_unit
 from ratereader.charges import missing_charge
+from ratereader.customers import other_customers
 from ratereader.documents import Line
 from ratereader.search import best_lines, section_start
 from ratereader.tables import heading_over, mismatch, number_cells
 
 LONGEST_QUOTE_LINES = 4
 NEARBY_LINES = 3
-MOST_RETRIES = 2
+MOST_RETRIES = 3
 
 type Model = Callable[[str, dict[str, Any]], dict[str, Any]]
 
@@ -56,11 +57,23 @@ def _check(
         return Reading(None, f"it pointed at lines without {value}")
     quote = "\n".join(line.text for line in proof)
     heading = _heading(value, proof)
-    if heading and (difference := mismatch(question, quote, heading)):
-        return Reading(None, f"{value} is {difference}")
-    if kind == "number" and (charge := missing_charge(question, _down_to(proof[-1], pages))):
-        return Reading(None, f"{value} is not listed under the {charge}")
+    if kind == "number" and (problem := _problem(question, value, proof, heading, pages)):
+        return Reading(None, f"{value} is {problem}")
     return Reading(Answer(value, proof[0].page, quote, heading))
+
+
+def _problem(
+    question: str, value: float, proof: list[Line], heading: str | None, pages: list[list[Line]]
+) -> str | None:
+    """Why a number that is in the document still answers another question."""
+    quote = "\n".join(line.text for line in proof)
+    above = _down_to(proof[-1], pages)
+    if heading and (difference := mismatch(question, quote, heading)):
+        return difference
+    if charge := missing_charge(question, above):
+        return f"not listed under the {charge}"
+    # Under a column heading, the lines above are about other tables.
+    return other_customers(question, above[-1:] if heading else above) or other_unit(question, quote, value)
 
 
 def _down_to(line: Line, pages: list[list[Line]]) -> list[str]:

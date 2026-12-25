@@ -36,3 +36,14 @@ def test_long_names_can_be_written_as_initials() -> None:
 
 def test_a_question_that_names_no_charge_passes() -> None:
     assert missing_charge("From what demand is a site billed on 4CP kW?", SECTION) is None
+
+
+def test_column_headings_are_not_the_name_of_another_charge() -> None:
+    section = [
+        "Energy Efficiency Cost Recovery Factors",
+        "Factor  Factor",
+        "Large sites  $0.000903  $0.000092",
+    ]
+    assert (
+        missing_charge("What is the Energy Efficiency Cost Recovery Factor for large sites?", section) is None
+    )

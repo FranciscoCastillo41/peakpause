@@ -22,7 +22,7 @@ def _parse() -> argparse.Namespace:
     commands = parser.add_subparsers(required=True)
     commands.add_parser("fetch", help="download the documents").set_defaults(run=_fetch)
     exam = commands.add_parser("exam", help="answer a question set and grade it")
-    exam.add_argument("questions", choices=["open", "sealed", "sealed-2"])
+    exam.add_argument("questions", choices=["open", "sealed", "sealed-2", "sealed-3"])
     exam.add_argument("--model", required=True, help="the model's name, kept with the result")
     exam.add_argument("--server", default="http://localhost:8080")
     exam.set_defaults(run=_exam)

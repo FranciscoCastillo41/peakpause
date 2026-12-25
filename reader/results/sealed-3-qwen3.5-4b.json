@@ -1,0 +1,205 @@
+{
+ "model": "qwen3.5-4b",
+ "counts": {
+  "right": 20
+ },
+ "results": [
+  {
+   "id": "sealed-3-01",
+   "outcome": "right",
+   "answer": {
+    "value": 0.00534,
+    "page": 53,
+    "quote": "RATE:  Delivery System Charge:\u00a0  $0.00534 per\nkWh",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-02",
+   "outcome": "right",
+   "answer": {
+    "value": 6.26,
+    "page": 53,
+    "quote": "Delivery System Demand Charge:  $6.26 per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-03",
+   "outcome": "right",
+   "answer": {
+    "value": 9.52,
+    "page": 49,
+    "quote": "Delivery System Demand Charge:  $9.52 per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-04",
+   "outcome": "right",
+   "answer": {
+    "value": 7.77,
+    "page": 51,
+    "quote": "Delivery System Demand Charge:  $7.77 per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-05",
+   "outcome": "right",
+   "answer": {
+    "value": 11.61,
+    "page": 48,
+    "quote": "Delivery System Demand Charge:  $11.61 per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-06",
+   "outcome": "right",
+   "answer": {
+    "value": 0.05525,
+    "page": 46,
+    "quote": "RATE:  Delivery System Charge:\u00a0  $0.05525 per kWh",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-07",
+   "outcome": "right",
+   "answer": {
+    "value": 0.0278,
+    "page": 45,
+    "quote": "Delivery System Charge:\u00a0  $0.02780 per kWh",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-08",
+   "outcome": "right",
+   "answer": {
+    "value": 0.1749,
+    "page": 55,
+    "quote": "RATE:  Delivery System Charge:\u00a0  $0.17490 per kWh",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-09",
+   "outcome": "right",
+   "answer": {
+    "value": 85,
+    "page": 49,
+    "quote": "POWER FACTOR:  Applicable to Customers on this Rate Schedule with a peak demand\nof 200 kW or greater.  At all times, Customer\u2019s Installation will\nmaintain, at the Point of Delivery, a power factor of not less than 85%",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-10",
+   "outcome": "right",
+   "answer": {
+    "value": 200,
+    "page": 53,
+    "quote": "POWER FACTOR:  Applicable to Customers on this Rate Schedule with a peak\ndemand of 200 kW or greater.  At all times, Customer\u2019s\nInstallation will maintain, at the Point of Delivery, a power\nfactor of not less than 85% lagging.  Where Customer fails",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-11",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "October"
+    ],
+    "page": 46,
+    "quote": "LP&L will evaluate Customers\u2019 demand once per year in October.  If",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-12",
+   "outcome": "right",
+   "answer": {
+    "value": "2023-10-01",
+    "page": 43,
+    "quote": "For all Meters read by LP&L on or after October 1, 2023, and for which this Delivery Service Tariff is applicable, as",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-13",
+   "outcome": "right",
+   "answer": {
+    "value": 69.7,
+    "page": 71,
+    "quote": "ii.  Same Day Reconnect  $69.70",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-14",
+   "outcome": "right",
+   "answer": {
+    "value": false,
+    "page": 60,
+    "quote": "LP&L shall not charge Competitive Retailer for performance of the service if",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-15",
+   "outcome": "right",
+   "answer": {
+    "value": false,
+    "page": 53,
+    "quote": "Not applicable to temporary, breakdown, standby,\nsupplementary, resale or shared Service.",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-16",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-17",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-18",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-19",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-3-20",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  }
+ ]
+}

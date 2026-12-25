@@ -163,3 +163,16 @@ def test_gives_up_after_the_last_retry() -> None:
 def test_a_number_listed_under_another_charge_is_thrown_away() -> None:
     reading = read("What is the Metering Charge?", "number", PAGES, pointing_at(4, 4, 700))
     assert reading == Reading(None, "700 is not listed under the Metering Charge")
+
+
+def test_a_number_for_other_customers_is_thrown_away() -> None:
+    pages = [
+        [Line(1, "Secondary Service  $4.501 per 4CP kW"), Line(1, "Transmission Service  $4.032 per 4CP kW")]
+    ]
+    reading = read("What is the rate for Transmission Service?", "number", pages, pointing_at(1, 1, 4.501))
+    assert reading == Reading(None, "4.501 is for Secondary Service, not Transmission Service")
+
+
+def test_dollars_are_thrown_away_when_the_question_asks_for_a_percentage() -> None:
+    reading = read("What percentage is the access rate?", "number", PAGES, pointing_at(5, 5, 26.870832))
+    assert reading == Reading(None, "26.870832 is in dollars, not a percentage")

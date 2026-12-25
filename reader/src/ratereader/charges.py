@@ -6,7 +6,7 @@ from ratereader.answers import squash
 FEWEST_INITIALS = 3  # "TCRF" stands for one charge, "MC" could be anything
 
 _NAME = r"(?:[A-Z][a-z]+ )+(?:Charge|Factor|Fee|Credit|Rate)\b"
-_ONLY_A_NAME = re.compile(r"(?:[\w.]+\. +)?(?:[A-Z][a-z]+ +)+(?:Charge|Factor|Fee|Credit):?")
+_ONLY_A_NAME = re.compile(r"(?:[\w.]+\. +)?(?!Factor)(?:[A-Z][a-z]+ +)+(?:Charge|Factor|Fee|Credit):?")
 
 
 def missing_charge(question: str, down_to_quote: Sequence[str]) -> str | None:
