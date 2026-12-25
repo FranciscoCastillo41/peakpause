@@ -28,5 +28,10 @@
     "title": "AEP Texas's delivery charges from March 30, 2020",
     "url": "https://interchange.puc.texas.gov/Documents/49494_526_1052217.PDF",
     "sha256": "5a52f7a44ee4ac1dbc6867239869f2ad5797b4b0bc790fa49f919d89680d09b3"
+  },
+  "lubbock-delivery": {
+    "title": "Lubbock Power & Light's delivery tariff from March 1, 2024",
+    "url": "https://www.ercot.com/files/docs/2024/03/06/Delivery-Service-Tariff-Full-PDF-Feb-Approved.pdf",
+    "sha256": "61def9a50c21aaccdb419de6e87bfdd907ecd6deb58b0ae746ecd023b99eb3b0"
   }
 }

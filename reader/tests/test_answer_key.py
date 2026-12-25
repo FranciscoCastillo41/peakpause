@@ -8,8 +8,10 @@ from ratereader.documents import Line, load_documents, read_pages
 from ratereader.exam import Question, load_questions
 
 DOCUMENTS = load_documents()
-OPEN, SEALED, SEALED_2 = (load_questions(name) for name in ("open", "sealed", "sealed-2"))
-ANSWERED = [question for question in OPEN + SEALED + SEALED_2 if question.answer is not None]
+OPEN, *SEALED = (load_questions(name) for name in ("open", "sealed", "sealed-2", "sealed-3"))
+ANSWERED = [
+    question for questions in (OPEN, *SEALED) for question in questions if question.answer is not None
+]
 
 
 @cache
@@ -18,14 +20,14 @@ def pages(name: str) -> list[list[Line]]:
 
 
 def test_a_quarter_of_the_questions_have_no_answer() -> None:
-    for questions, unanswered in ((OPEN, 10), (SEALED, 5), (SEALED_2, 5)):
+    for questions, unanswered in ((OPEN, 10), *((questions, 5) for questions in SEALED)):
         assert len({question.id for question in questions}) == unanswered * 4
         assert Counter(question.answer is None for question in questions)[True] == unanswered
 
 
 def test_sealed_questions_use_a_document_of_their_own() -> None:
     earlier = {q.document for q in OPEN}
-    for questions in (SEALED, SEALED_2):
+    for questions in SEALED:
         documents = {q.document for q in questions}
         assert not documents & earlier
         earlier |= documents

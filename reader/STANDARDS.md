@@ -28,6 +28,7 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 | A quarter of the questions have no answer in the document, because guessing is the worst mistake | `test_answer_key.py` |
 | Each sealed set uses a utility that no earlier question uses | `test_answer_key.py` |
 | A sealed set is run once, after the last change to the reader. `sealed` and `sealed-2` were run on 2026-12-25 and are practice from then on. A changed reader needs a new set | A person |
+| `sealed-3` was written before the last changes to the reader. It passes with no wrong answers and at least 17 of 20 right. If it falls short, work on the reader stops | A person |
 | Fixed code does the grading. No model grades another | `test_exam.py` |
 | Right means the right fact and the line that proves it. The right fact from another line is counted separately | `test_exam.py` |
 | Results are written by `ratereader exam`, never by hand, and every miss is kept | A person |
