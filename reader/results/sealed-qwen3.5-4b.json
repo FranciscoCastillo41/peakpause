@@ -1,0 +1,205 @@
+{
+ "model": "qwen3.5-4b",
+ "counts": {
+  "right": 17,
+  "wrong": 2,
+  "missed": 1
+ },
+ "results": [
+  {
+   "id": "sealed-01",
+   "outcome": "right",
+   "answer": {
+    "value": 4.37044,
+    "page": 4,
+    "quote": "Transmission  Service  $4.370440  Per 4CP  kVA",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-02",
+   "outcome": "right",
+   "answer": {
+    "value": 4.542054,
+    "page": 4,
+    "quote": "I DR  Metered  $4.542054  Per 4CP  kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-03",
+   "outcome": "right",
+   "answer": {
+    "value": 6.463413,
+    "page": 4,
+    "quote": "I DR  Metered  $6.463413  Per 4CP  kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-04",
+   "outcome": "right",
+   "answer": {
+    "value": 3.108764,
+    "page": 4,
+    "quote": "Non  IDR  Metered  $3.108764  Per  NCP kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-05",
+   "outcome": "right",
+   "answer": {
+    "value": 0.024358,
+    "page": 4,
+    "quote": "Residential Service  $0.024358  Per kWh",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-06",
+   "outcome": "right",
+   "answer": {
+    "value": 3.286785,
+    "page": 5,
+    "quote": "March  1, 2024  55931  0.014423  0.006230  4.273440  6.202006  1.546191  4.102692  3.286785",
+    "heading": "(Per4CP kVa)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-07",
+   "outcome": "right",
+   "answer": {
+    "value": 6.202006,
+    "page": 5,
+    "quote": "March  1, 2024  55931  0.014423  0.006230  4.273440  6.202006  1.546191  4.102692  3.286785",
+    "heading": "IDR (Per 4CP kW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-08",
+   "outcome": "wrong",
+   "answer": {
+    "value": 6.433548,
+    "page": 5,
+    "quote": "Sept 1, 2023  55054  0.024281  0.006402  4.500903  6.433548  0.392672  4.115376  3.610782",
+    "heading": "IDR (Per 4CP kW)"
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-09",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "4.708496 is for 2022-09-01, not 2023-03-01"
+  },
+  {
+   "id": "sealed-10",
+   "outcome": "right",
+   "answer": {
+    "value": 55931,
+    "page": 5,
+    "quote": "March  1, 2024  55931  0.014423  0.006230  4.273440  6.202006  1.546191  4.102692  3.286785",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-11",
+   "outcome": "right",
+   "answer": {
+    "value": 24.4897,
+    "page": 3,
+    "quote": "Transmission  24.4897%",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-12",
+   "outcome": "right",
+   "answer": {
+    "value": 41.6446,
+    "page": 3,
+    "quote": "The Allocation Factor for each listed rate schedule is  as follows:\nResidential  41.6446%",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-13",
+   "outcome": "right",
+   "answer": {
+    "value": 700,
+    "page": 5,
+    "quote": "Any  Premises that has  established  an  NCP  kW of at least 700  kW in any  previous billing  month,",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-14",
+   "outcome": "right",
+   "answer": {
+    "value": "2024-09-01",
+    "page": 3,
+    "quote": "Effective  Date: September 1,2024  Revision 45",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-15",
+   "outcome": "right",
+   "answer": {
+    "value": "2024-07-19",
+    "page": 2,
+    "quote": "Pursuant to the  Notice of Approval filed on  July  19, 2024, Texas-New Mexico Power Company",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-16",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-17",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-18",
+   "outcome": "wrong",
+   "answer": {
+    "value": 4.37044,
+    "page": 4,
+    "quote": "Transmission  Service  $4.370440  Per 4CP  kVA",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-19",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-20",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  }
+ ]
+}

@@ -13,9 +13,14 @@ It isn't connected to the call or the public page.
 
 ## How it does
 
-On the 40 open questions, with Qwen3.5-4B, a small model that runs on a laptop: 35 right, 3 not answered, 1 right fact from a line that doesn't prove it, and 1 wrong. The wrong one took a $0.00 charge for a different charge the document doesn't list. The reader was improved on these same questions, so expect less on a new document. Every answer is in [`results/`](results/).
+With Qwen3.5-4B, a small model that runs on a laptop:
 
-The 20 sealed questions, from a utility the reader has never seen, haven't been run yet.
+| Questions | Right | Not answered | Right fact, wrong line | Wrong |
+|---|---|---|---|---|
+| 20 sealed, from a utility the reader had never seen, run once | 17 | 1 | 0 | 2 |
+| 40 open, used while building it | 35 | 3 | 1 | 1 |
+
+The sealed score is the fair one, but 20 questions are few. Its two wrong answers were the right row of a table with the wrong customer group's column, and one charge given for another that the document doesn't list. Because it can be wrong, a person should read the line before using an answer. Every answer is in [`results/`](results/).
 
 ## Try it
 
