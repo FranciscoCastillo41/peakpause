@@ -33,6 +33,7 @@ jobs:
           path: data
           key: evening-data-
       - run: uv run --locked --no-dev peakcall evening
+        timeout-minutes: 30 # a failed step still saves its downloads below, a cancelled job doesn't
         working-directory: forecast
         env:
           GITHUB_TOKEN: ${{ github.token }}

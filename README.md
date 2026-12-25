@@ -13,7 +13,7 @@ Texas is moving to sharing out the cost of its power lines by who is using elect
 
 **[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost.
 
-**Status:** live since December 23, 2026. Each evening [a job on GitHub](.github/workflows/evening.yml), with [a second one on Azure](infra/README.md) as backup, logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
+**Status:** live since December 23, 2026. Each evening [a job on Azure](infra/README.md), or [its replacement on GitHub](.github/workflows/evening.yml), logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
 
 ## How it does on past data
 
