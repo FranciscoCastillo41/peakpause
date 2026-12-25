@@ -10,6 +10,9 @@ from ratereader import model
 from ratereader.documents import ROOT, Line, fetch, load_documents, read_pages
 from ratereader.exam import grade, load_questions
 from ratereader.reader import read
+from ratereader.showcase import showcase
+
+PAGE_FILE = ROOT.parent / "site" / "public" / "data" / "reader.json"
 
 
 def main() -> None:
@@ -26,6 +29,9 @@ def _parse() -> argparse.Namespace:
     exam.add_argument("--model", required=True, help="the model's name, kept with the result")
     exam.add_argument("--server", default="http://localhost:8080")
     exam.set_defaults(run=_exam)
+    page = commands.add_parser("page", help="write the sealed answers for the public page")
+    page.add_argument("--model", required=True, help="the model whose results to show")
+    page.set_defaults(run=_page)
     return parser.parse_args()
 
 
@@ -52,6 +58,10 @@ def _exam(arguments: argparse.Namespace) -> None:
     _write_report(
         ROOT / "results" / f"{arguments.questions}-{arguments.model}.json", arguments.model, results
     )
+
+
+def _page(arguments: argparse.Namespace) -> None:
+    PAGE_FILE.write_text(json.dumps(showcase(arguments.model), separators=(",", ":")) + "\n")
 
 
 def _write_report(path: Path, model_name: str, results: list[dict[str, Any]]) -> None:

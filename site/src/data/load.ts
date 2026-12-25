@@ -1,5 +1,6 @@
 import type { LiveFile } from './calls.ts';
 import type { MonthHours } from './hours.ts';
+import type { ReaderSet } from './reader.ts';
 import type { RecordFile } from './record.ts';
 
 async function load<File>(path: string, options?: RequestInit): Promise<File> {
@@ -21,4 +22,11 @@ export function loadMonth(key: string): Promise<MonthHours> {
   months.set(key, loading);
   loading.catch(() => months.delete(key));
   return loading;
+}
+
+let reader: Promise<ReaderSet[] | null> | undefined;
+
+export function loadReader() {
+  reader ??= load<ReaderSet[]>('reader').catch(() => null);
+  return reader;
 }

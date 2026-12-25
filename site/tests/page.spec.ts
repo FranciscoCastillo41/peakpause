@@ -1,12 +1,15 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const views = ['Tomorrow', 'Track record'];
+const headlines = { Tomorrow: 'tomorrow', 'Track record': 'monthly peaks', Rates: '$6.26' };
+type View = keyof typeof headlines;
+const views: View[] = ['Tomorrow', 'Track record', 'Rates'];
+const evidence = { Tomorrow: 'Backtest', 'Track record': 'Backtest', Rates: 'Test' };
 
-async function open(page: Page, view = 'Tomorrow') {
+async function open(page: Page, view: View = 'Tomorrow') {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: view, exact: true }).click();
-  await expect(headline(page)).toContainText(view === 'Tomorrow' ? 'tomorrow' : 'monthly peaks');
+  await expect(headline(page)).toContainText(headlines[view]);
 }
 
 const headline = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -91,10 +94,8 @@ for (const view of views) {
 
   test(`${view}: every control can be reached by keyboard and shows it`, async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    if (view === 'Track record') {
-      await page.keyboard.press('2');
-      await expect(headline(page)).toContainText('monthly peaks');
-    }
+    await page.keyboard.press(String(views.indexOf(view) + 1));
+    await expect(headline(page)).toContainText(headlines[view]);
     const controls = await page.locator('button:enabled:visible, input:visible').count();
     const reached = new Set<string>();
     for (let index = 0; index < controls; index += 1) {
@@ -110,20 +111,20 @@ for (const view of views) {
     expect(reached.size).toBe(controls);
   });
 
-  test(`${view}: every dollar figure says it is a backtest`, async ({ page }) => {
+  test(`${view}: every dollar figure says what stands behind it`, async ({ page }) => {
     await open(page, view);
-    const outside = await page.evaluate(() => {
+    const outside = await page.evaluate((label) => {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const found: string[] = [];
       while (walker.nextNode()) {
         const { textContent, parentElement } = walker.currentNode;
-        const labelled = parentElement?.closest('[data-evidence="backtest"]');
+        const labelled = parentElement?.closest(`[data-evidence="${label}"]`);
         if (/\$\d/.test(textContent ?? '') && !labelled) found.push(textContent ?? '');
       }
       return found;
-    });
+    }, evidence[view].toLowerCase());
     expect(outside).toEqual([]);
-    await expect(page.locator('main').getByText('Backtest', { exact: true })).toBeInViewport();
+    await expect(page.locator('main').getByText(evidence[view], { exact: true })).toBeInViewport();
   });
 
   test(`${view}: reads like a person wrote it`, async ({ page }) => {
@@ -363,4 +364,19 @@ test('the month says how far the day could go, and what its wide band is', async
   await page.goto('/?day=2023-09-28', { waitUntil: 'networkidle' });
   await expect(page.getByText('Likely 9.5 GW short')).toBeVisible();
   await expect(page.getByText(/^Likely high for/)).toBeHidden();
+});
+
+test('a miss of the rate reader shows its line and the right answer', async ({ page }) => {
+  await open(page, 'Rates');
+  await page.getByRole('slider', { name: 'Question to AEP Texas' }).fill('10');
+  await expect(headline(page)).toHaveText('4.032%');
+  await expect(page.getByText('Wrong. The sheet says 9.307%.')).toBeVisible();
+  await expect(page.locator('mark')).toHaveText('4.032');
+  await expect(page).toHaveURL('/?view=rates');
+});
+
+test('says so when the rate reader’s answers do not load', async ({ page }) => {
+  await page.route('**/data/reader.json', (route) => route.abort());
+  await page.goto('/?view=rates');
+  await expect(page.getByText('The answers didn’t load')).toBeVisible();
 });

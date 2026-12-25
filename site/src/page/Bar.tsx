@@ -8,6 +8,7 @@ import type { Theme } from './useTheme.ts';
 const tabs = [
   ['tomorrow', 'Tomorrow'],
   ['record', 'Track record'],
+  ['rates', 'Rates'],
 ] as const;
 
 type Props = {
@@ -42,7 +43,7 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
       </nav>
       <button
         type="button"
-        className={`${css.tab} ${css.jump}`}
+        className={css.tab}
         aria-label="Jump to ⌘K or Ctrl K"
         onClick={() => onSheet('commands')}
       >

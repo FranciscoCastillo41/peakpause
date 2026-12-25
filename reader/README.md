@@ -2,7 +2,7 @@
 
 Finds the facts in a power company's rate document that decide whether a pause pays, such as the price of a peak and the months that count, and shows the line that proves each one. If it can't show a line, it gives no answer.
 
-It isn't connected to the call or the public page.
+It isn't connected to the evening call. The public page shows its answers to the sealed questions, written by `ratereader page`.
 
 ## How it works
 

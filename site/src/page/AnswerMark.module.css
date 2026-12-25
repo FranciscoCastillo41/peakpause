@@ -1,0 +1,22 @@
+.mark {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  overflow: visible;
+}
+
+.right {
+  fill: var(--ink-faint);
+}
+
+.missed {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--line-chart);
+}
+
+.wrong {
+  stroke: var(--ink);
+  stroke-width: var(--line-strong);
+  stroke-linecap: round;
+}
