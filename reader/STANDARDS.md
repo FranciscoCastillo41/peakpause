@@ -26,7 +26,7 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 | Every answer in the key is on the page it names | `test_answer_key.py`, not on GitHub |
 | A quarter of the questions have no answer in the document, because guessing is the worst mistake | `test_answer_key.py` |
 | The 20 sealed questions use a utility that no open question uses | `test_answer_key.py` |
-| Sealed questions are run once, after the last change to the reader. If the reader changes afterwards, they no longer count as unseen | A person |
+| Sealed questions are run once, after the last change to the reader. They were run on 2026-12-25. If the reader changes, its new score needs new sealed questions | A person |
 | Fixed code does the grading. No model grades another | `test_exam.py` |
 | Right means the right fact and the line that proves it. The right fact from another line is counted separately | `test_exam.py` |
 | Results are written by `ratereader exam`, never by hand, and every miss is kept | A person |
