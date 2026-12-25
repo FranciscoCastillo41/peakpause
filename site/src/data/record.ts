@@ -24,6 +24,11 @@ export type History = { days: Day[]; months: Month[] };
 
 export const monthKey = (date: string) => date.slice(0, 7);
 
+export function daysIn(key: string) {
+  const [year = 0, month = 0] = key.split('-').map(Number);
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 export function readRecord(file: RecordFile): History {
   const days = file.date.map((_, index) => readDay(file, index));
   const months = [...Map.groupBy(days, ({ date }) => monthKey(date))].map(([key, inMonth]) =>

@@ -2,6 +2,7 @@ import type { LiveCall } from '../data/calls.ts';
 import type { MonthHours } from '../data/hours.ts';
 import { loadMonth } from '../data/load.ts';
 import {
+  daysIn,
   monthKey,
   type CallDay,
   type Day,
@@ -63,9 +64,4 @@ export function openLive(calls: LiveCall[], date: string): Opened | null {
 function highestOf(peaks: (number | null)[]) {
   const measured = peaks.filter((peak) => peak !== null);
   return measured.length ? Math.max(...measured) : null;
-}
-
-function daysIn(key: string) {
-  const [year = 0, month = 0] = key.split('-').map(Number);
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }

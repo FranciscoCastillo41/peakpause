@@ -6,6 +6,7 @@ import { Button } from '../ui/Button.tsx';
 import { Headline } from '../ui/Headline.tsx';
 import { clock, dollars, monthAndYear, shortDay, signedDollars } from '../ui/words.ts';
 import { Field } from './Field.tsx';
+import { LiveCalls } from './LiveCalls.tsx';
 import { OutcomeMark } from './OutcomeMark.tsx';
 import { SiteSentence } from './SiteSentence.tsx';
 import css from './TrackRecord.module.css';
@@ -74,6 +75,7 @@ export function TrackRecord({ history, live, site, onSite, onOpen }: Props) {
           )}
         </figcaption>
       </figure>
+      {live.months.length > 0 && <LiveCalls months={live.months} costPerMwh={site.costPerMwh} />}
       <Comparison history={history} live={live} site={site} ours={ours} />
     </div>
   );

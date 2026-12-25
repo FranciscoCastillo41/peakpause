@@ -1,0 +1,24 @@
+.dates {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
+}
+
+.dates text {
+  fill: var(--ink-faint);
+  font-size: var(--text-key);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.dates .chosen {
+  fill: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+@media (width < 48rem) {
+  .minor {
+    display: none;
+  }
+}

@@ -102,7 +102,15 @@ def _describe_month_so_far(values_by_day: pd.DataFrame, today: pd.Timestamp) -> 
         "hourly_so_far_mw": [
             _whole(values_on(measured, day)) if day in peaks else None for day in so_far.index
         ],
+        "last_month_end_hourly_mw": _measured_month_end(values_by_day, today),
     }
+
+
+def _measured_month_end(values_by_day: pd.DataFrame, today: pd.Timestamp) -> list[int] | None:
+    # The entry made that evening had to estimate its last hours, and no other entry covers the day.
+    month_end = today.replace(day=1) - ONE_DAY
+    hours = values_on(values_by_day.reindex([month_end]), month_end)
+    return None if np.isnan(hours).any() else _whole(hours)
 
 
 def _whole(megawatts: Floats) -> list[int]:

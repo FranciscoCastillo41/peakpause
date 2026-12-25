@@ -88,7 +88,7 @@ function Main({ history, live, screen }: MainProps) {
       ) : (
         <Tomorrow
           {...screen}
-          latest={live?.calls.at(-1)}
+          live={live ?? noCalls}
           onReplay={screen.replay}
           onSite={changeSite}
           onDay={show}

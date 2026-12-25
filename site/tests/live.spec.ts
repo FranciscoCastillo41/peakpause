@@ -8,8 +8,12 @@ import { liveLog } from './liveLog.ts';
 const headline = (page: Page) => page.getByRole('heading', { level: 1 });
 
 // The build marks the page once the log has a call, and `time` is the clock in Texas.
-async function openAt(page: Page, time: string, { days = [19, 21, 22], query = '' } = {}) {
-  await openLog(page, `${time}-06:00`, days.length ? liveLog(days) : null, query);
+async function openAt(
+  page: Page,
+  time: string,
+  { days = [19, 21, 22], query = '', hourly = false } = {},
+) {
+  await openLog(page, `${time}-06:00`, days.length ? liveLog(days, { hourly }) : null, query);
 }
 
 async function openLog(page: Page, time: string | number, log: string | null, query = '') {
@@ -106,6 +110,35 @@ test('live calls stay out of the backtest', async ({ page }) => {
   await expect(headline(page)).toContainText('of 45 monthly peaks');
   await expect(page.getByText('Backtest', { exact: true })).toBeVisible();
   await expect(page.getByText(/3 have been made since Tue, Jan 19, and 1 evening/)).toBeVisible();
+});
+
+test('says how past evenings went, and keeps the open month open', async ({ page }) => {
+  await openAt(page, '2027-01-23T19:00', { days: [19, 20, 21, 22, 24], hourly: true });
+  await expect(page.getByText('Nobody knows yet')).toContainText('Sat, Jan 23: ');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Evening of Thu, Jan 21, 2027')).toBeVisible();
+  await expect(page.getByText('Nobody knows yet')).toBeHidden();
+  await page.keyboard.press('2');
+  const section = page.locator('section[data-evidence="live"]');
+  await expect(section).toContainText('It only counts as caught or missed once January is over');
+  const day = section.getByRole('slider', { name: 'Live day of January' });
+  await expect(day).toHaveValue('23');
+  await expect(section).toContainText('No call.');
+  await day.press('ArrowLeft');
+  await expect(section).toContainText('Highest day so far');
+  await day.fill('2');
+  await expect(section).toContainText('Before the calls began');
+  await day.fill('31');
+  await expect(section).toContainText('Not measured yet.');
+  await expect(page.locator('body')).not.toContainText('undefined');
+  await hasNoViolations(page);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const spare = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(spare).toBe(0);
+  }
 });
 
 test('the keys that need an ending do nothing on a live evening', async ({ page }) => {
