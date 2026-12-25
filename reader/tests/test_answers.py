@@ -1,6 +1,6 @@
 import pytest
 
-from ratereader.answers import Kind, Value, holds
+from ratereader.answers import Kind, Value, holds, other_unit
 
 
 @pytest.mark.parametrize(
@@ -37,3 +37,19 @@ def test_finds_the_value_as_scans_write_it(quote: str, kind: Kind, value: Value)
 )
 def test_refuses_a_value_the_quote_does_not_have(quote: str, kind: Kind, value: Value) -> None:
     assert not holds(quote, kind, value)
+
+
+@pytest.mark.parametrize(
+    ("question", "quote", "value"),
+    [
+        ("What percentage is the allocation?", "Primary Service  $4.032  per 4CP kW", 4.032),
+        ("What is the charge, in dollars?", "Primary Service  9.307 %", 9.307),
+    ],
+)
+def test_dollars_and_percentages_are_not_mixed_up(question: str, quote: str, value: float) -> None:
+    assert other_unit(question, quote, value)
+    assert other_unit(question, "Primary Service  4.032 and 9.307", value) is None
+
+
+def test_a_percentage_beside_dollars_passes() -> None:
+    assert other_unit("What percentage is added?", "$4.032 plus 9.307%", 9.307) is None

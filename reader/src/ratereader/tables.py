@@ -4,11 +4,12 @@ from dataclasses import dataclass
 from functools import cache
 
 from ratereader.answers import COMMA_FOR_POINT, dates, numbers
+from ratereader.customers import GROUPS
 
-FEWEST_COLUMNS = 4
+SURE_COLUMNS = 4  # fewer numbers in a line can be prose, so they need headings right above them
+LONGEST_HEADING = 60
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
 MOST_HEADING_LINES = 10
-CUSTOMERS = "Residential|Secondary|Primary|Transmission|Lighting"
 # In column widths.
 BARE_COLUMN_COST = 0.4
 UNUSED_HEADING_COST = 1.0
@@ -41,13 +42,28 @@ def table_columns(lines: Sequence[str]) -> list[tuple[Column, ...]]:
             columns.append(())
             continue
         centres = [_centre(cell) for cell in CELL.finditer(line)]
-        if len(centres) < (FEWEST_CELLS if table else FEWEST_COLUMNS):
+        if len(centres) < FEWEST_CELLS or not (table := table or _start_table(lines[:number], centres)):
             table = None
             columns.append(())
             continue
-        table = table or _Table(centres, _columns(lines[:number], centres))
-        columns.append(tuple(table.columns[_nearest(centre, table.centres)] for centre in centres))
+        columns.append(_row_columns(table, centres))
     return columns
+
+
+def _start_table(above: Sequence[str], centres: list[float]) -> _Table | None:
+    table = _Table(centres, _columns(above, centres))
+    if len(centres) >= SURE_COLUMNS:
+        return table
+    nearest = next((line for line in reversed(above) if line.strip()), "")
+    has_heading_row = len(_PHRASE.findall(nearest)) in (len(centres), len(centres) + 1)
+    is_prose = any(len(column.heading) > LONGEST_HEADING for column in table.columns)
+    return table if has_heading_row and not is_prose else None
+
+
+def _row_columns(table: _Table, centres: list[float]) -> tuple[Column, ...]:
+    if len(centres) == len(table.centres):  # a long row label can push the numbers to the right
+        return tuple(table.columns)
+    return tuple(table.columns[_nearest(centre, table.centres)] for centre in centres)
 
 
 def heading_over(value: float, row: str, columns: tuple[Column, ...]) -> str | None:
@@ -59,11 +75,12 @@ def heading_over(value: float, row: str, columns: tuple[Column, ...]) -> str | N
 
 
 def mismatch(question: str, row: str, heading: str) -> str | None:
-    """How a table's row or column differs from the date, unit or customers the question names."""
+    """How a table's row or column differs from the date, unit, customers or division the question names."""
     pairs = (
         (dates(question), dates(row)),
         (_units(question), _units(heading)),
         (_customers(question, "Service"), _customers(heading)),
+        (_divisions(question), _divisions(heading)),
     )
     for asked, given in pairs:
         if asked and given and not asked & given:
@@ -85,7 +102,11 @@ def _customers(text: str, after: str = "") -> set[str]:
     """The customer groups that Texas utilities share. A question needs the word after it, because
     "Transmission" is also in the names of charges.
     """
-    return set(re.findall(rf"\b({CUSTOMERS})\b(?= *{after})", text))
+    return set(re.findall(rf"\b({GROUPS})\b(?= *{after})", text))
+
+
+def _divisions(text: str) -> set[str]:
+    return set(re.findall(r"\b[A-Z][a-z]+ Division\b", text))
 
 
 def _columns(above: Sequence[str], centres: list[float]) -> list[Column]:

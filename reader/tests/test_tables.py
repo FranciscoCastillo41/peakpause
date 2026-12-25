@@ -133,3 +133,26 @@ May 2026           0.024281   4.500903     6.433548     0.392672     4.115376"""
 
 def test_an_empty_line_between_rows_does_not_end_the_table() -> None:
     assert table_columns([*PAGE[:5], "", PAGE[6]])[6] == COLUMNS
+
+
+TWO_COLUMNS = """\
+                                     Central Division     North Division
+Rate Schedule                             Factor              Factor
+Residential Service                     $0.000849           $0.000876
+Secondary Service Less Than or Equal to 10 kW       $0.000275           $0.001074""".splitlines()
+
+
+def test_a_long_row_label_does_not_move_numbers_to_the_next_column() -> None:
+    for row in table_columns(TWO_COLUMNS)[-2:]:
+        assert [column.heading for column in row] == ["Central Division Factor", "North Division Factor"]
+
+
+def test_two_numbers_below_a_sentence_are_not_a_table() -> None:
+    sentence = "The credit applies to each customer and is as follows for the period:"
+    assert table_columns([sentence, TWO_COLUMNS[2]]) == [(), ()]
+
+
+def test_notices_another_division() -> None:
+    question = "What is the factor for Primary customers in the North Division?"
+    assert mismatch(question, "Primary  $0.000903  $0.000092", "Central Division Factor")
+    assert not mismatch(question, "Primary  $0.000903  $0.000092", "North Division Factor")
