@@ -1,0 +1,59 @@
+# GitHub's timer often starts a run many hours late or not at all, so this one is due every hour of the day.
+# Runs outside the evening, or after the call is out, end within seconds.
+name: rehearsal
+on:
+  push:
+    branches: [claude/project-thread-msf0od]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearsal
+
+jobs:
+  call:
+    # A run from another branch would publish with code that was never merged.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      log-changed: ${{ steps.log.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - id: downloads
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: data
+          key: evening-data-
+      - run: uv run --locked --no-dev peakcall fetch && uv run --locked --no-dev peakcall call --log
+        working-directory: forecast
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # Also after a failure, so the next run only downloads what is still missing.
+      - if: ${{ !cancelled() && hashFiles('data/**') != '' && steps.downloads.outputs.cache-matched-key != format('evening-data-{0}', hashFiles('data/**')) }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: data
+          key: evening-data-${{ hashFiles('data/**') }}
+      - id: log
+        run: git diff --quiet -- ledger/calls.jsonl || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # GitHub starts no workflow for a commit made with a workflow's own token, so the page has to be asked for.
+  page:
+    needs: call
+    if: ${{ needs.call.outputs.log-changed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

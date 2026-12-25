@@ -11,8 +11,13 @@ LOG_PATH = "ledger/calls.jsonl"
 BRANCH = "main"
 TIMEOUT = (8, 30)
 NOT_FOUND = 404
+CONFLICT = 409
 # Without this, GitHub would publish the token owner's own email address with every call.
 AUTHOR = {"name": "peakpause", "email": "calls@peakpause.invalid"}
+
+
+class OutdatedLogError(Exception):
+    pass
 
 
 @dataclass(frozen=True)
@@ -49,7 +54,10 @@ class LogStore:
         # GitHub refuses the write if the log changed since this version was read.
         if replacing.version is not None:
             body["sha"] = replacing.version
-        requests.put(self._url, json=body, headers=self._headers, timeout=TIMEOUT).raise_for_status()
+        response = requests.put(self._url, json=body, headers=self._headers, timeout=TIMEOUT)
+        if response.status_code == CONFLICT:
+            raise OutdatedLogError("the log changed on GitHub since it was read")
+        response.raise_for_status()
 
     def _read_blob(self, sha: str) -> dict[str, Any]:
         url = f"{API}/repos/{self.repository}/git/blobs/{sha}"
