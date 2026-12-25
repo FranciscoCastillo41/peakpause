@@ -8,6 +8,7 @@ from ratereader.answers import COMMA_FOR_POINT, dates, numbers
 FEWEST_COLUMNS = 4
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
 MOST_HEADING_LINES = 7
+CUSTOMERS = "Residential|Secondary|Primary|Transmission|Lighting"
 # In column widths.
 BARE_COLUMN_COST = 0.4
 UNUSED_HEADING_COST = 1.0
@@ -54,13 +55,17 @@ def heading_over(value: float, row: str, columns: tuple[Column, ...]) -> str | N
     return columns[cells.index([value])].heading
 
 
-def answers_another_question(question: str, row: str, heading: str) -> bool:
-    """Whether a table's row is for another date, or its column for another unit, than the question names."""
-    asked, given = dates(question), dates(row)
-    if asked and given and not asked & given:
-        return True
-    asked, given = _units(question), _units(heading)
-    return bool(asked and given and not asked & given)
+def mismatch(question: str, row: str, heading: str) -> str | None:
+    """How a table's row or column differs from the date, unit or customers the question names."""
+    pairs = (
+        (dates(question), dates(row)),
+        (_units(question), _units(heading)),
+        (_customers(question, "Service"), _customers(heading)),
+    )
+    for asked, given in pairs:
+        if asked and given and not asked & given:
+            return f"for {' and '.join(sorted(given))}, not {' or '.join(sorted(asked))}"
+    return None
 
 
 def number_cells(row: str, columns: tuple[Column, ...]) -> str:
@@ -71,6 +76,13 @@ def number_cells(row: str, columns: tuple[Column, ...]) -> str:
 
 def _units(text: str) -> set[str]:
     return set(re.findall(r"\b(?:12cp|4cp|ncp|kwh)\b", re.sub(r"(\d) +cp", r"\1cp", text.lower())))
+
+
+def _customers(text: str, after: str = "") -> set[str]:
+    """The customer groups that Texas utilities share. A question needs the word after it, because
+    "Transmission" is also in the names of charges.
+    """
+    return set(re.findall(rf"\b({CUSTOMERS})\b(?= *{after})", text))
 
 
 def _columns(above: Sequence[str], centres: list[float]) -> list[Column]:

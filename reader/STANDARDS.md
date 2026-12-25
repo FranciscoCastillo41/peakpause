@@ -10,10 +10,10 @@ Someone may move work or money because of what the reader says, so it has to sho
 |---|---|
 | A quote is copied from the document by code. The model only gives line numbers, so it can't make one up | `test_reader.py` |
 | A number, date or list of months that isn't in the quoted lines is thrown away | `test_reader.py`, `test_answers.py` |
-| An answer that fails a check gets one more try, with the reason, and has to pass the same checks | `test_reader.py` |
+| An answer that fails a check gets two more tries, with the reason, and has to pass the same checks | `test_reader.py` |
 | Quotes are at most 4 lines, from one page | `test_reader.py` |
 | A number from a table comes with its column heading, worked out from positions on the page. If the column is unclear, there is no heading | `test_tables.py` |
-| A number from a table row for another date, or a column for another unit, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
+| A number from a table row for another date, or a column for another unit or other customers, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
 | A document that changed since its questions were written is refused | `test_documents.py` |
 | The model never does math and never makes the call | A person |
 

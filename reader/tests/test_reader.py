@@ -4,7 +4,7 @@ import pytest
 
 from ratereader.answers import Kind, Value
 from ratereader.documents import Line
-from ratereader.reader import LONGEST_QUOTE_LINES, Model, Reading, read
+from ratereader.reader import LONGEST_QUOTE_LINES, MOST_RETRIES, Model, Reading, read
 from ratereader.tables import Column
 
 COLUMNS = (Column(1, "Secondary Service ($/4CP kW)"), Column(2, "Transmission Service ($/4CP kW)"))
@@ -120,10 +120,13 @@ def test_the_model_can_only_point_at_lines_it_was_shown() -> None:
 
 def test_a_number_from_another_dates_row_is_thrown_away() -> None:
     reading = read("What is the charge from August 1, 2026?", "number", PAGES, pointing_at(2, 2, 6.260839))
-    assert reading == Reading(None, "it took 6.260839 from a row or column for another date or unit")
+    assert reading == Reading(
+        None,
+        "6.260839 is for 2026-10-04, not 2026-08-01",
+    )
 
 
-def test_a_thrown_away_answer_gets_one_more_try_with_the_reason() -> None:
+def test_a_thrown_away_answer_is_tried_again_with_the_reason() -> None:
     prompts: list[str] = []
     replies = iter([pointing_at(6, 6, 6.260839), pointing_at(2, 2, 6.260839)])
 
@@ -144,3 +147,14 @@ def test_not_found_is_taken_at_its_word() -> None:
 
     ask(model)
     assert len(calls) == 1
+
+
+def test_gives_up_after_the_last_retry() -> None:
+    calls: list[str] = []
+
+    def model(prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        calls.append(prompt)
+        return pointing_at(6, 6, 6.260839)(prompt, schema)
+
+    assert ask(model).answer is None
+    assert len(calls) == 1 + MOST_RETRIES

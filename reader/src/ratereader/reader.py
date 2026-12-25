@@ -5,10 +5,11 @@ from typing import Any
 from ratereader.answers import VALUE_SCHEMAS, Answer, Kind, Value, holds
 from ratereader.documents import Line
 from ratereader.search import best_lines
-from ratereader.tables import answers_another_question, heading_over, number_cells
+from ratereader.tables import heading_over, mismatch, number_cells
 
 LONGEST_QUOTE_LINES = 4
 NEARBY_LINES = 3
+MOST_RETRIES = 2
 
 type Model = Callable[[str, dict[str, Any]], dict[str, Any]]
 
@@ -19,7 +20,7 @@ misread letters.
 - first_line and last_line: the numbers of the fewest lines that prove the answer, usually one line.
 - In a table, each number has its column in brackets. The columns are described above the rows.
 - Write dates as year-month-day."""
-SECOND_TRY = "\n\nA first answer was thrown away because {}. Look again, or set found to false."
+RETRY = "\n\nAn answer was thrown away because {}. Look again, or set found to false."
 
 
 @dataclass(frozen=True)
@@ -33,9 +34,12 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
     lines = best_lines(question, pages)
     prompt, schema = _prompt(question, lines), _schema(kind, len(lines))
     reading = _check(model(prompt, schema), question, kind, lines)
-    if reading.thrown_away is None:
-        return reading
-    return _check(model(prompt + SECOND_TRY.format(reading.thrown_away), schema), question, kind, lines)
+    for _ in range(MOST_RETRIES):
+        if reading.thrown_away is None:
+            break
+        prompt += RETRY.format(reading.thrown_away)
+        reading = _check(model(prompt, schema), question, kind, lines)
+    return reading
 
 
 def _check(reply: dict[str, Any], question: str, kind: Kind, lines: list[Line]) -> Reading:
@@ -49,8 +53,8 @@ def _check(reply: dict[str, Any], question: str, kind: Kind, lines: list[Line]) 
         return Reading(None, f"it pointed at lines without {value}")
     quote = "\n".join(line.text for line in proof)
     heading = _heading(value, proof)
-    if heading and answers_another_question(question, quote, heading):
-        return Reading(None, f"it took {value} from a row or column for another date or unit")
+    if heading and (difference := mismatch(question, quote, heading)):
+        return Reading(None, f"{value} is {difference}")
     return Reading(Answer(value, proof[0].page, quote, heading))
 
 
