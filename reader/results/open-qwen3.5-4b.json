@@ -1,9 +1,8 @@
 {
  "model": "qwen3.5-4b",
  "counts": {
-  "right": 35,
+  "right": 36,
   "missed": 3,
-  "wrong": 1,
   "other line": 1
  },
  "results": [
@@ -335,13 +334,8 @@
   },
   {
    "id": "open-33",
-   "outcome": "wrong",
-   "answer": {
-    "value": 0.0,
-    "page": 4,
-    "quote": "IDR Metered  $0.00  per 4CP kVA",
-    "heading": null
-   },
+   "outcome": "right",
+   "answer": null,
    "thrown_away": null
   },
   {
