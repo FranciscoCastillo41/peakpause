@@ -22,7 +22,8 @@ export function RateScores({ sets, chosen, onChoose }: Props) {
         />
       ))}
       <p className={css.note}>
-        Each test uses a company the reader hadn&rsquo;t seen, and was run once. The reader was
+        What a peak costs is written in the power company&rsquo;s rate sheet. The reader finds it
+        and shows the line. Each test uses a company it hadn&rsquo;t seen, and was run once. It was
         improved after the first two, so these are three versions. Lubbock&rsquo;s sheet was the
         easiest, clean text and not a scan, so its score says little about scanned tables. Read the
         line before you use an answer. None of this feeds the evening call.

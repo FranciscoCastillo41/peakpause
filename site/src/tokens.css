@@ -100,7 +100,6 @@
     --text-display: 2.25rem;
     --chart: 19rem;
     --strip: 10rem;
-    --excerpt: 19rem;
     --dot: 5px;
     --bar: 3rem;
     --tab: clamp(0.125rem, 7.27vw - 1.33rem, 0.375rem);
