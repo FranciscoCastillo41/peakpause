@@ -17,10 +17,13 @@ With Qwen3.5-4B, a small model that runs on a laptop:
 
 | Questions | Right | Not answered | Right fact, wrong line | Wrong |
 |---|---|---|---|---|
-| 20 sealed, from a utility the reader had never seen, run once | 17 | 1 | 0 | 2 |
-| 40 open, used while building it | 35 | 3 | 1 | 1 |
+| 20 sealed, second set (AEP Texas), run once | 13 | 3 | 0 | 4 |
+| 20 sealed, first set (Texas-New Mexico Power), run once on an earlier version | 17 | 1 | 0 | 2 |
+| 40 open, used while building it | 36 | 3 | 1 | 0 |
 
-The sealed score is the fair one, but 20 questions are few. Its two wrong answers were the right row of a table with the wrong customer group's column, and one charge given for another that the document doesn't list. Because it can be wrong, a person should read the line before using an answer. Every answer is in [`results/`](results/).
+Only the sealed scores are fair, because the reader was improved on the open questions and, after its one run, on the first sealed set. The second set is harder: its document lists ten similar charges for the same customers.
+
+Three of its four wrong answers took the row of another customer group, and one gave dollars for a percentage. With this many wrong answers, a person has to read the line before using one. Every answer is in [`results/`](results/), and the causes are in the [known gaps](../docs/known-gaps.md).
 
 ## Try it
 
