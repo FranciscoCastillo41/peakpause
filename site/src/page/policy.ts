@@ -33,7 +33,9 @@ export const shouldPause = (day: Pick<CallDay, 'chance'>, costPerMwh: number) =>
 export const breakEvenCost = (day: Pick<CallDay, 'chance'>) =>
   likelySaving(day, { megawatts: 1 }) / pauseHours;
 
-const windowHeldPeak = ({ start, highest }: Day) =>
+type Judged = Pick<Day, 'chance' | 'start' | 'highest'>;
+
+const windowHeldPeak = ({ start, highest }: Judged) =>
   highest >= start && highest < start + pauseHours;
 
 export function ourResult({ days, months }: History, costPerMwh: number): Result {
@@ -84,7 +86,7 @@ export function monthResult(month: Month, site: Site): MonthResult {
   return { month, outcome, pauses, dollars: saved - pauses * pauseCost(site) };
 }
 
-function outcomeOf(peak: Day, costPerMwh: number): Outcome {
+export function outcomeOf(peak: Judged, costPerMwh: number): Outcome {
   if (!shouldPause(peak, costPerMwh)) return 'ran';
   return windowHeldPeak(peak) ? 'caught' : 'wrongHours';
 }

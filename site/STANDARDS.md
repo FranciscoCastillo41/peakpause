@@ -104,6 +104,11 @@ The build reads `ledger/calls.jsonl` and keeps the last 62 calls for the page. W
 | A log that doesn't load is said, and a replayed evening never passes for a live one                         | `live.spec.ts`                 |
 | A past day's line stops at its last measured hour. Without logged hours it is a dot at its highest hour     | `live.test.ts`                 |
 | Live calls are never counted into the backtest, and missed evenings are counted                             | `live.spec.ts`                 |
+| An open month's highest day is never called caught or missed. A day that was beaten is final                | `liveMonths.test.ts`           |
+| A day whose estimated hours come close to the month's high waits until they are measured                    | `liveMonths.test.ts`           |
+| An evening without a call is listed. A peak on one is missed, one before the first call doesn't count       | `liveMonths.test.ts`           |
 | Without JavaScript the page stays a replayed evening, because plain HTML can't know that a call has expired | A person                       |
 
-Still to come: scoring a live month on the page, once one is over. `peakcall score` does it until then.
+A call can't be right or wrong the next day, because a monthly peak is only known once the month is over. What is certain earlier is that a day another day has beaten isn't the peak. So a beaten day gets its final word at once, and the highest day so far stays open.
+
+Still to come: the opponent's result next to each finished live month. `peakcall score` gives it until then.

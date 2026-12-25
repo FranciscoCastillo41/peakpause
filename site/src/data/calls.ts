@@ -1,4 +1,5 @@
 import type { DayHours, Range } from './hours.ts';
+import { judgeMonths, type LiveMonth } from './liveMonths.ts';
 import { monthKey } from './record.ts';
 
 export type LiveCall = Omit<DayHours, 'actual'> & {
@@ -13,9 +14,15 @@ export type LiveCall = Omit<DayHours, 'actual'> & {
   // The last hours of the evening it was made, which weren't measured yet.
   estimated: number;
 };
-export type LiveFile = { first: string | null; made: number; missed: number; calls: LiveCall[] };
+export type LiveFile = {
+  first: string | null;
+  made: number;
+  missed: number;
+  calls: LiveCall[];
+  months: LiveMonth[];
+};
 
-type LoggedCall = {
+export type LoggedCall = {
   day: string;
   chance: number;
   window_start: number;
@@ -26,6 +33,7 @@ type LoggedCall = {
   highest_hours_so_far: (number | null)[];
   // Missing from the first calls.
   hourly_so_far_mw?: (number[] | null)[];
+  last_month_end_hourly_mw?: number[] | null;
   hours_of_today_estimated: number;
 };
 
@@ -51,6 +59,7 @@ export function readLog(log: string): LiveFile {
         ? trim(call)
         : { ...trim(call), ...hoursOf(call) };
     }),
+    months: judgeMonths(calls),
   };
 }
 

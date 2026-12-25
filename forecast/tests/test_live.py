@@ -8,7 +8,7 @@ from peakcall import ledger, live, load_model, store
 from peakcall.forecasts import predict_months, to_forecasts
 from peakcall.load_model import Inputs
 from peakcall.store import Demand
-from peakcall.tables import ZONE, daily_peak, day_by_hour
+from peakcall.tables import ZONE, daily_peak, day_by_hour, values_on
 
 AUGUST = pd.Period("2023-08", "M")
 NOW = pd.Timestamp("2023-08-14 20:10", tz=ZONE)
@@ -52,6 +52,18 @@ def test_logs_what_the_page_reads(evening: tuple[Demand, pd.DataFrame]) -> None:
     assert [max(day) for day in call["hourly_so_far_mw"]] == call["peaks_so_far_mw"]
     assert [day.index(max(day)) for day in call["hourly_so_far_mw"]] == call["highest_hours_so_far"]
     assert {len(day) for day in call["hourly_so_far_mw"]} == {24}
+
+
+def test_logs_the_measured_last_day_of_the_month_before(evening: tuple[Demand, pd.DataFrame]) -> None:
+    by_day = day_by_hour(evening[0].actual)
+    logged = live.call_tomorrow(*evening, NOW, 6260.84)["last_month_end_hourly_mw"]
+    assert logged == [round(value) for value in values_on(by_day, pd.Timestamp("2023-07-31"))]
+
+
+def test_a_month_end_without_demand_is_logged_as_missing(evening: tuple[Demand, pd.DataFrame]) -> None:
+    by_day = day_by_hour(evening[0].actual).drop(pd.Timestamp("2023-07-31"))
+    logged = live._describe_month_so_far(by_day, pd.Timestamp("2023-08-02"))  # pyright: ignore[reportPrivateUsage]
+    assert logged["last_month_end_hourly_mw"] is None
 
 
 def test_the_last_evening_of_a_month_logs_the_whole_month(evening: tuple[Demand, pd.DataFrame]) -> None:

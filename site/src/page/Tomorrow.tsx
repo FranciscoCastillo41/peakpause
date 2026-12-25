@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import type { LiveCall } from '../data/calls.ts';
+import type { LiveFile } from '../data/calls.ts';
 import type { RaceDay } from '../data/record.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { IconButton } from '../ui/IconButton.tsx';
 import { eveningBefore, shortDay } from '../ui/words.ts';
-import { After, NotYet } from './After.tsx';
+import { After } from './After.tsx';
 import { Call } from './Call.tsx';
 import { DayChart } from './DayChart.tsx';
+import { LiveAfter } from './LiveAfter.tsx';
 import { Notice } from './Notice.tsx';
 import { Race } from './Race.tsx';
 import css from './Tomorrow.module.css';
@@ -17,7 +18,7 @@ import type { Evening } from './useEvening.ts';
 
 type Props = {
   evening: Evening;
-  latest: LiveCall | undefined;
+  live: LiveFile;
   site: Site;
   playing: boolean;
   onReplay: () => void;
@@ -29,12 +30,12 @@ type Props = {
 const dayNames: { [standing in Standing]?: string } = { tomorrow: 'Tomorrow', today: 'Today' };
 
 export function Tomorrow(props: Props) {
-  const { evening, latest, site, playing, onReplay, onDay, onSite } = props;
+  const { evening, live, site, playing, onReplay, onDay, onSite } = props;
   const { day, month, hours, revealed, inMonth } = evening;
   const [touched, setPointed] = useState<RaceDay | null>(null);
   const pointed = findPointed(month.days, playing ? null : touched, day);
   const now = useNow();
-  const standing = findStanding(latest, day, now);
+  const standing = findStanding(live, day, now);
   const open = standing in dayNames;
   const dayName = dayNames[standing] ?? shortDay(day.date);
   const paused = open && shouldPause(day, site.costPerMwh);
@@ -57,13 +58,15 @@ export function Tomorrow(props: Props) {
         onPoint={setPointed}
         onDay={onDay}
       />
-      {open && <Ending evening={evening} site={site} />}
+      <Ending evening={evening} live={live} site={site} />
     </div>
   );
 }
 
-const findStanding = (latest: LiveCall | undefined, day: RaceDay, now: Moment) =>
-  latest?.date === day.date ? standingOf(latest, now) : 'tomorrow';
+function findStanding({ calls }: LiveFile, day: RaceDay, now: Moment) {
+  const latest = calls.at(-1);
+  return latest?.date === day.date ? standingOf(latest, now) : 'tomorrow';
+}
 
 const findPointed = (days: RaceDay[], touched: RaceDay | null, shown: RaceDay) =>
   days.find((each) => each === touched && each !== shown) ?? null;
@@ -97,9 +100,9 @@ function When({ evening, standing, onStep }: Props & { standing: Standing }) {
   );
 }
 
-function Ending({ evening, site }: Pick<Props, 'evening' | 'site'>) {
+function Ending({ evening, live, site }: Pick<Props, 'evening' | 'live' | 'site'>) {
   const { day, ending, revealed, reveal } = evening;
-  if (!ending) return <NotYet month={evening.month.key} />;
+  if (!ending) return <LiveAfter date={day.date} live={live} costPerMwh={site.costPerMwh} />;
   return (
     <After
       day={day}

@@ -37,7 +37,7 @@ test('Texas summer time is used in summer', () => {
 test('counts missed evenings, and keeps the count when older calls are left out', () => {
   const file = readLog(liveLog([4, 5, 8]));
   expect(file).toMatchObject({ first: '2027-01-04', made: 3, missed: 2 });
-  expect(readLog('')).toEqual({ first: null, made: 0, missed: 0, calls: [] });
+  expect(readLog('')).toEqual({ first: null, made: 0, missed: 0, calls: [], months: [] });
 });
 
 test('a live evening holds what was known then, and nothing after', () => {

@@ -45,17 +45,6 @@ export function After({ day, result, site, revealed, onReveal }: Props) {
   );
 }
 
-export function NotYet({ month }: { month: string }) {
-  return (
-    <section className={css.after}>
-      <h2 className={css.title}>What happened</h2>
-      <p className={css.story}>
-        Nobody knows yet. The peak of {monthName(month)} is only certain once the month is over.
-      </p>
-    </section>
-  );
-}
-
 function Sums({ result, site, name }: { result: MonthResult; site: Site; name: string }) {
   const { outcome, pauses, dollars } = result;
   const caught = outcome === 'caught';
