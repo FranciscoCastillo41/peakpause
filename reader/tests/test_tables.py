@@ -108,3 +108,28 @@ def test_notices_another_date_unit_or_customer(row: str, heading: str) -> None:
 )
 def test_lets_the_rest_through(row: str, heading: str) -> None:
     assert not mismatch(ASKED, row, heading)
+
+
+def test_a_short_line_inside_the_headings_does_not_hide_the_customers() -> None:
+    page = """\
+Past rates
+
+
+                 Residential     Secondary Service         Primary Service
+                   Service     Small         Large        Small         Large
+Start     No.
+          ($/kWh)  ($/kWh)    ($/kW)       ($/4CP kW)    ($/kW)      ($/4CP kW)
+
+May 2026           0.024281   4.500903     6.433548     0.392672     4.115376""".splitlines()
+    headings = [column.heading for column in table_columns(page)[-1]]
+    assert [heading.split()[0] for heading in headings] == [
+        "Residential",
+        "Secondary",
+        "Secondary",
+        "Primary",
+        "Primary",
+    ]
+
+
+def test_an_empty_line_between_rows_does_not_end_the_table() -> None:
+    assert table_columns([*PAGE[:5], "", PAGE[6]])[6] == COLUMNS

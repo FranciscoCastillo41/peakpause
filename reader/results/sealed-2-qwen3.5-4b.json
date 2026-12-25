@@ -1,0 +1,202 @@
+{
+ "model": "qwen3.5-4b",
+ "counts": {
+  "wrong": 4,
+  "right": 13,
+  "missed": 3
+ },
+ "results": [
+  {
+   "id": "sealed-2-01",
+   "outcome": "wrong",
+   "answer": {
+    "value": 4.501,
+    "page": 4,
+    "quote": "4CP  $4.501  per Avg.4CP kW\nNCP  $3.166  per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-02",
+   "outcome": "right",
+   "answer": {
+    "value": 2.933,
+    "page": 4,
+    "quote": "4CP  $4.509  per Avg.4CP kW\nNCP  $2.933  per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-03",
+   "outcome": "right",
+   "answer": {
+    "value": 4.509,
+    "page": 4,
+    "quote": "4CP  $4.509  per Avg.4CP kW\nNCP  $2.933  per kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-04",
+   "outcome": "right",
+   "answer": {
+    "value": 4.501,
+    "page": 4,
+    "quote": "4CP  $4.501  per Avg.4CP kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-05",
+   "outcome": "right",
+   "answer": {
+    "value": 0.011525,
+    "page": 1,
+    "quote": "Primary Service  $0.011525 per Billed kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-06",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "0.000903 is not listed under the Energy Efficiency Cost Recovery Factor"
+  },
+  {
+   "id": "sealed-2-07",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": "0.000275 is not listed under the Energy Efficiency Cost Recovery Factor"
+  },
+  {
+   "id": "sealed-2-08",
+   "outcome": "right",
+   "answer": {
+    "value": 0.238983,
+    "page": 25,
+    "quote": "Primary Service  $0.238983 per Distribution Billing kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-09",
+   "outcome": "right",
+   "answer": {
+    "value": 0.053,
+    "page": 30,
+    "quote": "Secondary Service Greater than 10 kW  $0.053000 per Billed kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-10",
+   "outcome": "wrong",
+   "answer": {
+    "value": 4.032,
+    "page": 4,
+    "quote": "Transmission Service  $4.032  per Avg.4CP kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-11",
+   "outcome": "right",
+   "answer": {
+    "value": 6.0053,
+    "page": 15,
+    "quote": "Primary Service  6.0053%",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-12",
+   "outcome": "right",
+   "answer": {
+    "value": [
+     "June"
+    ],
+    "page": 1,
+    "quote": "only billed in the month ofJune.",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-13",
+   "outcome": "right",
+   "answer": {
+    "value": "2020-03-30",
+    "page": 4,
+    "quote": "Revision:  Original  Effective Date:  March 30, 2020",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-14",
+   "outcome": "right",
+   "answer": {
+    "value": 300000,
+    "page": 29,
+    "quote": "case in Docket No. 49494.  Per the Order, the total annual credit is $300,000 per year, or $150,000",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-15",
+   "outcome": "missed",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-16",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-17",
+   "outcome": "wrong",
+   "answer": {
+    "value": 0.297415,
+    "page": 25,
+    "quote": "Secondary Service Greater Than 10 kW  $0.297415  per Distribution Billing kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-18",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-19",
+   "outcome": "wrong",
+   "answer": {
+    "value": 0.053,
+    "page": 30,
+    "quote": "Secondary Service Greater than 10 kW  $0.053000 per Billed kW",
+    "heading": null
+   },
+   "thrown_away": null
+  },
+  {
+   "id": "sealed-2-20",
+   "outcome": "right",
+   "answer": null,
+   "thrown_away": null
+  }
+ ]
+}

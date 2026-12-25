@@ -7,7 +7,7 @@ from ratereader.answers import COMMA_FOR_POINT, dates, numbers
 
 FEWEST_COLUMNS = 4
 FEWEST_CELLS = 2  # in a later row, where a scan can have lost some
-MOST_HEADING_LINES = 7
+MOST_HEADING_LINES = 10
 CUSTOMERS = "Residential|Secondary|Primary|Transmission|Lighting"
 # In column widths.
 BARE_COLUMN_COST = 0.4
@@ -37,6 +37,9 @@ def table_columns(lines: Sequence[str]) -> list[tuple[Column, ...]]:
     columns: list[tuple[Column, ...]] = []
     table: _Table | None = None
     for number, line in enumerate(lines):
+        if not line.strip():
+            columns.append(())
+            continue
         centres = [_centre(cell) for cell in CELL.finditer(line)]
         if len(centres) < (FEWEST_CELLS if table else FEWEST_COLUMNS):
             table = None
@@ -90,12 +93,21 @@ def _columns(above: Sequence[str], centres: list[float]) -> list[Column]:
 
 
 def _headings(above: Sequence[str], centres: list[float]) -> tuple[str, ...]:
-    rows: list[list[str]] = []
-    for line in reversed(above[-MOST_HEADING_LINES:]):
-        if len(line) < centres[len(centres) // 2]:
-            break  # a title, which stops before it reaches the columns on the right
-        rows.insert(0, _spread(line, centres))
+    rows = [_spread(line, centres) for line in _heading_lines(above, centres) if line.strip()]
     return tuple(" ".join(filter(None, column)) for column in zip(*rows, strict=True)) or ("",) * len(centres)
+
+
+def _heading_lines(above: Sequence[str], centres: list[float]) -> Sequence[str]:
+    """The lines between a table's title and its first row. A wider gap comes after the title."""
+    nearest = above[-MOST_HEADING_LINES:]
+    for start in range(len(nearest) - 1, 0, -1):
+        if not nearest[start - 1].strip() and not nearest[start].strip():
+            return nearest[start:]
+    # Without a gap, the title is the first line that stops before it reaches the columns on the right.
+    for start in range(len(nearest) - 1, -1, -1):
+        if nearest[start].strip() and len(nearest[start]) < centres[len(centres) // 2]:
+            return nearest[start + 1 :]
+    return nearest
 
 
 def _spread(line: str, centres: list[float]) -> list[str]:

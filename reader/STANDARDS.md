@@ -14,6 +14,7 @@ Someone may move work or money because of what the reader says, so it has to sho
 | Quotes are at most 4 lines, from one page | `test_reader.py` |
 | A number from a table comes with its column heading, worked out from positions on the page. If the column is unclear, there is no heading | `test_tables.py` |
 | A number from a table row for another date, or a column for another unit or other customers, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
+| A number that isn't listed under the charge the question names is thrown away | `test_charges.py`, `test_reader.py` |
 | A document that changed since its questions were written is refused | `test_documents.py` |
 | The model never does math and never makes the call | A person |
 
@@ -25,8 +26,8 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 |---|---|
 | Every answer in the key is on the page it names | `test_answer_key.py`, not on GitHub |
 | A quarter of the questions have no answer in the document, because guessing is the worst mistake | `test_answer_key.py` |
-| The 20 sealed questions use a utility that no open question uses | `test_answer_key.py` |
-| Sealed questions are run once, after the last change to the reader. They were run on 2026-12-25. If the reader changes, its new score needs new sealed questions | A person |
+| Each sealed set uses a utility that no earlier question uses | `test_answer_key.py` |
+| A sealed set is run once, after the last change to the reader. `sealed` and `sealed-2` were run on 2026-12-25 and are practice from then on. A changed reader needs a new set | A person |
 | Fixed code does the grading. No model grades another | `test_exam.py` |
 | Right means the right fact and the line that proves it. The right fact from another line is counted separately | `test_exam.py` |
 | Results are written by `ratereader exam`, never by hand, and every miss is kept | A person |

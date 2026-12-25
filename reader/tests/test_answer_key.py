@@ -8,8 +8,8 @@ from ratereader.documents import Line, load_documents, read_pages
 from ratereader.exam import Question, load_questions
 
 DOCUMENTS = load_documents()
-OPEN, SEALED = load_questions("open"), load_questions("sealed")
-ANSWERED = [question for question in OPEN + SEALED if question.answer is not None]
+OPEN, SEALED, SEALED_2 = (load_questions(name) for name in ("open", "sealed", "sealed-2"))
+ANSWERED = [question for question in OPEN + SEALED + SEALED_2 if question.answer is not None]
 
 
 @cache
@@ -17,14 +17,18 @@ def pages(name: str) -> list[list[Line]]:
     return read_pages(DOCUMENTS[name])
 
 
-def test_sixty_questions_with_fifteen_that_have_no_answer() -> None:
-    assert (len(OPEN), len(SEALED)) == (40, 20)
-    assert len({question.id for question in OPEN + SEALED}) == 60
-    assert Counter(question.answer is None for question in OPEN + SEALED)[True] == 15
+def test_a_quarter_of_the_questions_have_no_answer() -> None:
+    for questions, unanswered in ((OPEN, 10), (SEALED, 5), (SEALED_2, 5)):
+        assert len({question.id for question in questions}) == unanswered * 4
+        assert Counter(question.answer is None for question in questions)[True] == unanswered
 
 
-def test_the_sealed_document_is_in_no_open_question() -> None:
-    assert not {q.document for q in OPEN} & {q.document for q in SEALED}
+def test_sealed_questions_use_a_document_of_their_own() -> None:
+    earlier = {q.document for q in OPEN}
+    for questions in (SEALED, SEALED_2):
+        documents = {q.document for q in questions}
+        assert not documents & earlier
+        earlier |= documents
 
 
 @pytest.mark.parametrize("question", ANSWERED, ids=lambda question: question.id)
