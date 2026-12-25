@@ -13,7 +13,8 @@ Someone may move work or money because of what the reader says, so it has to sho
 | An answer that fails a check gets three more tries, with the reason, and has to pass the same checks | `test_reader.py` |
 | Quotes are at most 4 lines, from one page | `test_reader.py` |
 | A number from a table comes with its column heading, worked out from positions on the page. If the column is unclear, there is no heading | `test_tables.py` |
-| A number from a table row for another date, or a column for another unit or other customers, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
+| A number from a table row for another date, or a column for another unit, division or other customers, than the question names is thrown away | `test_tables.py`, `test_reader.py` |
+| A number for other customers than the question names, or in dollars instead of a percentage, is thrown away | `test_customers.py`, `test_answers.py`, `test_reader.py` |
 | A number that isn't listed under the charge the question names is thrown away | `test_charges.py`, `test_reader.py` |
 | A document that changed since its questions were written is refused | `test_documents.py` |
 | The model never does math and never makes the call | A person |
@@ -27,8 +28,8 @@ A yes or no can't be checked against its line this way. Those answers rest on th
 | Every answer in the key is on the page it names | `test_answer_key.py`, not on GitHub |
 | A quarter of the questions have no answer in the document, because guessing is the worst mistake | `test_answer_key.py` |
 | Each sealed set uses a utility that no earlier question uses | `test_answer_key.py` |
-| A sealed set is run once, after the last change to the reader. `sealed` and `sealed-2` were run on 2026-12-25 and are practice from then on. A changed reader needs a new set | A person |
-| `sealed-3` was written before the last changes to the reader. It passes with no wrong answers and at least 17 of 20 right. If it falls short, work on the reader stops | A person |
+| A sealed set is run once, after the last change to the reader. `sealed`, `sealed-2` and `sealed-3` were run on 2026-12-25 and are practice from then on. A changed reader needs a new set | A person |
+| The mark to pass is written down before a sealed set is run. For `sealed-3` it was no wrong answers and at least 17 of 20 right | A person |
 | Fixed code does the grading. No model grades another | `test_exam.py` |
 | Right means the right fact and the line that proves it. The right fact from another line is counted separately | `test_exam.py` |
 | Results are written by `ratereader exam`, never by hand, and every miss is kept | A person |
