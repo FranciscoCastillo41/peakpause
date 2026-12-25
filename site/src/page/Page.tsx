@@ -7,6 +7,7 @@ import { About } from './About.tsx';
 import { Bar } from './Bar.tsx';
 import { Commands, type Command } from './Commands.tsx';
 import css from './Page.module.css';
+import { Rates } from './Rates.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
 import { TrackRecord } from './TrackRecord.tsx';
 import type { Opened } from './evenings.ts';
@@ -41,7 +42,13 @@ export function Page({ history, live, place, opened }: Props) {
   return (
     <div className={css.page}>
       <Bar view={screen.view} theme={theme} onView={see} onSheet={setSheet} />
-      <Main history={history} live={live} screen={screen} />
+      {screen.shown === 'rates' ? (
+        <main className={css.surface} data-evidence="test">
+          <Rates />
+        </main>
+      ) : (
+        <Main history={history} live={live} screen={screen} />
+      )}
       <footer className={css.footer}>
         <button type="button" className={css.about} onClick={() => setSheet('about')}>
           About peakpause and its data
@@ -111,6 +118,7 @@ function listActions(
     { name: 'Show or hide what happened', key: 'W', run: reveal },
     { name: 'Tomorrow', key: '1', run: () => see('tomorrow') },
     { name: 'Track record', key: '2', run: () => see('record') },
+    { name: 'Rates', key: '3', run: () => see('rates') },
     { name: `Switch to ${theme.other}`, run: theme.change },
     { name: 'About', run: openAbout },
   ];

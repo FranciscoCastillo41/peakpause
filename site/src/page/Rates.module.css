@@ -1,0 +1,40 @@
+.rates {
+  display: grid;
+  grid-template-columns: var(--column) minmax(0, 1fr);
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+  padding: var(--space-6) 0;
+}
+
+.answer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  height: var(--target);
+  color: var(--ink-faint);
+}
+
+.question {
+  align-content: end;
+  min-height: 3lh;
+  color: var(--ink-muted);
+}
+
+.verdict {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+@media (width < 64rem) {
+  .rates {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: 0;
+  }
+}

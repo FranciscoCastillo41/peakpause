@@ -77,14 +77,15 @@
   }
 
   .name {
-    margin-right: var(--space-2-half);
+    margin-right: calc(var(--tab) * 5 / 3);
   }
 
   .face {
-    padding: 0 var(--space-1-half);
+    padding: 0 var(--tab);
+    font-size: var(--text-tab);
   }
 
-  .jump {
+  .tab {
     place-items: center;
     min-width: var(--target);
   }
