@@ -63,8 +63,9 @@ def _verify(document: Document, content: bytes) -> None:
 
 
 def _lines(page: int, layout: str) -> list[Line]:
-    lines = [line for line in layout.splitlines() if line.strip()]
+    lines = layout.splitlines()
     return [
         Line(page, re.sub(r" {3,}", "  ", line).strip(), columns)
         for line, columns in zip(lines, table_columns(lines), strict=True)
+        if line.strip()
     ]

@@ -158,3 +158,8 @@ def test_gives_up_after_the_last_retry() -> None:
 
     assert ask(model).answer is None
     assert len(calls) == 1 + MOST_RETRIES
+
+
+def test_a_number_listed_under_another_charge_is_thrown_away() -> None:
+    reading = read("What is the Metering Charge?", "number", PAGES, pointing_at(4, 4, 700))
+    assert reading == Reading(None, "700 is not listed under the Metering Charge")

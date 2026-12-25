@@ -3,8 +3,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from ratereader.answers import VALUE_SCHEMAS, Answer, Kind, Value, holds
+from ratereader.charges import missing_charge
 from ratereader.documents import Line
-from ratereader.search import best_lines
+from ratereader.search import best_lines, section_start
 from ratereader.tables import heading_over, mismatch, number_cells
 
 LONGEST_QUOTE_LINES = 4
@@ -33,16 +34,18 @@ def read(question: str, kind: Kind, pages: list[list[Line]], model: Model) -> Re
     """The model only points at lines. The quote is copied from the document here, so it can't be made up."""
     lines = best_lines(question, pages)
     prompt, schema = _prompt(question, lines), _schema(kind, len(lines))
-    reading = _check(model(prompt, schema), question, kind, lines)
+    reading = _check(model(prompt, schema), question, kind, lines, pages)
     for _ in range(MOST_RETRIES):
         if reading.thrown_away is None:
             break
         prompt += RETRY.format(reading.thrown_away)
-        reading = _check(model(prompt, schema), question, kind, lines)
+        reading = _check(model(prompt, schema), question, kind, lines, pages)
     return reading
 
 
-def _check(reply: dict[str, Any], question: str, kind: Kind, lines: list[Line]) -> Reading:
+def _check(
+    reply: dict[str, Any], question: str, kind: Kind, lines: list[Line], pages: list[list[Line]]
+) -> Reading:
     if not reply["found"]:
         return Reading(None)
     first, last, value = reply["first_line"], reply["last_line"], reply["value"]
@@ -55,7 +58,16 @@ def _check(reply: dict[str, Any], question: str, kind: Kind, lines: list[Line]) 
     heading = _heading(value, proof)
     if heading and (difference := mismatch(question, quote, heading)):
         return Reading(None, f"{value} is {difference}")
+    if kind == "number" and (charge := missing_charge(question, _down_to(proof[-1], pages))):
+        return Reading(None, f"{value} is not listed under the {charge}")
     return Reading(Answer(value, proof[0].page, quote, heading))
+
+
+def _down_to(line: Line, pages: list[list[Line]]) -> list[str]:
+    page = line.page - 1
+    section = [above for number in range(section_start(pages, page), page + 1) for above in pages[number]]
+    end = next(number for number, above in enumerate(section) if above is line)
+    return [above.text for above in section[: end + 1]]
 
 
 def _proof(lines: list[Line], pointed_at: range, kind: Kind, value: Value) -> list[Line] | None:
