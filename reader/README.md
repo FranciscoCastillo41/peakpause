@@ -21,7 +21,7 @@ With Qwen3.5-4B, a small model that runs on a laptop:
 | 20 sealed, first set (Texas-New Mexico Power), run once on an earlier version | 17 | 1 | 0 | 2 |
 | 40 open, used while building it | 36 | 3 | 1 | 0 |
 
-Only the sealed scores are fair, because the reader was improved on the open questions and, after its one run, on the first sealed set. The second set is harder: its document lists ten similar charges for the same customers.
+Only the sealed scores are fair, because the reader was improved on the open questions and, after its one run, on the first sealed set. The second set is harder: its document lists 12 charges and credits, mostly for the same customer groups.
 
 Three of its four wrong answers took the row of another customer group, and one gave dollars for a percentage. With this many wrong answers, a person has to read the line before using one. Every answer is in [`results/`](results/), and the causes are in the [known gaps](../docs/known-gaps.md).
 
