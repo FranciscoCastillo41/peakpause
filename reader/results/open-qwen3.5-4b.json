@@ -1,8 +1,8 @@
 {
  "model": "qwen3.5-4b",
  "counts": {
-  "right": 34,
-  "missed": 4,
+  "right": 35,
+  "missed": 3,
   "wrong": 1,
   "other line": 1
  },
@@ -46,7 +46,7 @@
    "answer": {
     "value": 5.801711,
     "page": 8,
-    "quote": "Effective Date  ($/kwh)  (GA<Wh)  ($/NCP kW)  ($/4CP kW)  ($/1<Wh)  ($/NCP IW)  ($MCP JW)  (SMC PkW)  ($/4C P kW>\nOct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
+    "quote": "Oct. 4,2026  0.021669  \u00b7 0.013382  4.606104  6.536625  0.009290  3.860885  6.207957  5.801711  6.260839",
     "heading": "Primary Service Substation (SMC PkW)"
    },
    "thrown_away": null
@@ -66,7 +66,7 @@
    "id": "open-06",
    "outcome": "missed",
    "answer": null,
-   "thrown_away": "it took 6.536625 from a row or column for another date or unit"
+   "thrown_away": "6.536625 is for 2026-10-04, not 2026-08-01"
   },
   {
    "id": "open-07",
@@ -352,9 +352,14 @@
   },
   {
    "id": "open-35",
-   "outcome": "missed",
-   "answer": null,
-   "thrown_away": "it pointed at lines without 2027-06-01"
+   "outcome": "right",
+   "answer": {
+    "value": "2027-06-01",
+    "page": 99,
+    "quote": "12CP billing units not later than June  1, 2027 for all customers currently billed using 4CP\nbilling units as of the effective date of this section.",
+    "heading": null
+   },
+   "thrown_away": null
   },
   {
    "id": "open-36",
