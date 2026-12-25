@@ -102,7 +102,7 @@
     --strip: 10rem;
     --dot: 5px;
     --bar: 3rem;
-    --tab: clamp(0.125rem, 7.27vw - 1.33rem, 0.375rem);
+    --tab: clamp(0.0625rem, 7.27vw - 1.45rem, 0.375rem);
     --text-tab: clamp(0.75rem, 3.64vw + 0.022rem, 0.875rem);
     --gutter: 1.25rem;
     --axis: 1.625rem;
