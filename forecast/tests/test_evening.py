@@ -9,7 +9,7 @@ import requests
 
 from peakcall import ledger
 from peakcall.evening import publish_call
-from peakcall.publish import AUTHOR, LogStore
+from peakcall.publish import AUTHOR, LogStore, OutdatedLogError
 from peakcall.tables import ZONE
 
 NOW = pd.Timestamp("2027-02-01 18:30", tz=ZONE)
@@ -99,14 +99,33 @@ def test_a_log_too_large_for_the_contents_api_still_grows(github: FakeGitHub, tm
     assert len(ledger.read(tmp_path / "second.jsonl")) == 2
 
 
-def test_a_log_that_changed_meanwhile_is_not_overwritten(github: FakeGitHub, tmp_path: Path) -> None:
+def test_two_runs_at_once_publish_one_call(github: FakeGitHub, tmp_path: Path) -> None:
     def call_while_another_run_publishes() -> dict[str, Any]:
         publish_call(STORE, tmp_path / "other.jsonl", NOW, lambda: _call(2))
         return _call(2)
 
-    with pytest.raises(requests.HTTPError):
-        publish_call(STORE, tmp_path / "calls.jsonl", NOW, call_while_another_run_publishes)
+    publish_call(STORE, tmp_path / "calls.jsonl", NOW, call_while_another_run_publishes)
     assert len(github.commits) == 1
+    assert (tmp_path / "calls.jsonl").read_text() == github.text
+
+
+def test_a_log_that_changed_meanwhile_is_not_overwritten(github: FakeGitHub, tmp_path: Path) -> None:
+    github.text = ""
+
+    def call_while_the_log_changes() -> dict[str, Any]:
+        github.version += 1
+        return _call(2)
+
+    with pytest.raises(OutdatedLogError):
+        publish_call(STORE, tmp_path / "calls.jsonl", NOW, call_while_the_log_changes)
+    assert github.commits == []
+
+
+@pytest.mark.parametrize("time", ["2027-02-01 00:41", "2027-02-01 17:59"])
+def test_a_run_outside_the_evening_does_nothing(github: FakeGitHub, tmp_path: Path, time: str) -> None:
+    publish_call(STORE, tmp_path / "calls.jsonl", pd.Timestamp(time, tz=ZONE), lambda: _call(2))
+    assert github.commits == []
+    assert not (tmp_path / "calls.jsonl").exists()
 
 
 @pytest.mark.parametrize(("status", "encoding", "text"), [(404, "base64", None), (200, "none", "")])

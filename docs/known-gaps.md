@@ -4,8 +4,9 @@ Things we know are missing and intend to fix. Every row ends one of two ways: it
 
 | Gap | Why it matters | Done when |
 |---|---|---|
-| The free hosting for the evening job ends in January 2027 | The calls would stop, and a missed evening can't be filled in later | The job runs somewhere that stays free |
-| The job's GitHub token expires, and the only reminder is the email after a missed call | It costs at least one evening of the record | Something warns us before it expires |
+| The evening job's new home on GitHub is unproven, and its free hosting on Azure ends in January 2027 | GitHub's timer is often hours late, and a missed evening can't be filled in later | GitHub has published on real evenings with Azure only standing by, and Azure is switched off |
+| The Azure job's GitHub token expires in March 2027 | It costs an evening of the record if Azure is still in use by then | Azure is switched off and the token is deleted |
+| Once Azure is off, the job and its watcher both depend on GitHub's timer | If the timer stops, nobody is told that a call is missing | Something outside GitHub notices a missing call |
 | The page says how each live call and month went, but not how the opponent did. `peakcall score` does it by hand | The live record is the only fair test, and visitors can't see whether we beat the simple rule | The page shows each finished live month next to the opponent's |
 | A logged call doesn't say which version of the code made it, and some of its downloads are overwritten the next evening | A past call can't be recomputed exactly, and a change of method doesn't show in the record | Each entry names its code version, and its inputs are kept |
 | The page is only tested in Chromium. Safari, Firefox and a screen reader haven't been gone through | Every iPhone visitor uses Safari's engine | The list in the [page standards](../site/STANDARDS.md#what-a-person-checks) has been done on a real iPhone, and the browser tests also run in WebKit and Firefox |

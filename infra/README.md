@@ -1,5 +1,7 @@
 # Running it on Azure
 
+The job is moving to GitHub ([`evening.yml`](../.github/workflows/evening.yml), [why](../docs/decisions.md#running-it)). Until that has proven itself, both run, and whichever finishes first publishes the call.
+
 A Container Apps job wakes up each evening, makes tomorrow's call and commits it to `ledger/calls.jsonl` on GitHub. It trains the forecast again on everything known so far, so there is no saved model to go stale. If a run fails, two later ones try again. Downloads are kept on a small file share.
 
 The `watch` workflow runs on GitHub instead of Azure. It fails when a call is missing or when recent forecasts are off by more than 6% on average, and GitHub emails the owner.
