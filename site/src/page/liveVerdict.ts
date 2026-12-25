@@ -39,20 +39,25 @@ export function judgeMonth(month: LiveMonth, costPerMwh: number): Verdict {
   const { key, state, top, days } = month;
   const name = monthName(key);
   if (state === 'unclear')
-    return { words: `${name} can’t be settled, because some of its demand is missing.` };
+    return { words: `${name} can’t be settled: some of its demand is missing.` };
   if (!top) return { words: `${name} has no finished day yet.` };
   const when = `${shortDay(top.date)} at ${clock(top.highest)}`;
   const peakDay = days.find(({ date }) => date === top.date);
-  const before = peakDay ? '' : ', before the calls began';
+  if (!peakDay)
+    return {
+      words:
+        state === 'open'
+          ? `Highest so far: ${when}, before the calls began. If no later day beats it, ${name} counts neither way.`
+          : `It peaked ${when}, before the calls began, so ${name} counts neither way.`,
+    };
   if (state === 'open')
     return {
-      words: `${name} is still open. Its highest hour so far was ${when}${before}. A call is only settled as caught or missed once the month is over.`,
+      words: `Highest so far: ${when}. It only counts as caught or missed once ${name} is over.`,
     };
-  if (!peakDay) return { words: `${name} doesn’t count. It peaked ${when}${before}.` };
   const { words, outcome } = judgeDay(peakDay, state, costPerMwh);
   const off = days.filter(({ call }) => call && shouldPause(call, costPerMwh)).length;
   return {
-    words: `${name}: ${words.toLowerCase()}. It peaked ${when}, with ${off} ${off === 1 ? 'day' : 'days'} off.`,
+    words: `${words}. It was ${when}, with ${off} ${off === 1 ? 'day' : 'days'} off.`,
     ...(outcome && { outcome }),
   };
 }

@@ -1,12 +1,13 @@
 import { hoursOn, type MonthHours } from '../data/hours.ts';
 import type { CallDay, RaceDay } from '../data/record.ts';
 import { Button } from '../ui/Button.tsx';
-import { useDrag } from '../ui/useDrag.ts';
+import { Plot } from '../ui/Plot.tsx';
 import { monthDay, monthName, shortDay } from '../ui/words.ts';
 import css from './Race.module.css';
+import { Dates } from './Dates.tsx';
 import { RaceChart } from './RaceChart.tsx';
 import type { RaceMonth } from './evenings.ts';
-import { gigawatts, slotCenter } from './scale.ts';
+import { gigawatts } from './scale.ts';
 
 type Props = {
   month: RaceMonth;
@@ -24,14 +25,10 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
   const { month, day, pointed } = race;
   const { days, key } = month;
   const name = monthName(key);
-  const at = (part: number) => days[Math.min(days.length - 1, Math.max(0, Math.floor(part)))];
-  const chooseAt = (part: number) => {
-    const next = at(part * days.length);
+  const choose = (index: number) => {
+    const next = days[index];
     if (next && next !== day) onDay(next);
   };
-  const drag = useDrag(chooseAt, (part) =>
-    onPoint(part === null ? null : (at(part * days.length) ?? null)),
-  );
   const { when, value } = describe(pointed ?? day, race);
 
   return (
@@ -50,20 +47,18 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
         </div>
       </figcaption>
       <div className={css.body}>
-        <div className={css.plot} {...drag}>
+        <Plot
+          label={`Day of ${name}`}
+          text={`${when} ${value}`}
+          count={days.length}
+          chosen={days.indexOf(day)}
+          first={1}
+          onChoose={choose}
+          onPoint={(index) => onPoint(index === null ? null : (days[index] ?? null))}
+        >
           <RaceChart key={key} {...race} playing={playing} />
-          <input
-            type="range"
-            className={css.picker}
-            aria-label={`Day of ${name}`}
-            aria-valuetext={`${when} ${value}`}
-            min={1}
-            max={days.length}
-            value={day.dayOfMonth}
-            onChange={(event) => onDay(at(Number(event.target.value) - 1) ?? day)}
-          />
-        </div>
-        <Dates days={days} chosen={day} />
+        </Plot>
+        <Dates count={days.length} chosen={days.indexOf(day)} />
         <p className={css.rest}>{nameRest(race)}</p>
       </div>
     </figure>
@@ -72,23 +67,6 @@ export function Race({ playing, onReplay, onPoint, onDay, ...race }: Props) {
 
 const playIcon = <path d="M5 3.5v9l7.5-4.5z" />;
 const stopIcon = <path d="M4.5 4.5h7v7h-7z" />;
-
-function Dates({ days, chosen }: { days: RaceDay[]; chosen: RaceDay }) {
-  const look = (day: RaceDay) => {
-    if (day === chosen) return css.chosen;
-    const crowded = Math.abs(day.dayOfMonth - chosen.dayOfMonth) < 3;
-    return day.dayOfMonth % 7 === 1 && !crowded ? undefined : css.minor;
-  };
-  return (
-    <svg className={css.dates} aria-hidden="true">
-      {days.map((day, index) => (
-        <text key={day.date} x={slotCenter(index, days.length)} y="16" className={look(day)}>
-          {day.dayOfMonth}
-        </text>
-      ))}
-    </svg>
-  );
-}
 
 function nameRest({ month: { days }, day, hours, revealed }: Known & Pick<Props, 'month'>) {
   const { ahead, later } = hoursOn(hours, day.date);

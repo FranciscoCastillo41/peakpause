@@ -3,13 +3,6 @@
   margin-left: var(--axis);
 }
 
-.plot {
-  position: relative;
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-}
-
 .canvas {
   display: block;
   width: 100%;
@@ -38,26 +31,6 @@
   paint-order: stroke;
   stroke: var(--canvas);
   stroke-width: var(--line-strong);
-}
-
-.picker {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  appearance: none;
-  pointer-events: none;
-}
-
-.picker::-webkit-slider-thumb {
-  opacity: 0;
-}
-
-.picker::-moz-range-thumb {
-  opacity: 0;
 }
 
 .years {

@@ -13,7 +13,7 @@ A rule here is either enforced by a check or listed under [What a person checks]
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 

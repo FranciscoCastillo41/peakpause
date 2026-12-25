@@ -4,7 +4,8 @@ import { daysIn, monthKey } from './record.ts';
 // A beaten day can't become the month's peak any more. The top day can still lose that place.
 export type LiveDay = {
   date: string;
-  call: { chance: number; start: number } | null;
+  // `expected` is the forecast's highest hour, in gigawatts like every other demand here.
+  call: { chance: number; start: number; expected: number } | null;
   highest: number | null;
   place: 'waiting' | 'beaten' | 'top';
 };
@@ -13,6 +14,8 @@ export type LiveMonth = {
   key: string;
   state: 'open' | 'settled' | 'unclear';
   top: { date: string; highest: number } | null;
+  // Every day of the month, null until it is measured.
+  peaks: (number | null)[];
   // From the first call on, evenings without a call included.
   days: LiveDay[];
 };
@@ -35,12 +38,13 @@ export function judgeMonths(calls: LoggedCall[]): LiveMonth[] {
       key,
       state: settled ? 'settled' : over ? 'unclear' : 'open',
       top: top && { date: top.date, highest: top.highest },
+      peaks: days.map((day) => day && day.peak / 1000),
       days: inMonth.map((date) => {
         const call = byDay.get(date);
         const measured = days[Number(date.slice(8)) - 1];
         return {
           date,
-          call: call ? { chance: call.chance, start: call.window_start } : null,
+          call: call ? describeCall(call) : null,
           highest: measured?.highest ?? null,
           place: !measured ? 'waiting' : date === top?.date ? 'top' : 'beaten',
         };
@@ -48,6 +52,12 @@ export function judgeMonths(calls: LoggedCall[]): LiveMonth[] {
     };
   });
 }
+
+const describeCall = ({ chance, window_start: start, hourly_forecast_mw: hours }: LoggedCall) => ({
+  chance,
+  start,
+  expected: Math.max(...hours) / 1000,
+});
 
 type Measured = { peak: number; highest: number };
 

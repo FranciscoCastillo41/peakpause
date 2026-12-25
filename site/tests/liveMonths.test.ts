@@ -15,7 +15,7 @@ function entry({ day, peaks, at = 7, ...rest }: Entry): LoggedCall {
     day,
     chance: 0.5,
     window_start: 7,
-    hourly_forecast_mw: [],
+    hourly_forecast_mw: flat(60_000, 7),
     ahead_mw: [],
     later_mw: null,
     peaks_so_far_mw: peaks,
@@ -107,14 +107,14 @@ test('a peak from before the first call counts neither way', () => {
 test('a settled month says whether its peak was caught', () => {
   const [month] = judgeMonths([...calls, nextEvening]);
   expect(month && judgeMonth(month, 100)).toEqual({
-    words: 'January: peak caught. It peaked Thu, Jan 21 at 7\u00a0AM, with 1 day off.',
+    words: 'Peak caught. It was Thu, Jan 21 at 7\u00a0AM, with 1 day off.',
     outcome: 'caught',
   });
 });
 
 const day: LiveDay = {
   date: '2027-01-21',
-  call: { chance: 0.5, start: 7 },
+  call: { chance: 0.5, start: 7, expected: 60 },
   highest: 7,
   place: 'top',
 };
@@ -122,7 +122,11 @@ const day: LiveDay = {
 test.each([
   [day, 'Peak caught', 'Highest day so far, and the site was off'],
   [{ ...day, highest: 9 }, 'off at the wrong hours', 'but off at the wrong hours'],
-  [{ ...day, call: { chance: 0.001, start: 7 } }, 'the call was to run', 'but the call was to run'],
+  [
+    { ...day, call: { chance: 0.001, start: 7, expected: 60 } },
+    'the call was to run',
+    'but the call was to run',
+  ],
 ])('the highest day is only caught or missed once the month is settled', (each, done, open) => {
   expect(judgeDay(each, 'settled', 100).words).toContain(done);
   const waiting = judgeDay(each, 'open', 100);
@@ -133,6 +137,6 @@ test.each([
 test('a beaten day is final whatever the month still does', () => {
   const beaten: LiveDay = { ...day, place: 'beaten' };
   expect(judgeDay(beaten, 'open', 100).words).toBe('Not the peak, so 2 hours off for nothing');
-  const run = { ...beaten, call: { chance: 0.001, start: 7 } };
+  const run = { ...beaten, call: { chance: 0.001, start: 7, expected: 60 } };
   expect(judgeDay(run, 'open', 100).words).toBe('Right, it wasn’t the peak');
 });

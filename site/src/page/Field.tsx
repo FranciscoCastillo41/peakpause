@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { Month } from '../data/record.ts';
-import { useDrag } from '../ui/useDrag.ts';
+import { Plot } from '../ui/Plot.tsx';
 import css from './Field.module.css';
 import { OutcomeShape } from './OutcomeMark.tsx';
 import { shouldPause, type MonthResult } from './policy.ts';
@@ -21,15 +21,10 @@ type Props = {
 // One square for every day. Time runs left to right by month and down by day.
 export function Field({ results, chosen, words, costPerMwh, onChoose }: Props) {
   const count = results.length;
-  const at = (part: number) => Math.min(count - 1, Math.max(0, Math.floor(part * count)));
-  const drag = useDrag(
-    (part) => onChoose(at(part)),
-    (part) => part !== null && onChoose(at(part)),
-  );
   return (
     <div className={css.field}>
       <Years results={results} />
-      <div className={css.plot} {...drag}>
+      <Plot label="Month" text={words} count={count} chosen={chosen} onChoose={onChoose}>
         <svg className={css.canvas} aria-hidden="true">
           <rect
             className={css.chosen}
@@ -60,17 +55,7 @@ export function Field({ results, chosen, words, costPerMwh, onChoose }: Props) {
             </svg>
           ))}
         </svg>
-        <input
-          type="range"
-          className={css.picker}
-          aria-label="Month"
-          aria-valuetext={words}
-          min={0}
-          max={count - 1}
-          value={chosen}
-          onChange={(event) => onChoose(Number(event.target.value))}
-        />
-      </div>
+      </Plot>
       <Days />
     </div>
   );

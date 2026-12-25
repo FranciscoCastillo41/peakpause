@@ -120,10 +120,16 @@ test('says how past evenings went, and keeps the open month open', async ({ page
   await expect(page.getByText('Nobody knows yet')).toBeHidden();
   await page.keyboard.press('2');
   const section = page.locator('section[data-evidence="live"]');
-  await expect(section).toContainText('January is still open');
-  await expect(section.getByRole('row')).toHaveCount(7);
-  await expect(section.getByRole('row', { name: 'Sat, Jan 23' })).toContainText('No call');
-  await expect(section).not.toContainText(/caught\.|missed\./i);
+  await expect(section).toContainText('It only counts as caught or missed once January is over');
+  const day = section.getByRole('slider', { name: 'Live day of January' });
+  await expect(day).toHaveValue('23');
+  await expect(section).toContainText('No call.');
+  await day.press('ArrowLeft');
+  await expect(section).toContainText('Highest day so far');
+  await day.fill('2');
+  await expect(section).toContainText('Before the calls began');
+  await day.fill('31');
+  await expect(section).toContainText('Not measured yet.');
   await expect(page.locator('body')).not.toContainText('undefined');
   await hasNoViolations(page);
   for (const width of [320, 1280]) {

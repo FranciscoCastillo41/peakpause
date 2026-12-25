@@ -44,52 +44,6 @@
   font-size: var(--text-small);
 }
 
-.plot {
-  position: relative;
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-}
-
-.picker {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  appearance: none;
-  pointer-events: none;
-}
-
-.picker::-webkit-slider-thumb {
-  opacity: 0;
-}
-
-.picker::-moz-range-thumb {
-  opacity: 0;
-}
-
-.dates {
-  display: block;
-  width: 100%;
-  height: var(--space-6);
-  overflow: visible;
-}
-
-.dates text {
-  fill: var(--ink-faint);
-  font-size: var(--text-key);
-  font-variant-numeric: tabular-nums;
-  text-anchor: middle;
-}
-
-.dates .chosen {
-  fill: var(--ink);
-  font-weight: var(--weight-semibold);
-}
-
 @media (width < 48rem) {
   .caption {
     flex-wrap: wrap;
@@ -106,9 +60,5 @@
   .rest {
     position: static;
     text-align: right;
-  }
-
-  .minor {
-    display: none;
   }
 }
