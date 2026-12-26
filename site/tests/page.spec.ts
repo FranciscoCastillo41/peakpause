@@ -1,10 +1,15 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const headlines = { Tomorrow: 'tomorrow', 'Track record': 'monthly peaks', Rates: '$6.26' };
+const headlines = {
+  Tomorrow: 'tomorrow',
+  Now: 'until the price drops',
+  'Track record': 'monthly peaks',
+  Rates: '$6.26',
+};
 type View = keyof typeof headlines;
-const views: View[] = ['Tomorrow', 'Track record', 'Rates'];
-const evidence = { Tomorrow: 'Backtest', 'Track record': 'Backtest', Rates: 'Test' };
+const views: View[] = ['Tomorrow', 'Now', 'Track record', 'Rates'];
+const evidence = { Tomorrow: 'Backtest', Now: 'Replay', 'Track record': 'Backtest', Rates: 'Test' };
 
 async function open(page: Page, view: View = 'Tomorrow') {
   await page.goto('/', { waitUntil: 'networkidle' });
@@ -379,4 +384,65 @@ test('says so when the rate reader’s answers do not load', async ({ page }) =>
   await page.route('**/data/reader.json', (route) => route.abort());
   await page.goto('/?view=rates');
   await expect(page.getByText('The answers didn’t load')).toBeVisible();
+});
+
+async function openNow(page: Page) {
+  await page.goto('/?view=now', { waitUntil: 'networkidle' });
+  await expect(headline(page)).toContainText('Switch off');
+}
+
+test('Now: a stop made by hand ends when the price drops', async ({ page }) => {
+  await openNow(page);
+  await page.getByRole('button', { name: 'Switch off 10 MW' }).click();
+  await expect(headline(page)).toContainText('Stay off');
+  await page.getByRole('slider', { name: 'Time of day' }).fill(String(14 * 3600 + 40 * 60));
+  await expect(headline(page)).toContainText('Keep running');
+  await expect(page.getByText(/^Running\. Back on at 2:35/)).toBeVisible();
+});
+
+test('Now: plays by itself and works from the keyboard alone', async ({ page }) => {
+  await openNow(page);
+  await page.keyboard.press('a');
+  await expect(page.getByRole('switch', { name: 'Automatic' })).toBeChecked();
+  await expect(headline(page)).toContainText('Stay off');
+  await page.keyboard.press('Space');
+  await expect(headline(page)).toContainText('Keep running', { timeout: 10_000 });
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText(/Dec 23, 2:/)).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('slider', { name: 'Time of day' }).fill(String(8 * 3600));
+  await expect(headline(page)).toContainText('until 9');
+});
+
+test('Now: a site’s own numbers change the advice, and the past years say Backtest', async ({
+  page,
+}) => {
+  await openNow(page);
+  await page.keyboard.press('e');
+  const sheet = page.getByRole('dialog', { name: 'Your site' });
+  await expect(sheet.getByText('Backtest', { exact: true })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await sheet.getByLabel('One stop and restart loses').selectOption('$50 a MW');
+  await page.keyboard.press('Escape');
+  await expect(headline(page)).toContainText('Keep running');
+});
+
+test('Now: nothing around the chart moves while the day plays', async ({ page }) => {
+  await openNow(page);
+  await page.keyboard.press('a');
+  const slider = page.getByRole('slider', { name: 'Time of day' });
+  const place = () =>
+    slider.evaluate((input) => input.getBoundingClientRect().top + window.scrollY);
+  const before = await place();
+  for (const minutes of [-60, 1, 7, 12, 34, 40, 70]) {
+    await slider.fill(String(14 * 3600 + minutes * 60));
+    expect(await place()).toBe(before);
+  }
+});
+
+test('Now: says so when the recorded prices do not load', async ({ page }) => {
+  await page.route('**/data/now.json', (route) => route.abort());
+  await page.goto('/?view=now');
+  await expect(page.getByText('The recorded prices didn’t load')).toBeVisible();
 });

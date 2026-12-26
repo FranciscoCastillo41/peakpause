@@ -33,6 +33,8 @@ What we chose and why. A decision that changes is edited here in the same pull r
 - **Off when either the call or the price says so, not one formula for both.** A formula that added the two did slightly worse on past prices, and two plain rules can each be explained and scored alone ([`replay.rs`](../agent/src/replay.rs)).
 - **React to the last price, don't forecast the next one.** ERCOT publishes a price seconds after each five-minute run, and its own look-ahead did worse than the last price beyond half an hour. Waiting one quarter hour already keeps most of what perfect timing would save ([`prices.jsonl`](../reports/prices.jsonl)).
 - **Stop once running has lost what a stop costs.** Stopping at every high price ate most of the saving for a site that is slow to restart. This is the usual answer to renting or buying when nobody knows for how long, and it has no setting to tune ([`price.rs`](../agent/src/price.rs)).
+- **Now is a replay until a live price can reach the page.** The page loads nothing from elsewhere, and nothing we run reads ERCOT's price every five minutes yet. Four recorded days show the whole decision, and the screen says Replay ([`now_page.py`](../forecast/src/peakcall/now_page.py)).
+- **Show how long past jumps lasted, not a price forecast.** It is a count anyone can check. A forecast line would promise what ERCOT's own look-ahead couldn't keep ([`endings.ts`](../site/src/now/endings.ts)).
 - **The price rule reads no clock, file or network.** The replay and the agent can then run the same code, so what was tested is what will switch ([`price.rs`](../agent/src/price.rs)).
 
 ## The rate reader

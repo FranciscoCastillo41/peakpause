@@ -8,7 +8,7 @@ from typing import Any
 
 import pandas as pd
 
-from peakcall import backtest, evening, ledger, live, pages, price_history, store, watch
+from peakcall import backtest, evening, ledger, live, now_page, pages, price_history, store, watch
 from peakcall.correction import correct_by_month
 from peakcall.fetch import fetch_all, fetch_daily_actuals, fetch_yearly_prices
 from peakcall.publish import LogStore
@@ -61,6 +61,12 @@ def _parse_args() -> argparse.Namespace:
     prices = commands.add_parser("prices", help="write settled prices and past calls for the agent's replay")
     prices.add_argument("--record", type=Path, default=Path("../site/public/data/record.json"))
     prices.set_defaults(run=_prices)
+
+    now = commands.add_parser("now-page", help="write the days the page's Now screen replays, after `prices`")
+    now.add_argument("--recorded", type=Path, default=Path("recorded"))
+    now.add_argument("--reports", type=Path, default=Path("../reports"))
+    now.add_argument("--out", type=Path, default=Path("../site/public/data/now.json"))
+    now.set_defaults(run=_now_page)
     return parser.parse_args()
 
 
@@ -127,6 +133,10 @@ def _prices(args: argparse.Namespace) -> None:
     fetch_yearly_prices(args.data)
     target = args.data / "quarter_hours.csv"
     price_history.write(store.load_prices(args.data), args.record, target, PEAK_VALUE_PER_MW)
+
+
+def _now_page(args: argparse.Namespace) -> None:
+    now_page.write(args.recorded, args.data / "quarter_hours.csv", args.ledger, args.reports, args.out)
 
 
 def _print(value: object) -> None:

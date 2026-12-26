@@ -11,7 +11,7 @@ export function Sheet({ title, onClose, children }: Props) {
       <header className={css.header}>
         <h2 className={css.title}>{title}</h2>
         <form method="dialog">
-          <Button quiet submits>
+          <Button look="quiet" submits>
             Close
           </Button>
         </form>

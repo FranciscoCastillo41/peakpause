@@ -7,7 +7,8 @@ type Props = {
   children: ReactNode;
   onPress?: () => void;
   submits?: boolean;
-  quiet?: boolean;
+  look?: 'quiet' | 'strong';
+  disabled?: boolean;
   icon?: ReactNode;
   shortcut?: string;
 };
@@ -16,14 +17,16 @@ export function Button({
   children,
   onPress,
   submits = false,
-  quiet = false,
+  look,
+  disabled = false,
   icon,
   shortcut,
 }: Props) {
   return (
     <button
       type={submits ? 'submit' : 'button'}
-      className={quiet ? `${css.button} ${css.quiet}` : css.button}
+      className={look ? `${css.button} ${css[look]}` : css.button}
+      disabled={disabled}
       onClick={onPress}
     >
       <span className={css.face}>

@@ -1,7 +1,8 @@
 import { siteLimits, type Site } from './policy.ts';
 import { startSite } from './start.ts';
 
-export type View = 'tomorrow' | 'record' | 'rates';
+export const views = ['tomorrow', 'now', 'record', 'rates'] as const;
+export type View = (typeof views)[number];
 export type Place = { view: View; date: string; site: Site };
 
 // `home` is the evening a plain link opens: the newest live call, once there is one.
@@ -19,7 +20,7 @@ export function fromQuery(text: string, dates: string[], home: string): Place {
   const date = query.get('day') ?? home;
   const view = query.get('view');
   return {
-    view: view === 'record' || view === 'rates' ? view : 'tomorrow',
+    view: views.find((each) => each === view) ?? 'tomorrow',
     date: dates.includes(date) ? date : home,
     site: {
       megawatts: within(query.get('mw'), siteLimits.megawatts, startSite.megawatts),

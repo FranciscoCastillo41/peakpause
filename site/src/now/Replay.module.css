@@ -1,0 +1,204 @@
+.screen {
+  display: grid;
+  grid-template:
+    'decision day' auto 'cause day' 1fr 'log log' auto 'limits limits' auto / var(--column)
+    minmax(0, 1fr);
+  gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-6);
+}
+
+.screen h2 {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.decision {
+  grid-area: decision;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.steps {
+  display: flex;
+  flex: none;
+}
+
+.off,
+.waiting {
+  display: block;
+  color: var(--accent);
+}
+
+.waiting {
+  color: var(--ink-faint);
+}
+
+/* Held open for the longest of the usual sentences, so nothing jumps while the day plays. */
+.why {
+  display: block;
+  min-height: 3lh;
+}
+
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.bar {
+  height: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.bar svg {
+  height: 100%;
+}
+
+.status {
+  min-height: 2lh;
+  font-variant-numeric: tabular-nums;
+}
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--ink-muted);
+}
+
+.cause {
+  grid-area: cause;
+  min-height: 7lh;
+  padding-top: var(--space-3);
+  border-top: var(--line) solid var(--hairline);
+}
+
+.cause p,
+.did,
+.time {
+  color: var(--ink-muted);
+}
+
+.day {
+  min-width: 0;
+  grid-area: day;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.player > div {
+  flex: 1;
+}
+
+.log {
+  grid-area: log;
+  min-height: calc(var(--space-9) * 4);
+  padding-top: var(--space-4);
+  border-top: var(--line) solid var(--hairline);
+}
+
+.log ol {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+  gap: 0 var(--space-8);
+  margin: var(--space-1) calc(-1 * var(--space-2-half)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li,
+.entry {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.entry {
+  min-height: max(var(--target), var(--space-9));
+  padding: var(--space-1) var(--space-2-half);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry:hover {
+  background: var(--hover);
+}
+
+.result {
+  text-align: right;
+}
+
+.limits {
+  grid-area: limits;
+}
+
+.screen .small {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+
+@media (width < 64rem) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cause {
+    min-height: 0;
+  }
+}
+
+@media (width < 48rem) {
+  .clock {
+    flex: 1;
+    font-size: var(--text-small);
+  }
+
+  /* The arrow, not the finger's space around it, ends at the edge of the page. */
+  .steps {
+    margin-right: calc((var(--icon) - var(--target)) / 2 - var(--space-1));
+  }
+
+  .why {
+    min-height: 4lh;
+  }
+
+  .player {
+    margin-left: calc((var(--icon) - var(--target)) / 2);
+  }
+
+  .log ol {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .result {
+    grid-area: 1 / 2;
+  }
+
+  .did {
+    grid-column: 1 / -1;
+  }
+}

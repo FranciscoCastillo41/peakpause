@@ -4,14 +4,15 @@ import type { History } from '../data/record.ts';
 import { Sheet } from '../ui/Sheet.tsx';
 import { monthAndYear } from '../ui/words.ts';
 import { About } from './About.tsx';
-import { Bar } from './Bar.tsx';
+import { Bar, viewNames } from './Bar.tsx';
 import { Commands, type Command } from './Commands.tsx';
+import { Now } from './Now.tsx';
 import css from './Page.module.css';
 import { Rates } from './Rates.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
 import { TrackRecord } from './TrackRecord.tsx';
 import type { Opened } from './evenings.ts';
-import type { Place } from './link.ts';
+import { views, type Place } from './link.ts';
 import { noCalls } from './start.ts';
 import { useKeys } from './useKeys.ts';
 import { useScreen, type Screen } from './useScreen.ts';
@@ -34,21 +35,15 @@ export function Page({ history, live, place, opened }: Props) {
   const actions = listActions(screen, theme, calls.at(-1), () => setSheet('about'));
   useKeys({
     ...Object.fromEntries(actions.map(({ key, run }) => [key?.toLowerCase(), run])),
-    ArrowLeft: () => step(-1),
-    ArrowRight: () => step(1),
+    // The Now screen steps through its own days.
+    ...(screen.view !== 'now' && { ArrowLeft: () => step(-1), ArrowRight: () => step(1) }),
     'mod+k': () => setSheet('commands'),
   });
 
   return (
     <div className={css.page}>
       <Bar view={screen.view} theme={theme} onView={see} onSheet={setSheet} />
-      {screen.shown === 'rates' ? (
-        <main className={css.surface} data-evidence="test">
-          <Rates />
-        </main>
-      ) : (
-        <Main history={history} live={live} screen={screen} />
-      )}
+      <Main history={history} live={live} screen={screen} />
       <footer className={css.footer}>
         <button type="button" className={css.about} onClick={() => setSheet('about')}>
           About peakpause and its data
@@ -75,7 +70,18 @@ export function Page({ history, live, place, opened }: Props) {
 
 type MainProps = Pick<Props, 'history' | 'live'> & { screen: Screen };
 
-function Main({ history, live, screen }: MainProps) {
+function Main(props: MainProps) {
+  const { shown } = props.screen;
+  if (shown === 'now' || shown === 'rates')
+    return (
+      <main key={shown} className={css.surface} data-evidence={shown === 'now' ? 'replay' : 'test'}>
+        {shown === 'now' ? <Now /> : <Rates />}
+      </main>
+    );
+  return <Evenings {...props} />;
+}
+
+function Evenings({ history, live, screen }: MainProps) {
   const { evening, shown, site, show, step, changeSite } = screen;
   const evidence = shown === 'record' || evening.ending ? 'backtest' : 'live';
   return (
@@ -116,9 +122,11 @@ function listActions(
     ...(latest ? [{ name: 'Latest live call', key: 'L', run: () => void open(latest) }] : []),
     { name: `Replay ${monthAndYear(evening.month.key)}`, key: 'R', run: replay },
     { name: 'Show or hide what happened', key: 'W', run: reveal },
-    { name: 'Tomorrow', key: '1', run: () => see('tomorrow') },
-    { name: 'Track record', key: '2', run: () => see('record') },
-    { name: 'Rates', key: '3', run: () => see('rates') },
+    ...views.map((view, index) => ({
+      name: viewNames[view],
+      key: String(index + 1),
+      run: () => see(view),
+    })),
     { name: `Switch to ${theme.other}`, run: theme.change },
     { name: 'About', run: openAbout },
   ];

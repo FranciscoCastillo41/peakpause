@@ -79,7 +79,9 @@ const keys = [
   ['W', 'Show or hide what happened'],
   ['R', 'Replay the month, or stop'],
   ['L', 'Latest live call, once there is one'],
-  ['1 2 3', 'Tomorrow, track record, rates'],
+  ['1 2 3 4', 'Tomorrow, now, track record, rates'],
+  ['S A Z E', 'On Now: switch off, automatic, whole day, your site'],
+  ['Space', 'On Now: play or pause the day'],
   ['⌘K or Ctrl K', 'Jump to a month, a miss or a setting'],
 ] as const;
 

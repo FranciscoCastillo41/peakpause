@@ -118,7 +118,7 @@ test('says how past evenings went, and keeps the open month open', async ({ page
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByText('Evening of Thu, Jan 21, 2027')).toBeVisible();
   await expect(page.getByText('Nobody knows yet')).toBeHidden();
-  await page.keyboard.press('2');
+  await page.keyboard.press('3');
   const section = page.locator('section[data-evidence="live"]');
   await expect(section).toContainText('It only counts as caught or missed once January is over');
   const day = section.getByRole('slider', { name: 'Live day of January' });
