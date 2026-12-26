@@ -14,6 +14,7 @@ function entry({ day, peaks, at = 7, ...rest }: Entry): LoggedCall {
   return {
     day,
     chance: 0.5,
+    made_at: `${day}T00:00:00-06:00`,
     window_start: 7,
     hourly_forecast_mw: flat(60_000, 7),
     ahead_mw: [],

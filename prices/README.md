@@ -24,4 +24,10 @@ Past a limit Cloudflare stops answering until midnight UTC, and the page falls b
 
 ## Deploying
 
-Cloudflare builds this folder from `main` with `npx wrangler deploy`. The first deploy creates the store. No key is kept in the repository or on GitHub.
+By hand, because connecting Cloudflare to GitHub would let it change this repository's code and settings. Sign in once with `npx wrangler login`, then:
+
+```sh
+pnpm check && pnpm run deploy
+```
+
+The first version went in through Cloudflare's own editor on December 25, 2026, as one minified file built from this folder. No key is kept in the repository or on GitHub.

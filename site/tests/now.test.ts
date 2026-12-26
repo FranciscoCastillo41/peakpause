@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { readNow, type Run } from '../src/data/now.ts';
+import { readNow, readToday, type Run } from '../src/now/data.ts';
 import { endingsOf } from '../src/now/endings.ts';
 import { lookAt, press, switchAutomatic, type Hands } from '../src/now/moment.ts';
 import { followRule, hour, type Site } from '../src/now/rule.ts';
+import { clockAt } from '../src/now/useLivePrices.ts';
 import { causeOf, entriesOf, statusOf, verdictOn } from '../src/now/words.ts';
 
 const data = readNow(JSON.parse(readFileSync('public/data/now.json', 'utf8')));
@@ -123,4 +124,52 @@ test('the dots are the ends of past jumps that lasted at least this long', () =>
   expect(Math.min(...found.ends)).toBeGreaterThanOrEqual(afternoon(7));
   expect(endingsOf(data.jumps, at(afternoon(-30)))).toBeNull();
   expect(endingsOf({ south40: [0, 5] }, at(afternoon(7)))).toBe('too few');
+});
+
+const liveAt = (time: number, prices: number[], hands = alone) => {
+  const runs = prices.map((south, index) => [afternoon(index * 5), 20, 20, south, 20]);
+  const day = readToday({ date: '2026-12-29', runs });
+  if (!day) throw new Error('no runs');
+  return lookAt(data, day, time, site, hands);
+};
+
+test('a live stop goes on while the price stays high, and ends with it', () => {
+  const stopped = press(liveAt(afternoon(6), [160, 160]), alone);
+  expect(liveAt(afternoon(16), [160, 160, 160, 160], stopped).isOff).toBe(true);
+  expect(liveAt(afternoon(16), [160, 160, 160, 20], stopped).isOff).toBe(false);
+});
+
+test('a second stop by hand can follow a first one that ended by itself', () => {
+  const first = press(liveAt(afternoon(6), [160, 160]), alone);
+  const second = press(liveAt(afternoon(16), [160, 160, 20, 160], first), first);
+  const moment = liveAt(afternoon(17), [160, 160, 20, 160], second);
+  expect(moment.isOff).toBe(true);
+  expect(moment.off).toHaveLength(2);
+});
+
+test('switching automatic off leaves a live stop on for as long as its reason', () => {
+  const byHand = switchAutomatic(liveAt(afternoon(6), [160, 160], automatic), automatic);
+  expect(byHand.automatic).toBe(false);
+  expect(liveAt(afternoon(21), [160, 160, 160, 160, 160], byHand).isOff).toBe(true);
+});
+
+test('gives no advice on a price older than 15 minutes, and turns the site back on', () => {
+  const stopped = press(liveAt(afternoon(6), [160, 160]), alone);
+  const fresh = liveAt(afternoon(19), [160, 160], stopped);
+  expect([fresh.isOff, verdictOn(fresh).late]).toEqual([true, undefined]);
+  const late = liveAt(afternoon(20), [160, 160], stopped);
+  expect(late.isOff).toBe(false);
+  expect(verdictOn(late)).toMatchObject({ off: false, late: true });
+});
+
+test('a day without a price yet isn’t shown', () => {
+  expect(readToday({ date: '2026-12-29', runs: [] })).toBeNull();
+});
+
+test('reads the clock in Texas, in winter and in summer', () => {
+  expect(clockAt(new Date('2026-12-30T05:59:30Z'))).toEqual({
+    date: '2026-12-29',
+    time: 24 * hour - 30,
+  });
+  expect(clockAt(new Date('2026-07-01T05:00:00Z'))).toEqual({ date: '2026-07-01', time: 0 });
 });

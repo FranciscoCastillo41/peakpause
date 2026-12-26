@@ -1,14 +1,18 @@
-import type { NowCall, NowData, RecordedDay, Run } from '../data/now.ts';
+import type { NowCall, NowData, PriceDay, Run } from './data.ts';
 import { followRule, hour, type Site, type Step } from './rule.ts';
 import { join, overlap, spanAt, within, without, type Span } from './spans.ts';
 
 // What the owner did. By hand, a stop lasts until its reason is gone or the site is turned back
-// on. In automatic, `kept` are the stretches where the owner overruled the rule.
+// on. In automatic, `kept` are the stretches where the owner overruled the rule. One that goes on
+// for as long as its reason ends at Infinity, because a live jump has no known end.
 export type Hands = { automatic: boolean; stopped: Span[]; kept: Span[] };
 
 export type Moment = {
   date: string;
   time: number;
+  live: boolean;
+  // No price from the last 15 minutes.
+  isLate: boolean;
   site: Site;
   runs: Run[];
   run: Run;
@@ -31,7 +35,7 @@ const spansOf = (runs: Run[]) => join(runs.map(({ at, until }) => ({ from: at, t
 
 export function lookAt(
   { calls }: NowData,
-  { date, runs }: RecordedDay,
+  { date, runs, live }: PriceDay,
   time: number,
   site: Site,
   hands: Hands,
@@ -48,10 +52,15 @@ export function lookAt(
   const jumps = spansOf(runs.filter((each) => each[site.zone] > site.earns));
   const ruleOff = spansOf(runs.filter((_, at) => steps[at]?.phase === 'off'));
   const wanted = join(window ? [...ruleOff, window] : ruleOff);
-  const off = hands.automatic ? without(wanted, hands.kept) : hands.stopped;
+  const reasons = [...wanted, ...jumps];
+  const off = hands.automatic
+    ? without(wanted, endWithReason(hands.kept, reasons))
+    : endWithReason(hands.stopped, reasons);
   return {
     date,
     time,
+    live,
+    isLate: time >= run.until && live,
     site,
     runs,
     run,
@@ -67,6 +76,11 @@ export function lookAt(
     isOff: spanAt(off, time) !== undefined,
   };
 }
+
+const endWithReason = (spans: Span[], reasons: Span[]) =>
+  spans.map((span) =>
+    span.to === Infinity ? { ...span, to: spanAt(reasons, span.from)?.to ?? span.from } : span,
+  );
 
 function windowOf(call: NowCall | null, { earns }: Site): Span | null {
   if (!call?.pausesAt.includes(earns)) return null;
@@ -91,21 +105,27 @@ export const keptBy = (moment: Moment, stop: Span) =>
   );
 
 export function press(moment: Moment, hands: Hands): Hands {
-  const { time, wanted, jump } = moment;
+  const { time, wanted, jumps, jump } = moment;
   const list = hands.automatic ? 'kept' : 'stopped';
-  const done = hands[list].filter(({ from }) => from <= time);
+  const done = endWithReason(hands[list], [...wanted, ...jumps]).filter(({ from }) => from <= time);
   if (spanAt(done, time))
     return {
       ...hands,
       [list]: done.map((span) => (within(time, span) ? { ...span, to: time } : span)),
     };
-  const reason = spanAt(wanted, time) ?? jump;
-  return reason ? { ...hands, [list]: [...done, { from: time, to: reason.to }] } : hands;
+  const hasReason = spanAt(wanted, time) !== undefined || jump !== null;
+  return hasReason ? { ...hands, [list]: [...done, { from: time, to: Infinity }] } : hands;
 }
 
 // What the site already did stays as it was. The switch only changes what happens from now on.
 export function switchAutomatic({ off, time }: Moment, { automatic }: Hands): Hands {
   if (automatic)
-    return { automatic: false, stopped: off.filter(({ from }) => from <= time), kept: [] };
+    return {
+      automatic: false,
+      stopped: off
+        .filter(({ from }) => from <= time)
+        .map((span) => (within(time, span) ? { ...span, to: Infinity } : span)),
+      kept: [],
+    };
   return { automatic: true, stopped: [], kept: without([{ from: 0, to: time }], off) };
 }

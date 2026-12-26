@@ -1,15 +1,17 @@
 import type { LiveFile } from './calls.ts';
 import type { MonthHours } from './hours.ts';
-import { readNow, type NowData, type NowFile } from './now.ts';
 import type { ReaderSet } from './reader.ts';
 import type { RecordFile } from './record.ts';
 
-async function load<File>(path: string, options?: RequestInit): Promise<File> {
-  const response = await fetch(`data/${path}.json`, options);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+export async function loadFrom<File>(url: string, options?: RequestInit): Promise<File> {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
   const file: File = await response.json();
   return file;
 }
+
+const load = <File>(name: string, options?: RequestInit) =>
+  loadFrom<File>(`data/${name}.json`, options);
 
 export const loadRecord = () => load<RecordFile>('record');
 
@@ -30,13 +32,4 @@ let reader: Promise<ReaderSet[] | null> | undefined;
 export function loadReader() {
   reader ??= load<ReaderSet[]>('reader').catch(() => null);
   return reader;
-}
-
-let now: Promise<NowData | null> | undefined;
-
-export function loadNow() {
-  now ??= load<NowFile>('now')
-    .then(readNow)
-    .catch(() => null);
-  return now;
 }

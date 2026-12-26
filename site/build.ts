@@ -3,6 +3,7 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { pricesUrl } from './src/now/pricesUrl.ts';
 
 const logFile = process.argv[2] ?? '../ledger/calls.jsonl';
 const page = 'dist/index.html';
@@ -12,7 +13,7 @@ const policy = [
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${new URL(pricesUrl).origin}`,
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');

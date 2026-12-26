@@ -23,6 +23,7 @@ export function liveLog(days: number[], { hourly = false } = {}): string {
       const call = {
         day: `2027-01-${String(day).padStart(2, '0')}`,
         chance: record.chance[row],
+        made_at: `2027-01-${String(day - 1).padStart(2, '0')}T20:05:00-06:00`,
         window_start: record.window_start[row],
         hourly_forecast_mw: megawatts(evening.forecast),
         ahead_mw: evening.ahead.map(megawatts),

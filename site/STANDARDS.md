@@ -7,13 +7,13 @@ A rule here is either enforced by a check or listed under [What a person checks]
 ## Decisions
 
 - **React and TypeScript, turned into plain HTML at build time.** The first evening is complete without JavaScript. JavaScript adds the other evenings.
-- **The browser only loads our own files.** `peakcall backtest` writes one file for the record and one per month of hours, and `src/data/load.ts` is the only place that may fetch. The page's security policy blocks every other host, so a visitor is never tracked and an outage elsewhere can't break the page.
+- **The browser only loads what is ours.** `peakcall backtest` writes one file for the record and one per month of hours, and `src/data/load.ts` is the only place that may fetch. The Now screen also asks [our price reader](../prices/README.md) on Cloudflare for today's prices, with nothing about the visitor in the request. The page's security policy blocks every other host, so an outage elsewhere can't break the page.
 - **No component library, CSS framework, state library or chart library.** These screens don't need them. A new runtime dependency needs its size and reason in the pull request.
 - **One screen on a laptop, one column on a phone.** Styles change at 48rem and 64rem, and everything works from 320 pixels. On a phone the bar, its icons and the page share the same left and right edge, and About closes the page because the bar has no room for it.
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Now replays four recorded days for a site that pays the live price: whether running is worth it at that minute, what a stop costs, and how long past jumps lasted. Its prices are recorded, its site is simulated, and it says both. Rates shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Now follows ERCOT's five-minute price for a site that pays it: whether running is worth it at this minute, what a stop costs, and how long past jumps lasted. It can go back over today and four recorded days, labelled Replay. Its site is simulated, and it says so. Rates shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 
@@ -86,6 +86,15 @@ The last three run with the processor slowed four times on a 1.6 Mbps connection
 ## Access
 
 WCAG 2.2 AA, checked by axe in light and dark, on phone and desktop. Also checked: no sideways scroll at 320 pixels, every control reachable by keyboard with a visible outline, the same words without JavaScript, and controls big enough for a thumb.
+
+## Live prices
+
+| Rule                                                                                                 | Check                               |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Now opens on this minute in Texas, labelled Live. Anything earlier says Replay                       | `livePrices.spec.ts`                |
+| It asks for a price about once for each price run, and not while the page is in the background       | `livePrices.spec.ts`, a person      |
+| After 15 minutes without a new price it says so, gives no advice on price and turns the site back on | `now.test.ts`, `livePrices.spec.ts` |
+| Without live prices it says so and replays a recorded day                                            | `page.spec.ts`                      |
 
 ## What a person checks
 
