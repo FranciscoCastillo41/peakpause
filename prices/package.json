@@ -1,0 +1,25 @@
+{
+  "name": "peakpause-prices",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "format": "prettier --write .",
+    "check": "wrangler types && prettier --check . && tsc && oxlint --type-aware --deny-warnings && knip && vitest run && wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "knip": "6.56.2",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  }
+}

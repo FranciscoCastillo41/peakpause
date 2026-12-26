@@ -70,6 +70,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `agent/` | [The program](agent/README.md) that pauses a job for the call, and a price rule it doesn't use yet (Rust) |
 | `train/` | The training job it pauses (Python, PyTorch) |
 | `reader/` | [A reader](reader/README.md) that finds rates and rules in a power company's documents and shows the line. Not connected to the call (Python) |
+| `prices/` | [The live prices](prices/README.md) for the page's Now screen, on Cloudflare (TypeScript) |
 | `infra/` | The evening job on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
 | `reports/` | The backtest, as written by `peakcall backtest`, and [the price rule's](agent/README.md#the-price-rule) |

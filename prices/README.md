@@ -1,0 +1,27 @@
+# Live prices
+
+A small program on Cloudflare's free plan that keeps today's five-minute prices, so the page's Now screen can show them. Browsers can't read ERCOT's page from another site, and GitHub's timer is too late for a price that lasts five minutes.
+
+- A timer reads [ERCOT's price page](https://www.ercot.com/content/cdr/html/hb_lz.html) twice in every five minutes and stores each price run once, one entry per day.
+- `GET /today` answers with the day so far in Texas: `{"date": "2026-12-25", "runs": [[78616, 9.45, 11.93, 11.3, 11.93]]}`. A run is seconds since midnight, then dollars per MWh in the west, north, south and Houston.
+
+It takes the price with ERCOT's adder, because that is what a site pays. If the page changes shape, it stores nothing and the failed run shows in Cloudflare's log.
+
+```sh
+pnpm install
+pnpm check
+pnpm dev    # then curl localhost:8787/__scheduled and localhost:8787/today
+```
+
+## Limits
+
+| [Free plan](https://developers.cloudflare.com/workers/platform/limits/) | Allowed a day | Used a day                          |
+| ----------------------------------------------------------------------- | ------------- | ----------------------------------- |
+| Requests                                                                | 100,000       | One for each time an open page asks |
+| Writes to the store                                                     | 1,000         | About 288, one for each price run   |
+
+Past a limit Cloudflare stops answering until midnight UTC, and the page falls back to its replay. Nothing is charged unless someone moves the account to a paid plan.
+
+## Deploying
+
+Cloudflare builds this folder from `main` with `npx wrangler deploy`. The first deploy creates the store. No key is kept in the repository or on GitHub.
