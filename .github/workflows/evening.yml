@@ -1,5 +1,5 @@
 # GitHub's timer often starts a run many hours late or not at all, so this one is due every hour of the day.
-# Runs outside the evening, or after the call is out, end within seconds.
+# A run from 14:00 Central on waits for the evening. Other runs, and those after the call is out, end within seconds.
 name: evening
 on:
   schedule:
@@ -17,12 +17,20 @@ jobs:
     # A run from another branch would publish with code that was never merged.
     if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 310 # the longest wait, plus time to make the call
     permissions:
       contents: write
     outputs:
       log-changed: ${{ steps.log.outputs.changed }}
     steps:
+      # Calls open at 18:00, and ERCOT's measurements for the last hour need some minutes to appear.
+      - run: |
+          now=$(date +%s)
+          if (( now >= $(date -d 14:00 +%s) && now < $(date -d 18:20 +%s) )); then
+            sleep $(( $(date -d 18:20 +%s) - now ))
+          fi
+        env:
+          TZ: America/Chicago
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
