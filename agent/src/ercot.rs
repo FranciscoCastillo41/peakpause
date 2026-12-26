@@ -5,7 +5,7 @@ use anyhow::{Context, Result, ensure};
 use clap::ValueEnum;
 use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
 
-use crate::price::Reading;
+use crate::price::{Price, Reading};
 
 /// Built in, because a small server may have no time zone files. If Texas ever changes its clocks, prices
 /// look an hour off and are refused until the agent is updated.
@@ -34,7 +34,24 @@ pub fn read_page(page: &str, zone: Zone) -> Result<Reading> {
     let [_, _, _, billed, _] = cells(page, "Settlement Point").context("no price table")?;
     ensure!(words(billed).eq(["RTRDPA", "+", "LMP"]), "the price columns changed");
     let [_, _, _, price, _] = cells(page, zone.row()).context("no row for this zone")?;
-    Ok(Reading { at: time(page)?, price: price.parse()? })
+    Ok(Reading { at: time(page)?, price: read_price(price)? })
+}
+
+/// Also takes "1,234.56". No saved page has a price that high, so we don't know how ERCOT writes one.
+fn read_price(text: &str) -> Result<Price> {
+    let Some((thousands, rest)) = text.split_once(',') else { return text.parse() };
+    let bad = || format!("{text:?} is not a price");
+    let digits = thousands.trim_start_matches('-');
+    let is_grouped = (1..=3).contains(&digits.len())
+        && !digits.starts_with('0')
+        && rest.len() == 6
+        && rest.find('.') == Some(3);
+    ensure!(is_grouped && !thousands.contains('.') && !rest.starts_with('-'), bad());
+    let thousands = thousands.parse::<Price>()?.cents().checked_mul(1000).with_context(bad)?;
+    let rest = rest.parse::<Price>()?.cents();
+    let signed =
+        if thousands < 0 { thousands.checked_sub(rest) } else { thousands.checked_add(rest) };
+    signed.map(Price::from_cents).with_context(bad)
 }
 
 /// The five cells of the row that starts with `first`.
@@ -96,6 +113,42 @@ mod tests {
     fn the_price_includes_ercots_adder() {
         let page = PAGE.replace(r#"<td class="tdLeft">9.45</td>"#, "<td>5009.45</td>");
         assert_eq!(read_page(&page, Zone::West).unwrap().price.cents(), 500_945);
+    }
+
+    #[test]
+    fn a_price_may_have_a_comma_only_where_thousands_end() {
+        for (text, cents) in [
+            ("999.99", 99_999),
+            ("1234.56", 123_456),
+            ("1,234.56", 123_456),
+            ("5,000.00", 500_000),
+            ("1,000.05", 100_005),
+            ("-1,234.56", -123_456),
+            ("12,345.67", 1_234_567),
+        ] {
+            assert_eq!(read_price(text).unwrap().cents(), cents, "{text}");
+        }
+        for text in [
+            "1,23.45",
+            "1,2345.67",
+            "1234,567.89",
+            "0,123.45",
+            ",123.45",
+            "-,123.45",
+            "--1,234.56",
+            "1,-23.45",
+            "1,234",
+            "1,234.5",
+            "1,234,56",
+            "1,234,567.89",
+            "1.234,56",
+            "1.00,234.56",
+            "1, 234.56",
+            "1,234.567",
+            "1,234567",
+        ] {
+            assert!(read_price(text).is_err(), "{text}");
+        }
     }
 
     #[test]
