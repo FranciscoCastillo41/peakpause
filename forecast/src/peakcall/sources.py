@@ -47,6 +47,30 @@ def read_yearly_load(workbook: Path) -> pd.Series:
     return pd.Series(frame["ERCOT"].astype(float).to_numpy(), index=hours)
 
 
+PRICE_ZONES = {"west": "LZ_WEST", "north": "LZ_NORTH", "south": "LZ_SOUTH", "houston": "LZ_HOUSTON"}
+QUARTER_HOUR = pd.Timedelta(minutes=15)
+
+
+def read_yearly_prices(workbook: Path) -> pd.DataFrame:
+    """Settled dollars per MWh in each zone, by when the quarter hour ended and its price was known."""
+    rows = pd.concat(pd.read_excel(workbook, sheet_name=None).values()).rename(columns=str.strip)
+    quarter = ["Delivery Date", "Delivery Hour", "Delivery Interval", "Repeated Hour Flag"]
+    # Every zone is listed a second time as LZEW, weighted by use. It differs by cents and isn't shown live.
+    zones = rows[rows["Settlement Point Type"] == "LZ"].pivot(
+        index=quarter, columns="Settlement Point Name", values="Settlement Point Price"
+    )
+    label = zones.index.to_frame(index=False)
+    minutes = (label["Delivery Hour"] - 1) * 60 + label["Delivery Interval"] * 15 - 15
+    starts = pd.DatetimeIndex(pd.to_datetime(label["Delivery Date"]) + pd.to_timedelta(minutes, unit="min"))
+    is_first_autumn_hour = (label["Repeated Hour Flag"] != "Y").to_numpy()
+    ends = starts.tz_localize(ZONE, ambiguous=is_first_autumn_hour).tz_convert("UTC") + QUARTER_HOUR
+    prices = pd.DataFrame({name: zones[point].to_numpy() for name, point in PRICE_ZONES.items()}, index=ends)
+    prices = prices.sort_index()
+    if prices.isna().any(axis=None) or not prices.index.to_series().diff()[1:].eq(QUARTER_HOUR).all():
+        raise ValueError(f"{workbook.name} has missing or repeated quarter hours")
+    return prices
+
+
 def read_daily_actuals(text: str) -> pd.Series:
     rows = csv.DictReader(io.StringIO(text))
     return _sorted({_hour_start(r["OperDay"], r): float(r["TOTAL"]) for r in rows})

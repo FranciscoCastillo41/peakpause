@@ -1,5 +1,6 @@
 import type { LiveFile } from './calls.ts';
 import type { MonthHours } from './hours.ts';
+import { readNow, type NowData, type NowFile } from './now.ts';
 import type { ReaderSet } from './reader.ts';
 import type { RecordFile } from './record.ts';
 
@@ -29,4 +30,13 @@ let reader: Promise<ReaderSet[] | null> | undefined;
 export function loadReader() {
   reader ??= load<ReaderSet[]>('reader').catch(() => null);
   return reader;
+}
+
+let now: Promise<NowData | null> | undefined;
+
+export function loadNow() {
+  now ??= load<NowFile>('now')
+    .then(readNow)
+    .catch(() => null);
+  return now;
 }

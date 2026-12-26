@@ -2,14 +2,15 @@ import { Icon } from '../ui/Icon.tsx';
 import { IconButton } from '../ui/IconButton.tsx';
 import { Keycap } from '../ui/Keycap.tsx';
 import css from './Bar.module.css';
-import type { View } from './link.ts';
+import { views, type View } from './link.ts';
 import type { Theme } from './useTheme.ts';
 
-const tabs = [
-  ['tomorrow', 'Tomorrow'],
-  ['record', 'Track record'],
-  ['rates', 'Rates'],
-] as const;
+export const viewNames: { [view in View]: string } = {
+  tomorrow: 'Tomorrow',
+  now: 'Now',
+  record: 'Track record',
+  rates: 'Rates',
+};
 
 type Props = {
   view: View;
@@ -29,15 +30,16 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
         <span className={css.word}>peakpause</span>
       </span>
       <nav className={css.tabs} aria-label="Views">
-        {tabs.map(([id, name]) => (
+        {views.map((id) => (
           <button
             key={id}
             type="button"
             className={css.tab}
+            aria-label={viewNames[id]}
             aria-current={view === id ? 'page' : undefined}
             onClick={() => onView(id)}
           >
-            <span className={css.face}>{name}</span>
+            <span className={css.face}>{id === 'record' ? <RecordName /> : viewNames[id]}</span>
           </button>
         ))}
       </nav>
@@ -66,3 +68,11 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
     </header>
   );
 }
+
+// A phone's bar has room for one word.
+const RecordName = () => (
+  <>
+    <span className={css.word}>Track record</span>
+    <span className={css.short}>Record</span>
+  </>
+);

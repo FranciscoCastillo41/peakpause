@@ -1,0 +1,40 @@
+.body {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.past {
+  margin-top: var(--space-5);
+}
+
+.past h3 {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.past table {
+  width: 100%;
+  margin: var(--space-2) 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.past th {
+  color: var(--ink-muted);
+  font-weight: var(--weight-regular);
+}
+
+.past th,
+.past td {
+  padding: var(--space-1-half) 0;
+  border-bottom: var(--line) solid var(--hairline);
+  text-align: right;
+}
+
+.past th:first-child {
+  text-align: left;
+}
+
+.past p {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}

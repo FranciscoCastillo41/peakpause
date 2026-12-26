@@ -1,6 +1,13 @@
 [
-  { "name": "JavaScript", "path": "dist/assets/*.js", "limit": "90 kB", "gzip": true },
-  { "name": "CSS", "path": "dist/assets/*.css", "limit": "8 kB", "gzip": true },
+  { "name": "JavaScript", "path": "dist/assets/page-*.js", "limit": "90 kB", "gzip": true },
+  { "name": "CSS", "path": "dist/assets/page-*.css", "limit": "8 kB", "gzip": true },
+  {
+    "name": "Now screen, loaded when opened",
+    "path": ["dist/assets/*", "!dist/assets/page-*", "!dist/assets/*.woff2"],
+    "limit": "12 kB",
+    "gzip": true
+  },
+  { "name": "Recorded days", "path": "dist/data/now.json", "limit": "20 kB", "gzip": true },
   { "name": "Page HTML", "path": "dist/*.html", "limit": "20 kB", "gzip": true },
   {
     "name": "Record of every day",

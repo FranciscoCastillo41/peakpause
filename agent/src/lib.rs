@@ -8,4 +8,6 @@ pub mod feed;
 pub mod job;
 pub mod ledger;
 pub mod power;
+pub mod price;
+pub mod replay;
 pub mod supervisor;

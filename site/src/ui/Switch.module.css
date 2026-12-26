@@ -1,0 +1,41 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.track {
+  width: var(--space-6);
+  padding: var(--space-half);
+  border-radius: var(--radius-pill);
+  background: var(--control);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.track::after {
+  display: block;
+  width: var(--space-2-half);
+  height: var(--space-2-half);
+  border-radius: 50%;
+  background: var(--canvas);
+  content: '';
+  transition: translate var(--fast) var(--ease);
+}
+
+.switch[aria-checked='true'] {
+  color: var(--ink);
+}
+
+:where(.switch)[aria-checked='true'] .track {
+  background: var(--ink);
+}
+
+:where(.switch)[aria-checked='true'] .track::after {
+  translate: var(--space-2-half);
+}

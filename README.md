@@ -11,7 +11,7 @@ Texas is moving to sharing out the cost of its power lines by who is using elect
   </picture>
 </a>
 
-**[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost.
+**[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost. Its Now screen replays four recorded days of five-minute prices and asks the other question: is it worth running right now?
 
 **Status:** live since December 23, 2026. Each evening [a job on Azure](infra/README.md), or [its replacement on GitHub](.github/workflows/evening.yml), logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
 
@@ -67,12 +67,12 @@ cd ../site && pnpm install && pnpm dev   # the page
 |---|---|
 | `forecast/` | The model, the simulation, the call and its log (Python) |
 | `site/` | The page (TypeScript, React) and [its standards](site/STANDARDS.md) |
-| `agent/` | [The program](agent/README.md) that pauses a job for the call (Rust) |
+| `agent/` | [The program](agent/README.md) that pauses a job for the call, and a price rule it doesn't use yet (Rust) |
 | `train/` | The training job it pauses (Python, PyTorch) |
 | `reader/` | [A reader](reader/README.md) that finds rates and rules in a power company's documents and shows the line. Not connected to the call (Python) |
 | `infra/` | The evening job on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
-| `reports/` | The backtest, as written by `peakcall backtest` |
+| `reports/` | The backtest, as written by `peakcall backtest`, and [the price rule's](agent/README.md#the-price-rule) |
 | `docs/` | [Why it is built this way](docs/decisions.md) and [what is still missing](docs/known-gaps.md) |
 
 ## Data

@@ -68,6 +68,9 @@
   --strip: clamp(8rem, 28dvh - 5.5rem, 16rem);
   --chart: clamp(21rem, 100dvh - 20.5rem - var(--strip), 34rem);
   --field: 310px;
+  --day: clamp(15rem, 100dvh - 25rem, 26rem);
+  --price-axis: 2.5rem;
+  --jump: 4.5px;
   --square: 7px;
   --excerpt: 13.5rem;
   --measure: 44rem;
@@ -101,8 +104,10 @@
     --chart: 19rem;
     --strip: 10rem;
     --dot: 5px;
+    --day: 14rem;
+    --jump: 4px;
     --bar: 3rem;
-    --tab: clamp(0.0625rem, 7.27vw - 1.45rem, 0.375rem);
+    --tab: clamp(0rem, 7.27vw - 1.45rem, 0.375rem);
     --text-tab: clamp(0.75rem, 3.64vw + 0.022rem, 0.875rem);
     --gutter: 1.25rem;
     --axis: 1.625rem;

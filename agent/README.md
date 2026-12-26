@@ -45,4 +45,15 @@ Start the job itself rather than through a wrapper that hides its exit code.
 | `crashed` | `code`, `signal`, `in_a_row`. It gives up after 5 in a row |
 | `power` | `state`, `seconds`, `system_watts`, `gpu_watts`, at least every 5 minutes |
 
+## The price rule
+
+[`price.rs`](src/price.rs) decides when power costs more than a site earns from it. It switches off once running has lost as much as a stop and restart would, and on again as soon as the price is low, or when no price has arrived for 15 minutes. The owner says what a stop costs, and sets the longest pause and the most pauses in 24 hours. **The agent doesn't use it yet.** For now it only runs on past prices:
+
+```sh
+(cd forecast && uv run peakcall prices)   # ERCOT's settled prices since 2020, about 2 minutes
+cd agent && cargo run --release --bin peakpause-replay -- ../data/quarter_hours.csv > ../reports/prices.jsonl
+```
+
+Each line of [`prices.jsonl`](../reports/prices.jsonl) is one zone, site, cost of a stop and calendar year, with the dollars saved for each MW: by the price rule, by the evening call, and by being off when either says so. It is a backtest. It decides on the settled price of the quarter hour before, and sets no owner limits. The savings swing a lot from year to year, so quote the weakest year along with any other.
+
 The rules this code follows are in [STANDARDS.md](STANDARDS.md).
