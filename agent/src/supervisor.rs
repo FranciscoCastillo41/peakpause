@@ -3,7 +3,7 @@
 use jiff::{SignedDuration, Timestamp};
 
 use crate::call::Window;
-use crate::events::Event;
+use crate::events::{Cause, Event};
 
 const MAX_CRASHES_IN_A_ROW: u32 = 5;
 const FIRST_CRASH_WAIT: SignedDuration = SignedDuration::from_secs(10);
@@ -24,8 +24,10 @@ pub struct Situation {
     /// The pause in force, or the next one.
     pub pause: Option<Window>,
     pub exit: Option<Exit>,
-    /// False until the calls were looked up once, so the job never starts inside a window.
-    pub calls_checked: bool,
+    /// The price rule wants the job off, for nobody knows how long.
+    pub price_too_high: bool,
+    /// False until the calls and the price were looked up once, so the job never starts into a pause.
+    pub all_checked: bool,
     pub shutdown: bool,
 }
 
@@ -95,8 +97,9 @@ impl Supervisor {
             pause.opens.duration_since(seen.now).saturating_sub(self.time_to_save)
         });
         match self.phase {
-            Phase::Stopped { .. } if !seen.calls_checked => SignedDuration::MAX,
-            Phase::Stopped { .. } if self.must_be_off(seen) => seen
+            Phase::Stopped { .. } if !seen.all_checked => SignedDuration::MAX,
+            Phase::Stopped { .. } if seen.price_too_high => SignedDuration::MAX,
+            Phase::Stopped { .. } if self.window_is_near(seen) => seen
                 .pause
                 .map_or(SignedDuration::ZERO, |pause| pause.closes.duration_since(seen.now)),
             Phase::Stopped { since, wait } => wait.saturating_sub(seen.now.duration_since(since)),
@@ -109,10 +112,17 @@ impl Supervisor {
     }
 
     /// True from early enough before the window that the job can save and be gone when it opens.
-    fn must_be_off(&self, seen: &Situation) -> bool {
+    fn window_is_near(&self, seen: &Situation) -> bool {
         seen.pause.is_some_and(|pause| {
             pause.opens.duration_since(seen.now) <= self.time_to_save && seen.now < pause.closes
         })
+    }
+
+    fn reason_to_be_off(&self, seen: &Situation) -> Option<Cause> {
+        if self.window_is_near(seen) {
+            return Some(Cause::Call);
+        }
+        seen.price_too_high.then_some(Cause::Price)
     }
 
     fn while_stopped(
@@ -124,7 +134,7 @@ impl Supervisor {
         if seen.shutdown {
             return (Action::Quit, None);
         }
-        let ready = seen.calls_checked && !self.must_be_off(seen);
+        let ready = seen.all_checked && self.reason_to_be_off(seen).is_none();
         if !ready || seen.now.duration_since(since) < wait {
             return (Action::Wait, None);
         }
@@ -133,16 +143,16 @@ impl Supervisor {
     }
 
     fn while_running(&mut self, seen: &Situation) -> (Action, Option<Event<'static>>) {
-        let must_be_off = self.must_be_off(seen);
-        if !seen.shutdown && !must_be_off {
-            return (Action::Wait, None);
-        }
+        let event = match self.reason_to_be_off(seen) {
+            Some(because) => Event::PauseRequested { because },
+            None if seen.shutdown => Event::ShutdownRequested,
+            None => return (Action::Wait, None),
+        };
         let until_open = seen.pause.map(|pause| pause.opens.duration_since(seen.now));
         let allowed = until_open
-            .filter(|left| must_be_off && left.is_positive())
-            .unwrap_or(self.time_to_save);
+            .filter(SignedDuration::is_positive)
+            .map_or(self.time_to_save, |left| left.min(self.time_to_save));
         self.phase = Phase::Stopping { since: seen.now, allowed, killed: false };
-        let event = if must_be_off { Event::PauseRequested } else { Event::ShutdownRequested };
         (Action::AskToStop, Some(event))
     }
 
@@ -204,7 +214,14 @@ mod tests {
     }
 
     fn seen(second: i64, pause: Option<Window>, exit: Option<Exit>) -> Situation {
-        Situation { now: at(second), pause, exit, calls_checked: true, shutdown: false }
+        Situation {
+            now: at(second),
+            pause,
+            exit,
+            price_too_high: false,
+            all_checked: true,
+            shutdown: false,
+        }
     }
 
     fn running(second: i64) -> Supervisor {
@@ -220,7 +237,10 @@ mod tests {
         assert_eq!(supervisor.step(&seen(879, pause, None)), (Action::Wait, None));
         assert_eq!(supervisor.quiet_for(&seen(879, pause, None)).as_secs(), 1);
         let asked = supervisor.step(&seen(880, pause, None));
-        assert_eq!(asked, (Action::AskToStop, Some(Event::PauseRequested)));
+        assert_eq!(
+            asked,
+            (Action::AskToStop, Some(Event::PauseRequested { because: Cause::Call }))
+        );
         let stopped = Event::Stopped { saved: true, killed: false, seconds_to_stop: 3.0 };
         assert_eq!(
             supervisor.step(&seen(883, pause, Some(Exit::Saved))),
@@ -239,6 +259,47 @@ mod tests {
         assert_eq!(supervisor.step(&seen(1619, pause, None)).0, Action::Wait);
         assert_eq!(supervisor.step(&seen(1620, pause, None)).0, Action::Kill);
         assert_eq!(supervisor.step(&seen(1621, pause, None)).0, Action::Wait);
+    }
+
+    #[test]
+    fn a_high_price_stops_the_job_until_it_is_over() {
+        let high = |second, exit| Situation { price_too_high: true, ..seen(second, None, exit) };
+        let mut supervisor = running(0);
+        let asked = supervisor.step(&high(50, None));
+        assert_eq!(
+            asked,
+            (Action::AskToStop, Some(Event::PauseRequested { because: Cause::Price }))
+        );
+        assert_eq!(supervisor.step(&high(169, None)).0, Action::Wait);
+        assert_eq!(supervisor.step(&high(170, None)).0, Action::Kill);
+        assert_eq!(supervisor.step(&high(170, Some(CRASH))).0, Action::Wait);
+        assert_eq!(supervisor.step(&high(9000, None)).0, Action::Wait);
+        assert_eq!(supervisor.quiet_for(&high(9000, None)), SignedDuration::MAX);
+        assert_eq!(supervisor.step(&seen(9001, None, None)).0, Action::Start);
+    }
+
+    #[test]
+    fn a_high_price_never_keeps_the_job_alive_into_a_window() {
+        let pause = Some(window(1000, 2000));
+        let high = |second| Situation { price_too_high: true, ..seen(second, pause, None) };
+        for asked in [100, 879, 881, 999] {
+            let mut supervisor = running(0);
+            assert_eq!(supervisor.step(&high(asked)).0, Action::AskToStop);
+            let left = supervisor.quiet_for(&high(asked)).as_secs();
+            assert_eq!(left, 120.min(1000 - asked));
+            assert_eq!(supervisor.step(&high(asked + left)).0, Action::Kill);
+        }
+    }
+
+    #[test]
+    fn a_low_price_does_not_end_the_pause_of_a_call() {
+        let pause = Some(window(1000, 2000));
+        let mut supervisor = running(0);
+        let high = Situation { price_too_high: true, ..seen(500, pause, None) };
+        assert_eq!(supervisor.step(&high).0, Action::AskToStop);
+        assert_eq!(supervisor.step(&seen(1500, pause, Some(Exit::Saved))).0, Action::Wait);
+        assert_eq!(supervisor.step(&seen(1999, pause, None)).0, Action::Wait);
+        assert_eq!(supervisor.step(&seen(2000, None, None)).0, Action::Start);
     }
 
     #[test]
@@ -265,9 +326,9 @@ mod tests {
     }
 
     #[test]
-    fn nothing_starts_before_the_calls_are_checked() {
+    fn nothing_starts_before_everything_is_checked() {
         let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE);
-        let unchecked = Situation { calls_checked: false, ..seen(60, None, None) };
+        let unchecked = Situation { all_checked: false, ..seen(60, None, None) };
         assert_eq!(supervisor.step(&unchecked), (Action::Wait, None));
         assert_eq!(supervisor.step(&seen(61, None, None)).0, Action::Start);
     }

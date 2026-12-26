@@ -39,6 +39,9 @@ What we chose and why. A decision that changes is edited here in the same pull r
 - **Take a price run only if it is newer than the last.** ERCOT's page sometimes shows an older copy of itself a few seconds after a newer one ([`days.ts`](../prices/src/days.ts)).
 - **Show how long past jumps lasted, not a price forecast.** It is a count anyone can check. A forecast line would promise what ERCOT's own look-ahead couldn't keep ([`endings.ts`](../site/src/now/endings.ts)).
 - **The price rule reads no clock, file or network.** The replay and the agent can then run the same code, so what was tested is what will switch ([`price.rs`](../agent/src/price.rs)).
+- **The agent reads ERCOT's page itself, not our copy on Cloudflare.** Our cloud can then be down or broken into, and no site is switched because of it ([`ercot.rs`](../agent/src/ercot.rs)).
+- **The price rule only gives advice until the owner allows pauses, and has no default limits.** Only the owner knows what a stop costs, and a program that stops work shouldn't start doing it after an update ([agent](../agent/README.md#the-price-rule)).
+- **The event log is the agent's memory of price pauses.** A second file could disagree with the record that people read ([`events.rs`](../agent/src/events.rs)).
 
 ## The rate reader
 

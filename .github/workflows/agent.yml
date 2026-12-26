@@ -1,7 +1,7 @@
 name: agent
 on:
   pull_request:
-    paths: &paths [agent/**, train/**, forecast/src/peakcall/ledger.py, .github/workflows/agent.yml]
+    paths: &paths [agent/**, train/**, prices/tests/prices.html, forecast/src/peakcall/ledger.py, .github/workflows/agent.yml]
   push:
     branches: [main]
     paths: *paths

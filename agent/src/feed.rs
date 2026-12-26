@@ -3,32 +3,27 @@
 use std::fs::{self, File};
 use std::io::{BufReader, ErrorKind};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 use jiff::{SignedDuration, Timestamp};
 
 use crate::call::{Decision, Site, Window, decide};
+use crate::download::{Download, Trouble};
 use crate::events::Event;
 use crate::ledger::{LedgerReader, MAX_LEDGER_BYTES, Tip};
 
 /// The whole log every time, changed or not, so there is no special case to go wrong.
 const FETCH_EVERY: SignedDuration = SignedDuration::from_mins(15);
-const MAX_FETCH_SECONDS: &str = "60";
 
 #[derive(Debug)]
 pub struct Feed {
     site: Site,
-    download: Command,
-    downloading: Option<Child>,
-    checked: bool,
-    last_started: Option<Timestamp>,
-    arrived: PathBuf,
+    download: Download,
     kept: PathBuf,
     reader: LedgerReader,
     tip: Option<Tip>,
     decisions: [Option<Decision>; 2],
-    trouble: String,
+    trouble: Trouble,
 }
 
 impl Feed {
@@ -37,16 +32,12 @@ impl Feed {
         let arrived = directory.join("calls.arrived.jsonl");
         let mut feed = Self {
             site,
-            download: curl(url, &arrived),
-            downloading: None,
-            checked: false,
-            last_started: None,
-            arrived,
+            download: Download::new(url, arrived, MAX_LEDGER_BYTES, FETCH_EVERY),
             kept: directory.join("calls.jsonl"),
             reader: LedgerReader::default(),
             tip: None,
             decisions: [None; 2],
-            trouble: String::new(),
+            trouble: Trouble::default(),
         };
         match File::open(&feed.kept) {
             Ok(file) => {
@@ -61,42 +52,28 @@ impl Feed {
 
     /// Starts or finishes a download when it is time to. Returns what is worth logging.
     pub fn advance(&mut self, now: Timestamp) -> Result<Option<Event<'_>>> {
-        let Some(child) = &mut self.downloading else {
-            if self.quiet_for(now) <= SignedDuration::ZERO {
-                self.last_started = Some(now);
-                self.downloading = Some(self.download.spawn().context("cannot run curl")?);
-            }
-            return Ok(None);
-        };
-        let Some(status) = child.try_wait()? else { return Ok(None) };
-        self.downloading = None;
-        self.checked = true;
         let known = self.tip;
-        let taken_in = if status.success() {
-            self.take_in_arrived()
-        } else {
-            Err(anyhow::anyhow!("curl failed with {status}"))
+        let arrived = match self.download.advance(now)? {
+            None => return Ok(None),
+            Some(ended) => ended.map(Path::to_owned),
         };
-        if let Err(error) = taken_in {
-            return Ok(self.refuse(format!("{error:#}")));
+        if let Err(error) = arrived.and_then(|file| self.take_in_arrived(&file)) {
+            let reason = self.trouble.report(&error);
+            return Ok(reason.map(|reason| Event::CallsRefused { reason }));
         }
-        self.trouble.clear();
+        self.trouble.is_over();
         Ok(self.newest_call().filter(|_| self.tip != known))
     }
 
     #[must_use]
     pub fn quiet_for(&self, now: Timestamp) -> SignedDuration {
-        match (&self.downloading, self.last_started) {
-            (Some(_), _) => SignedDuration::MAX,
-            (None, None) => SignedDuration::ZERO,
-            (None, Some(started)) => FETCH_EVERY.saturating_sub(now.duration_since(started)),
-        }
+        self.download.quiet_for(now)
     }
 
     /// True once a download has finished, well or badly.
     #[must_use]
     pub fn is_checked(&self) -> bool {
-        self.checked
+        self.download.has_finished_once()
     }
 
     /// The pause in force, or the next one.
@@ -116,9 +93,9 @@ impl Feed {
         })
     }
 
-    fn take_in_arrived(&mut self) -> Result<()> {
-        self.take_in(File::open(&self.arrived)?)?;
-        Ok(fs::rename(&self.arrived, &self.kept)?)
+    fn take_in_arrived(&mut self, arrived: &Path) -> Result<()> {
+        self.take_in(File::open(arrived)?)?;
+        Ok(fs::rename(arrived, &self.kept)?)
     }
 
     /// Changes nothing unless the whole log is good.
@@ -135,35 +112,4 @@ impl Feed {
         self.decisions = decisions;
         Ok(())
     }
-
-    /// The same trouble is reported once, not every fifteen minutes.
-    fn refuse(&mut self, reason: String) -> Option<Event<'_>> {
-        let is_new = reason != self.trouble;
-        self.trouble = reason;
-        is_new.then_some(Event::CallsRefused { reason: &self.trouble })
-    }
-}
-
-impl Drop for Feed {
-    fn drop(&mut self) {
-        if let Some(child) = &mut self.downloading {
-            // It may have just finished, and it ends by itself within a minute anyway.
-            drop(child.kill());
-        }
-    }
-}
-
-/// The system's own curl, so its TLS code is patched with the system and not by us.
-fn curl(url: &str, output: &Path) -> Command {
-    let mut command = Command::new("curl");
-    command
-        .args(["--disable", "--fail", "--silent", "--proto", "=https,file"])
-        .args(["--max-time", MAX_FETCH_SECONDS, "--max-filesize"])
-        .arg(MAX_LEDGER_BYTES.to_string())
-        .arg("--output")
-        .arg(output)
-        .args(["--", url])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null());
-    command
 }
