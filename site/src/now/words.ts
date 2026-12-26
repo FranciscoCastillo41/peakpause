@@ -1,5 +1,5 @@
-import { zones, type FullLine, type NowCall, type Zone } from '../data/now.ts';
-import { clock, dollars, percent } from '../ui/words.ts';
+import { zones, type FullLine, type NowCall, type Zone } from './data.ts';
+import { clock, dollars, monthName, percent } from '../ui/words.ts';
 import { keptBy, lostByRunning, stopCost, type Moment } from './moment.ts';
 import { hour, type Site } from './rule.ts';
 import { lengthOf, overlap, spanAt, upTo, within, without, type Span } from './spans.ts';
@@ -28,11 +28,23 @@ export function duration(seconds: number) {
 
 const keptOrLost = (value: number) => `${value < 0 ? 'Lost' : 'Kept'} ${dollars(value)}`;
 
-export type Verdict = { off: boolean; waiting?: boolean; until?: string; why: string };
+export type Verdict = {
+  off: boolean;
+  waiting?: boolean;
+  late?: boolean;
+  until?: string;
+  why: string;
+};
 
 export function verdictOn(moment: Moment): Verdict {
   const { run, step, site, loses, call, window, time } = moment;
   if (call && within(time, window)) return callVerdict(moment, call);
+  if (moment.isLate)
+    return {
+      off: false,
+      late: true,
+      why: `The last one is from ${clockTime(run.at)}, too old to act on. ERCOT usually sends one every five minutes.`,
+    };
   const costs = `Power in the ${zoneNames[site.zone]} zone costs ${price(run[site.zone])} per MWh`;
   const eachHour = `${costs}. Your site earns $${site.earns} from it, so each hour you run loses ${dollars(loses)}.`;
   if (step.phase === 'off') return { off: true, until: 'until the price drops', why: eachHour };
@@ -126,11 +138,13 @@ const apart = 20;
 
 export function causeOf(moment: Moment, line: FullLine): Cause {
   const { date, time, site } = moment;
+  if (moment.isLate)
+    return { title: 'No fresh price', text: 'There is nothing to explain until the next one.' };
   const isLineJump = date === line.day && site.zone === 'south' && time >= line.from;
   return isLineJump ? lineCause(line, time) : compareZones(moment);
 }
 
-function compareZones({ run, site }: Moment): Cause {
+function compareZones({ run, site, live }: Moment): Cause {
   const ours = run[site.zone];
   const others = zones.filter((zone) => zone !== site.zone).map((zone) => run[zone]);
   if (ours <= site.earns)
@@ -142,7 +156,7 @@ function compareZones({ run, site }: Moment): Cause {
   if (ours - middle > apart)
     return {
       title: 'Not sure',
-      text: `Only the ${zoneNames[site.zone]} zone is high, so a power line is likely. Several were full at once, and the data doesn’t say which one did it.`,
+      text: `Only the ${zoneNames[site.zone]} zone is high, so a power line is likely. ${live ? 'ERCOT names the full lines later, and this page doesn’t read that list live yet.' : 'Several were full at once, and the data doesn’t say which one did it.'}`,
     };
   return {
     title: 'Not one power line',
@@ -193,10 +207,9 @@ function jumpEntry(moment: Moment, jump: Span): Entry | null {
   };
 }
 
-function callEntry({ call, window, off, time, site }: Moment): Entry {
+function callEntry({ date, call, window, off, time, site }: Moment): Entry {
   const name = 'Evening call';
-  if (!call)
-    return { at: 0, when: 'All day', name, did: 'None yet. The first one was for December 24' };
+  if (!call) return { at: 0, when: 'All day', name, did: 'No call for this day' };
   if (!window) {
     const chance = call.chance < 0.01 ? 'under 1%' : percent(call.chance);
     return {
@@ -214,7 +227,7 @@ function callEntry({ call, window, off, time, site }: Moment): Entry {
     when: `${clock(call.start)} to ${clock(call.start + call.hours)}`,
     name,
     did: stopped ? `Off for ${duration(stopped)}` : ran,
-    result: stopped || time < window.to ? worth : 'Known after December',
+    result: stopped || time < window.to ? worth : `Known after ${monthName(date)}`,
   };
 }
 

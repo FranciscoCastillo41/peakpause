@@ -71,11 +71,16 @@ export function Page({ history, live, place, opened }: Props) {
 type MainProps = Pick<Props, 'history' | 'live'> & { screen: Screen };
 
 function Main(props: MainProps) {
-  const { shown } = props.screen;
+  const { screen, live } = props;
+  const { shown } = screen;
   if (shown === 'now' || shown === 'rates')
     return (
-      <main key={shown} className={css.surface} data-evidence={shown === 'now' ? 'replay' : 'test'}>
-        {shown === 'now' ? <Now /> : <Rates />}
+      <main
+        key={shown}
+        className={css.surface}
+        {...(shown === 'rates' && { 'data-evidence': 'test' })}
+      >
+        {shown === 'now' ? <Now calls={(live ?? noCalls).calls} /> : <Rates />}
       </main>
     );
   return <Evenings {...props} />;

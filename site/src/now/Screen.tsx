@@ -1,6 +1,7 @@
 import { use, useState } from 'react';
-import { loadNow } from '../data/load.ts';
-import type { NowData } from '../data/now.ts';
+import type { LiveCall } from '../data/calls.ts';
+import { loadFirstToday, loadRecorded } from './load.ts';
+import type { NowCall, NowData, PriceDay } from './data.ts';
 import { useKeys } from '../page/useKeys.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -12,10 +13,11 @@ import { Slider } from '../ui/Slider.tsx';
 import { Switch } from '../ui/Switch.tsx';
 import { monthDay } from '../ui/words.ts';
 import { PriceChart } from './PriceChart.tsx';
-import css from './Replay.module.css';
+import css from './Screen.module.css';
 import { SiteSheet } from './SiteSheet.tsx';
+import { dayAfter, withCalls } from './calls.ts';
 import { endingsOf } from './endings.ts';
-import { useReplayedDay, type ReplayedDay } from './useReplayedDay.ts';
+import { useShownDay, type ShownDay } from './useShownDay.ts';
 import {
   barOf,
   causeOf,
@@ -27,14 +29,15 @@ import {
   type Verdict,
 } from './words.ts';
 
-export function Replay() {
-  const data = use(loadNow());
-  if (!data) return <p>The recorded prices didn&rsquo;t load. Reload to try again.</p>;
-  return <Screen data={data} />;
+export function Screen({ calls }: { calls: LiveCall[] }) {
+  const recorded = use(loadRecorded());
+  const today = use(loadFirstToday());
+  if (!recorded) return <p>The recorded prices didn&rsquo;t load. Reload to try again.</p>;
+  return <Loaded data={withCalls(recorded, calls)} today={today} />;
 }
 
-function Screen({ data }: { data: NowData }) {
-  const day = useReplayedDay(data);
+function Loaded({ data, today }: { data: NowData; today: PriceDay | null }) {
+  const day = useShownDay(data, today);
   const [wide, setWide] = useState(false);
   const [editing, setEditing] = useState(false);
   const { moment } = day;
@@ -44,12 +47,13 @@ function Screen({ data }: { data: NowData }) {
     a: day.switchAutomatic,
     z: () => setWide(!wide),
     e: () => setEditing(true),
+    n: day.follow,
     ' ': day.play,
     ArrowLeft: () => day.step(-1),
     ArrowRight: () => day.step(1),
   });
   return (
-    <div className={css.screen}>
+    <div className={css.screen} data-evidence={day.isFollowing ? 'live' : 'replay'}>
       <Decision day={day} onEdit={() => setEditing(true)} />
       <section className={css.day} aria-label="The day’s price">
         <PriceChart
@@ -66,10 +70,11 @@ function Screen({ data }: { data: NowData }) {
         <p>{cause.text}</p>
         {cause.source && <p className={css.small}>{cause.source}</p>}
       </section>
-      <Log day={day} />
+      <Log day={day} nextCall={data.calls[dayAfter(moment.date)]} />
       <p className={`${css.small} ${css.limits}`}>
-        The site is simulated: nothing is switched off. Prices are ERCOT&rsquo;s five-minute prices,
-        recorded December 22 to 25, 2026. This project has no tie to ERCOT.
+        The site is simulated: nothing is switched off. Prices are ERCOT&rsquo;s five-minute prices,{' '}
+        {moment.live ? 'shown a few minutes after each one starts' : 'recorded'}. This project has
+        no tie to ERCOT.
       </p>
       {editing && (
         <SiteSheet
@@ -83,26 +88,13 @@ function Screen({ data }: { data: NowData }) {
   );
 }
 
-function Decision({ day, onEdit }: { day: ReplayedDay; onEdit: () => void }) {
-  const { moment, automatic, isFirst, isLast, step } = day;
+function Decision({ day, onEdit }: { day: ShownDay; onEdit: () => void }) {
+  const { moment, automatic } = day;
   const verdict = verdictOn(moment);
   const bar = barOf(moment, verdict);
   return (
     <section className={css.decision} aria-label="What to do now">
-      <div className={css.when}>
-        <Badge>Replay</Badge>
-        <span className={css.clock}>
-          {monthDay(moment.date)}, {clockTime(moment.time)}
-        </span>
-        <span className={css.steps}>
-          <IconButton label="Day before" disabled={isFirst} onPress={() => step(-1)}>
-            <path d="M10 3.5L5.5 8l4.5 4.5" />
-          </IconButton>
-          <IconButton label="Next day" disabled={isLast} onPress={() => step(1)}>
-            <path d="M6 3.5L10.5 8L6 12.5" />
-          </IconButton>
-        </span>
-      </div>
+      <When {...day} />
       <Headline then={<span className={css.why}>{verdict.why}</span>}>
         {headlineOf(verdict, moment.isOff)}
         <span className={verdict.off ? css.off : css.waiting}>{verdict.until ?? '\u00a0'}</span>
@@ -125,12 +117,37 @@ function Decision({ day, onEdit }: { day: ReplayedDay; onEdit: () => void }) {
   );
 }
 
-function headlineOf({ off }: Verdict, isOff: boolean) {
+function When({ moment, isFollowing, hasLive, isFirst, isLast, step }: ShownDay) {
+  return (
+    <>
+      <div className={css.when}>
+        <Badge strong={isFollowing}>{isFollowing ? 'Live' : 'Replay'}</Badge>
+        <span className={css.clock}>
+          {monthDay(moment.date)}, {clockTime(moment.time)}
+        </span>
+        <span className={css.steps}>
+          <IconButton label="Day before" disabled={isFirst} onPress={() => step(-1)}>
+            <path d="M10 3.5L5.5 8l4.5 4.5" />
+          </IconButton>
+          <IconButton label="Next day" disabled={isLast} onPress={() => step(1)}>
+            <path d="M6 3.5L10.5 8L6 12.5" />
+          </IconButton>
+        </span>
+      </div>
+      {!hasLive && (
+        <p className={css.small}>Live prices didn&rsquo;t load, so this is a recorded day.</p>
+      )}
+    </>
+  );
+}
+
+function headlineOf({ off, late }: Verdict, isOff: boolean) {
+  if (late) return 'No fresh price';
   if (isOff) return 'Stay off';
   return off ? 'Switch off' : 'Keep running';
 }
 
-function Act({ day, verdict }: { day: ReplayedDay; verdict: Verdict }) {
+function Act({ day, verdict }: { day: ShownDay; verdict: Verdict }) {
   const { moment, automatic, press } = day;
   const { isOff, jump, site } = moment;
   if (isOff)
@@ -152,7 +169,8 @@ function Act({ day, verdict }: { day: ReplayedDay; verdict: Verdict }) {
   );
 }
 
-function Player({ moment: { time }, end, playing, play, go }: ReplayedDay) {
+function Player({ moment, end, playing, play, go, hasLive, isFollowing, follow }: ShownDay) {
+  const { time } = moment;
   return (
     <div className={css.player}>
       <IconButton label={playing ? 'Pause the replay' : 'Play the day'} onPress={play}>
@@ -165,18 +183,25 @@ function Player({ moment: { time }, end, playing, play, go }: ReplayedDay) {
       <Slider
         label="Time of day"
         text={clockTime(time)}
-        value={time}
+        value={Math.min(time, end)}
         min={0}
-        max={Math.floor(end / 60) * 60}
+        max={end}
         step={60}
         onChange={go}
       />
       <Keycap>Space</Keycap>
+      {hasLive && (
+        <Button look="quiet" shortcut="N" disabled={isFollowing} onPress={follow}>
+          Live
+        </Button>
+      )}
     </div>
   );
 }
 
-function Log({ day: { moment, nextCall, go } }: { day: ReplayedDay }) {
+type LogProps = { day: ShownDay; nextCall: NowCall | undefined };
+
+function Log({ day: { moment, go }, nextCall }: LogProps) {
   return (
     <section className={css.log}>
       <h2>Today</h2>

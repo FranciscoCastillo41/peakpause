@@ -5,6 +5,7 @@ import { monthKey } from './record.ts';
 export type LiveCall = Omit<DayHours, 'actual'> & {
   date: string;
   chance: number;
+  madeAt: string;
   start: number;
   // Every day of the month the call was made in, up to that evening. Null where demand is missing.
   peaksSoFar: (number | null)[];
@@ -25,6 +26,7 @@ export type LiveFile = {
 export type LoggedCall = {
   day: string;
   chance: number;
+  made_at: string;
   window_start: number;
   hourly_forecast_mw: number[];
   ahead_mw: Range[];
@@ -78,6 +80,7 @@ const hoursOf = ({ hourly_so_far_mw: days }: LoggedCall) =>
 const trim = (call: LoggedCall): LiveCall => ({
   date: call.day,
   chance: call.chance,
+  madeAt: call.made_at,
   start: call.window_start,
   forecast: call.hourly_forecast_mw.map(gigawatts),
   ahead: call.ahead_mw.map(rangeOf),

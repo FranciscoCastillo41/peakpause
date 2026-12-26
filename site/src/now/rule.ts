@@ -1,7 +1,9 @@
-import type { Run, Zone } from '../data/now.ts';
+import type { Run, Zone } from './data.ts';
 
 export const hour = 3600;
 const freshFor = 900;
+// What a site can earn from a MWh here. Each has its own past jumps and past years.
+export const earnings = [40, 100, 250];
 
 export type Site = {
   megawatts: number;

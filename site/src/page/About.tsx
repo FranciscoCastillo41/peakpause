@@ -81,7 +81,7 @@ const keys = [
   ['L', 'Latest live call, once there is one'],
   ['1 2 3 4', 'Tomorrow, now, track record, rates'],
   ['S A Z E', 'On Now: switch off, automatic, whole day, your site'],
-  ['Space', 'On Now: play or pause the day'],
+  ['Space N', 'On Now: play the day, or go back to live'],
   ['⌘K or Ctrl K', 'Jump to a month, a miss or a setting'],
 ] as const;
 

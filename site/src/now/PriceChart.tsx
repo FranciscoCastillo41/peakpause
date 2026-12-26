@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { zones, type Run, type Zone } from '../data/now.ts';
+import { zones, type Run, type Zone } from './data.ts';
 import { scaleBetween, share, type Scale } from '../page/scale.ts';
 import { Button } from '../ui/Button.tsx';
 import { clock } from '../ui/words.ts';

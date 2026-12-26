@@ -1,11 +1,11 @@
-import { zones, type PastYear } from '../data/now.ts';
+import { zones, type PastYear } from './data.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Select } from '../ui/Select.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { dollars } from '../ui/words.ts';
 import css from './SiteSheet.module.css';
 import { stopCost } from './moment.ts';
-import type { Site } from './rule.ts';
+import { earnings, type Site } from './rule.ts';
 import { zoneNames } from './words.ts';
 
 type Props = {
@@ -17,7 +17,7 @@ type Props = {
 
 const plain = (values: number[]) => values.map((value) => [value, String(value)] as const);
 const megawatts = [1, 5, 10, 20, 50, 75].map((size) => [size, `${size} MW`] as const);
-const earns = [40, 100, 250].map((value) => [value, `$${value}`] as const);
+const earns = earnings.map((value) => [value, `$${value}`] as const);
 const restarts = [0, 10, 25, 50, 100].map(
   (value) => [value, value ? `$${value} a MW` : 'Nothing'] as const,
 );

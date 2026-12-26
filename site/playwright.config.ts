@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testMatch: ['page.spec.ts', 'live.spec.ts'],
+  testMatch: ['page.spec.ts', 'live.spec.ts', 'livePrices.spec.ts'],
   forbidOnly: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173' },

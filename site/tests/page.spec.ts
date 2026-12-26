@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { pricesUrl } from '../src/now/pricesUrl.ts';
 
 const headlines = {
   Tomorrow: 'tomorrow',
@@ -10,6 +11,9 @@ const headlines = {
 type View = keyof typeof headlines;
 const views: View[] = ['Tomorrow', 'Now', 'Track record', 'Rates'];
 const evidence = { Tomorrow: 'Backtest', Now: 'Replay', 'Track record': 'Backtest', Rates: 'Test' };
+
+// Without live prices the Now screen replays recorded days, which never change.
+test.beforeEach(({ page }) => page.route(pricesUrl, (route) => route.abort()));
 
 async function open(page: Page, view: View = 'Tomorrow') {
   await page.goto('/', { waitUntil: 'networkidle' });
@@ -439,6 +443,12 @@ test('Now: nothing around the chart moves while the day plays', async ({ page })
     await slider.fill(String(14 * 3600 + minutes * 60));
     expect(await place()).toBe(before);
   }
+});
+
+test('Now: says it is a recorded day when live prices do not load', async ({ page }) => {
+  await openNow(page);
+  await expect(page.getByText('Live prices didn’t load, so this is a recorded day')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Live', exact: true })).toBeHidden();
 });
 
 test('Now: says so when the recorded prices do not load', async ({ page }) => {

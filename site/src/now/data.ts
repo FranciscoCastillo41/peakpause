@@ -3,7 +3,7 @@ export type Zone = (typeof zones)[number];
 
 // `at` and `until` are seconds since midnight in Texas. A price holds until ERCOT's next run.
 export type Run = { [zone in Zone]: number } & { at: number; until: number };
-export type RecordedDay = { date: string; runs: Run[] };
+export type PriceDay = { date: string; runs: Run[]; live: boolean };
 
 export type NowCall = {
   chance: number;
@@ -42,23 +42,32 @@ type Shared = {
   past: PastYear[];
 };
 export type NowFile = Shared & { days: { [date: string]: number[][] } };
-export type NowData = Shared & { days: RecordedDay[] };
+export type NowData = Shared & { days: PriceDay[] };
+export type TodayFile = { date: string; runs: number[][] };
 
 const usualGap = 300;
+// The price rule never uses a price older than this, so neither does the page.
+const freshFor = 900;
 
-export function readNow({ days, ...shared }: NowFile): NowData {
-  return {
-    ...shared,
-    days: Object.entries(days).map(([date, rows]) => ({
-      date,
-      runs: rows.map(([at = 0, west = 0, north = 0, south = 0, houston = 0], index) => ({
-        at,
-        until: rows[index + 1]?.[0] ?? at + usualGap,
-        west,
-        north,
-        south,
-        houston,
-      })),
-    })),
-  };
-}
+const runsOf = (rows: number[][], lastHolds: number): Run[] =>
+  rows.map(([at = 0, west = 0, north = 0, south = 0, houston = 0], index) => ({
+    at,
+    until: rows[index + 1]?.[0] ?? at + lastHolds,
+    west,
+    north,
+    south,
+    houston,
+  }));
+
+export const readNow = ({ days, ...shared }: NowFile): NowData => ({
+  ...shared,
+  days: Object.entries(days).map(([date, rows]) => ({
+    date,
+    runs: runsOf(rows, usualGap),
+    live: false,
+  })),
+});
+
+// Null until the day has its first price.
+export const readToday = ({ date, runs }: TodayFile): PriceDay | null =>
+  runs.length ? { date, runs: runsOf(runs, freshFor), live: true } : null;
