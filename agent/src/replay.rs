@@ -14,8 +14,10 @@ const HEADER: &str = "ends_at,day,west,north,south,houston,cheap,middle,costly,p
 const ZONES: [&str; 4] = ["west", "north", "south", "houston"];
 const SITES: [(&str, i64); 3] = [("cheap", 40), ("middle", 100), ("costly", 250)];
 
+const QUARTER_HOUR: SignedDuration = SignedDuration::from_mins(15);
+
 /// Dollars for each MW and stop. A site that earns $100 per `MWh` loses $25 in 15 minutes.
-const RESTART_COSTS: [i64; 4] = [0, 25, 50, 100];
+const RESTART_COSTS: [i64; 5] = [0, 10, 25, 50, 100];
 
 /// So wide that they never bind. The replay measures the rule, not one owner's limits.
 const LONGEST_PAUSE: SignedDuration = SignedDuration::from_hours(24 * 365);
@@ -76,7 +78,7 @@ pub fn replay(table: impl BufRead) -> Result<Vec<YearResult>> {
 }
 
 struct Quarter {
-    ends_at: Timestamp,
+    starts_at: Timestamp,
     year: i16,
     prices: [Price; ZONES.len()],
     /// Whether the evening call says off, for each site. None on days without a call.
@@ -89,7 +91,7 @@ impl Quarter {
         let mut cells = line.split(',');
         let mut next = || cells.next().context("a column is missing");
         let quarter = Self {
-            ends_at: next()?.parse()?,
+            starts_at: next()?.parse::<Timestamp>()?.checked_sub(QUARTER_HOUR)?,
             year: next()?.parse::<Date>()?.year(),
             prices: [next()?.parse()?, next()?.parse()?, next()?.parse()?, next()?.parse()?],
             calls: [parse_call(next()?)?, parse_call(next()?)?, parse_call(next()?)?],
@@ -149,13 +151,13 @@ impl SiteReplay {
     }
 
     fn pass(&mut self, quarter: &Quarter, price: Price, call: Option<bool>) {
-        let off = self.newest.is_some_and(|newest| self.rule.is_off(newest.at, self.newest));
+        let off = self.newest.is_some() && self.rule.is_off(quarter.starts_at, self.newest);
         let stake = Stake {
             energy: price.cents().strict_sub(self.earns.cents()),
             peak: quarter.peak_value.cents(),
         };
         self.years.entry(quarter.year).or_default().add(stake, off, call);
-        self.newest = Some(Reading { at: quarter.ends_at, price });
+        self.newest = Some(Reading { at: quarter.starts_at, price });
     }
 
     fn into_results(self) -> impl Iterator<Item = YearResult> {

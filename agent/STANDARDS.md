@@ -30,7 +30,7 @@ A budget goes up only with a reason in the pull request.
 | Peak memory | 8 MB | 3.1 MB | `budgets.rs`, on Linux |
 | Call log | 16 MB, 64 KB a line | 5.8 MB for ten years, checked in 11 ms | `ledger.rs` |
 | Function length, parameters | 40 lines, 4 | | clippy |
-| Replay of seven years of prices for 48 sites | none set | 0.24 s | |
+| Replay of seven years of prices for 60 sites | none set | 0.35 s | |
 | Extra memory to save or load a 131 MB checkpoint | none set | 1 MB to save, 0 to load | |
 
 Measured on a 4-core Linux cloud machine, release build, December 2026. Fetching the log starts curl, which does allocate, once every 15 minutes.

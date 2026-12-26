@@ -47,7 +47,7 @@ impl FromStr for Price {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Cents(pub i64);
 
-/// What the grid charged at one moment.
+/// What the grid charges, and since when.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Reading {
     pub at: Timestamp,
@@ -56,7 +56,7 @@ pub struct Reading {
 
 impl Reading {
     fn is_fresh(&self, now: Timestamp) -> bool {
-        (SignedDuration::ZERO..FRESH_FOR).contains(&now.duration_since(self.at))
+        (SignedDuration::ZERO..=FRESH_FOR).contains(&now.duration_since(self.at))
     }
 }
 
@@ -84,11 +84,18 @@ enum Phase {
     SittingOut,
 }
 
+#[derive(Debug, Clone, Copy)]
+struct Look {
+    at: Timestamp,
+    /// What running loses, in cents per `MWh`. Below zero, it earns.
+    loses: i64,
+}
+
 #[derive(Debug)]
 pub struct PriceRule {
     limits: Limits,
     phase: Phase,
-    last_look: Option<Timestamp>,
+    last_look: Option<Look>,
     recent_pauses: VecDeque<Timestamp>,
 }
 
@@ -106,11 +113,9 @@ impl PriceRule {
     pub fn is_off(&mut self, now: Timestamp, newest: Option<Reading>) -> bool {
         let fresh = newest.filter(|reading| reading.is_fresh(now));
         let loses = fresh.map_or(0, |reading| reading.price.0.saturating_sub(self.limits.earns.0));
-        let seconds = self.seconds_since_last_look(now);
+        let lately = self.lost_since_last_look(now, fresh, loses);
         self.phase = match self.phase {
-            Phase::Running { lost } => {
-                self.run_or_stop(now, loses, lost.saturating_add(loses.saturating_mul(seconds)))
-            }
+            Phase::Running { lost } => self.run_or_stop(now, loses, lost.saturating_add(lately)),
             _ if loses <= 0 => Phase::Running { lost: 0 },
             Phase::Paused { since } if now.duration_since(since) >= self.limits.longest_pause => {
                 Phase::SittingOut
@@ -120,10 +125,13 @@ impl PriceRule {
         matches!(self.phase, Phase::Paused { .. })
     }
 
-    /// Time without a fresh price isn't counted, because nobody knows what it cost.
-    fn seconds_since_last_look(&mut self, now: Timestamp) -> i64 {
-        let last = self.last_look.replace(now).unwrap_or(now);
-        now.duration_since(last).clamp(SignedDuration::ZERO, FRESH_FOR).as_secs()
+    /// The price seen last time counts until the new one took over. Time without a fresh price isn't
+    /// counted, because nobody knows what it cost.
+    fn lost_since_last_look(&mut self, now: Timestamp, fresh: Option<Reading>, loses: i64) -> i64 {
+        let Some(last) = self.last_look.replace(Look { at: now, loses }) else { return 0 };
+        let took_over = fresh.map_or(now, |reading| reading.at.max(last.at));
+        let before = last.loses.saturating_mul(seconds_between(last.at, took_over));
+        before.saturating_add(loses.saturating_mul(seconds_between(took_over, now)))
     }
 
     fn run_or_stop(&mut self, now: Timestamp, loses: i64, lost: i64) -> Phase {
@@ -146,6 +154,10 @@ impl PriceRule {
         self.recent_pauses.push_back(now);
         Phase::Paused { since: now }
     }
+}
+
+fn seconds_between(start: Timestamp, end: Timestamp) -> i64 {
+    end.duration_since(start).clamp(SignedDuration::ZERO, FRESH_FOR).as_secs()
 }
 
 #[cfg(test)]
@@ -195,15 +207,15 @@ mod tests {
         let mut rule = PriceRule::new(LIMITS);
         assert!(!rule.is_off(minute(0), None));
         assert!(!rule.is_off(minute(0), Some(reading(1, HIGH))));
-        assert!(!rule.is_off(minute(15), Some(reading(0, HIGH))));
+        assert!(!rule.is_off(minute(16), Some(reading(0, HIGH))));
     }
 
     #[test]
     fn a_pause_outlives_two_missing_runs_and_then_ends() {
         let mut rule = PriceRule::new(LIMITS);
         assert!(rule.is_off(minute(0), Some(reading(0, HIGH))));
-        assert!(rule.is_off(minute(14), Some(reading(0, HIGH))));
-        assert!(!rule.is_off(minute(15), Some(reading(0, HIGH))));
+        assert!(rule.is_off(minute(15), Some(reading(0, HIGH))));
+        assert!(!rule.is_off(minute(16), Some(reading(0, HIGH))));
     }
 
     #[test]
@@ -246,6 +258,14 @@ mod tests {
         assert!(off(&mut rule, 15, 10_600));
         assert!(!off(&mut rule, 20, LOW));
         assert!(!off(&mut rule, 25, 10_600));
+    }
+
+    #[test]
+    fn a_new_price_is_not_charged_to_the_time_before_it() {
+        let mut rule = PriceRule::new(Limits { restart_cost: Cents(50), ..LIMITS });
+        assert!(!rule.is_off(minute(0), Some(reading(0, LOW))));
+        assert!(!rule.is_off(minute(5), Some(reading(5, 10_600))));
+        assert!(rule.is_off(minute(10), Some(reading(10, 10_600))));
     }
 
     #[test]
