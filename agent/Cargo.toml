@@ -10,6 +10,7 @@ readme = "README.md"
 keywords = ["ercot", "demand-response", "supervisor"]
 categories = ["command-line-utilities"]
 publish = false
+default-run = "peakpause-agent"
 
 [dependencies]
 anyhow = "1.0"

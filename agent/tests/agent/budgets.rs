@@ -6,6 +6,7 @@ use jiff::{SignedDuration, Timestamp};
 use peakpause_agent::call::Window;
 use peakpause_agent::events::{Event, EventLog};
 use peakpause_agent::ledger::LedgerReader;
+use peakpause_agent::price::{Cents, Limits, Price, PriceRule, Reading};
 use peakpause_agent::supervisor::{Situation, Supervisor};
 use tempfile::TempDir;
 
@@ -42,6 +43,26 @@ fn deciding_and_logging_allocate_nothing() {
         }
     });
     assert_no_allocations("deciding and logging", &used);
+}
+
+#[test]
+fn deciding_on_a_price_allocates_nothing() {
+    let earns = Price::from_cents(10_000);
+    let longest_pause = SignedDuration::from_mins(10);
+    let mut rule = PriceRule::new(Limits {
+        earns,
+        restart_cost: Cents(1_000),
+        longest_pause,
+        pauses_a_day: 3,
+    });
+    let used = measure(|| {
+        for run in 0..2_000 {
+            let at = Timestamp::from_second(run * 300).unwrap();
+            let price = Price::from_cents(run % 5 * 5_000);
+            let _off = rule.is_off(at, Some(Reading { at, price }));
+        }
+    });
+    assert_no_allocations("deciding on a price", &used);
 }
 
 #[cfg(target_os = "linux")]

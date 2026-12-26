@@ -1,3 +1,4 @@
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -48,6 +49,12 @@ def load_history(folder: Path) -> pd.Series:
 def load_daily_actuals(folder: Path) -> pd.Series:
     files = _matching_files(folder / "daily", "*.csv")
     return pd.concat([sources.read_daily_actuals(path.read_text()) for path in files]).sort_index()
+
+
+def load_prices(folder: Path) -> pd.DataFrame:
+    # Each workbook takes about half a minute to parse.
+    with ProcessPoolExecutor() as pool:
+        return pd.concat(pool.map(sources.read_yearly_prices, _matching_files(folder / "prices", "*.xlsx")))
 
 
 def load_weather(folder: Path) -> pd.DataFrame:

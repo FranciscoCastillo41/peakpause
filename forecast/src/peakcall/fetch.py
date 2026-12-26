@@ -16,6 +16,8 @@ LOAD_PAGE = "https://www.ercot.com/gridinfo/load/load_hist"
 REPORT_LIST = "https://www.ercot.com/misapp/servlets/IceDocListJsonWS"
 REPORT_FILE = "https://www.ercot.com/misdownload/servlets/mirDownload"
 DAILY_ACTUALS, HOURLY_ACTUALS, SEVEN_DAY_FORECAST = 13101, 13499, 14837
+YEARLY_PRICES = 13061
+FIRST_PRICE_YEAR = 2020
 FIRST_LOAD_YEAR = 2019
 
 WEATHER = "https://previous-runs-api.open-meteo.com/v1/forecast"
@@ -76,6 +78,17 @@ def fetch_latest_reports(folder: Path) -> None:
         _save(folder / name, _download_report(newest))
 
 
+def fetch_yearly_prices(folder: Path) -> None:
+    """ERCOT replaces the running year's workbook every few days, so that one is always downloaded again."""
+    for document in _list_documents(YEARLY_PRICES):
+        year = int(document["FriendlyName"].rpartition("_")[2])
+        target = folder / "prices" / f"{year}.xlsx"
+        is_finished = target.exists() and _is_complete(target, pd.Period(str(year), "Y"))
+        if year >= FIRST_PRICE_YEAR and not is_finished:
+            archive = _download(REPORT_FILE, {"doclookupId": document["DocID"]})
+            _save(target, _unzip_single(archive, ".xlsx"))
+
+
 def fetch_ercot_day_ahead(folder: Path, now: pd.Timestamp) -> None:
     halves = pd.period_range(f"{FIRST_EIA_YEAR}-01", now.tz_localize(None), freq="6M")
     for half in halves:
@@ -132,9 +145,13 @@ def _weather_query(start: pd.Timestamp, end: pd.Timestamp) -> dict[str, str]:
     }
 
 
-def _list_reports(report: int) -> list[tuple[str, str]]:
+def _list_documents(report: int) -> list[dict[str, str]]:
     listing = json.loads(_download(REPORT_LIST, {"reportTypeId": str(report)}))
-    documents = [item["Document"] for item in listing["ListDocsByRptTypeRes"]["DocumentList"]]
+    return [item["Document"] for item in listing["ListDocsByRptTypeRes"]["DocumentList"]]
+
+
+def _list_reports(report: int) -> list[tuple[str, str]]:
+    documents = _list_documents(report)
     csv_files = [(d["PublishDate"], d["DocID"]) for d in documents if d["FriendlyName"].endswith("_csv")]
     if not csv_files:
         raise ValueError(f"ERCOT lists no files for report {report}")
