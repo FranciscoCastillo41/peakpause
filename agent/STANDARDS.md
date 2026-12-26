@@ -14,6 +14,10 @@ The agent runs unattended on someone's machine and stops their work, so it has t
 | No call means keep running. The agent never guesses | `pausing.rs` |
 | Tomorrow's call doesn't end today's pause | `pausing.rs` |
 | The price rule never says off without a price from the last 15 minutes, for longer than the owner's longest pause, before running has lost what a stop costs, or more often than the owner allows in any 24 hours | `price.rs` |
+| A high price only gives advice until the owner allows pauses. Then it pauses the job, and the log says that the price did it | `prices.rs`, with real processes |
+| A pause for the price never keeps the job alive into the window of a call, and a low price never ends that window early | `supervisor.rs` |
+| Restarting the agent continues the same pause and gives no new allowance of pauses | `price.rs`, and `prices.rs` with real processes |
+| A price page that changed shape, or whose time could mean two different hours, is refused | `ercot.rs`, on a saved page |
 | The price rule works on real prices: on December 22, 2026 it switches off once in the South zone, for 35 minutes | `price.rs` |
 | A replayed decision never sees the price it is about to pay | `replay.rs` |
 | On the CPU, a paused job ends with the same weights and losses as one that never stopped. On a Mac's GPU even two runs that never stop differ slightly | `test_resume.py`, on the CPU |
@@ -25,15 +29,16 @@ A budget goes up only with a reason in the pull request.
 
 | Budget | Limit | Measured | Check |
 |---|---|---|---|
-| Memory allocations to check the call log, decide on a call or a price, and write an event | 0 | 0 | `budgets.rs` |
+| Memory allocations to check the call log, decide on a call, read and decide on a price, and write an event | 0 | 0 | `budgets.rs` |
 | Wake-ups while waiting | 1 in 5 seconds | 1 in 30 seconds | `budgets.rs`, on Linux |
-| Peak memory | 8 MB | 3.1 MB | `budgets.rs`, on Linux |
+| Peak memory | 8 MB | 3.2 MB | `budgets.rs`, on Linux |
 | Call log | 16 MB, 64 KB a line | 5.8 MB for ten years, checked in 11 ms | `ledger.rs` |
+| Price page | 64 KB, fetched once a minute | 8 KB | A person |
 | Function length, parameters | 40 lines, 4 | | clippy |
 | Replay of seven years of prices for 60 sites | none set | 0.35 s | |
 | Extra memory to save or load a 131 MB checkpoint | none set | 1 MB to save, 0 to load | |
 
-Measured on a 4-core Linux cloud machine, release build, December 2026. Fetching the log starts curl, which does allocate, once every 15 minutes.
+Measured on a 4-core Linux cloud machine, release build, December 2026. Fetching the log starts curl, which does allocate, once every 15 minutes, and once a minute for the price page.
 
 ## Rules
 
