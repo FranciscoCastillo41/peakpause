@@ -1,0 +1,7 @@
+minimumReleaseAge: 10080
+strictDepBuilds: true
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+ignoredBuiltDependencies:
+  - esbuild
+  - workerd
