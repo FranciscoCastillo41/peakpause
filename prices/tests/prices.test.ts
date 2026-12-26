@@ -19,11 +19,18 @@ function storeOf(days: { [date: string]: Day } = {}) {
   return store as unknown as KVNamespace;
 }
 
+function bindingsOf(store: KVNamespace) {
+  const callItself = (url: string, init: RequestInit): Promise<Response> =>
+    worker.fetch(new Request(url, init), bindings);
+  const bindings = { DAYS: store, SELF: { fetch: callItself } as unknown as Fetcher };
+  return bindings;
+}
+
 // The worker doesn't use the timer's event.
 const noEvent = {} as never;
-const tick = (store: KVNamespace) => worker.scheduled(noEvent, { DAYS: store });
+const tick = (store: KVNamespace) => worker.scheduled(noEvent, bindingsOf(store));
 const ask = (store: KVNamespace, path = '/today', method = 'GET') =>
-  worker.fetch(new Request(`https://prices.test${path}`, { method }) as never, { DAYS: store });
+  worker.fetch(new Request(`https://prices.test${path}`, { method }), bindingsOf(store));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -78,6 +85,13 @@ test('the timer stores what the page shows, and nothing when ERCOT is down', asy
   vi.stubGlobal('fetch', async () => new Response(html));
   await tick(store);
   expect(await store.get('2026-12-25')).toContain('9.45');
+});
+
+test('only the timer can make it read ERCOT', async () => {
+  const readErcot = vi.fn();
+  vi.stubGlobal('fetch', readErcot);
+  expect((await ask(storeOf(), '/read', 'POST')).status).toBe(404);
+  expect(readErcot).not.toHaveBeenCalled();
 });
 
 test('answers with today in Texas, not today in London', async () => {
