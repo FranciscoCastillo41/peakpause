@@ -85,9 +85,7 @@ test('answers with today in Texas, not today in London', async () => {
   const day: Day = { date: '2026-12-25', runs: [[300, 1, 2, 3, 4]] };
   const response = await ask(storeOf({ '2026-12-25': day }));
   expect(await response.json()).toEqual(day);
-  expect(response.headers.get('access-control-allow-origin')).toBe(
-    'https://franciscocastillo41.github.io',
-  );
+  expect(response.headers.get('access-control-allow-origin')).toBe('*');
 });
 
 test('says the day is empty before its first run, and answers nothing else', async () => {
