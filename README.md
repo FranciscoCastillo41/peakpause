@@ -67,7 +67,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 |---|---|
 | `forecast/` | The model, the simulation, the call and its log (Python) |
 | `site/` | The page (TypeScript, React) and [its standards](site/STANDARDS.md) |
-| `agent/` | [The program](agent/README.md) that pauses a job for the call, and a price rule it doesn't use yet (Rust) |
+| `agent/` | [The program](agent/README.md) that pauses a job for the call, and for a high price if you allow it (Rust) |
 | `train/` | The training job it pauses (Python, PyTorch) |
 | `reader/` | [A reader](reader/README.md) that finds rates and rules in a power company's documents and shows the line. Not connected to the call (Python) |
 | `prices/` | [The live prices](prices/README.md) for the page's Now screen, on Cloudflare (TypeScript) |

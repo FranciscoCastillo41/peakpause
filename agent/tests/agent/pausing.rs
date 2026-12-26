@@ -12,35 +12,35 @@ use nix::unistd::Pid;
 use serde_json::Value;
 use tempfile::TempDir;
 
-const SAVES: &str = "trap 'exit 75' TERM; while :; do sleep 0.05; done";
+pub const SAVES: &str = "trap 'exit 75' TERM; while :; do sleep 0.05; done";
 const IGNORES: &str = "trap '' TERM; while :; do sleep 0.05; done";
 
-struct Running {
-    folder: TempDir,
-    agent: Child,
+pub struct Running {
+    pub folder: TempDir,
+    pub agent: Child,
 }
 
 impl Running {
-    fn start(folder: TempDir, time_to_save: u32, job: &str) -> Self {
+    pub fn start(folder: TempDir, time_to_save: u32, job: &str) -> Self {
         let agent = command(&folder, time_to_save, job).spawn().unwrap();
         Self { folder, agent }
     }
 
-    fn state_dir(&self) -> PathBuf {
+    pub fn state_dir(&self) -> PathBuf {
         self.folder.path().join("state")
     }
 
-    fn events(&self) -> Vec<Value> {
+    pub fn events(&self) -> Vec<Value> {
         let log = fs::read_to_string(self.state_dir().join("events.jsonl")).unwrap_or_default();
         let whole_lines = log.split_inclusive('\n').filter(|line| line.ends_with('\n'));
         whole_lines.map(|line| serde_json::from_str(line).unwrap()).collect()
     }
 
-    fn names(&self) -> Vec<String> {
+    pub fn names(&self) -> Vec<String> {
         self.events().iter().map(|event| event["event"].as_str().unwrap().to_owned()).collect()
     }
 
-    fn wait_for(&self, name: &str) -> Value {
+    pub fn wait_for(&self, name: &str) -> Value {
         let deadline = Instant::now() + Duration::from_secs(15);
         loop {
             if let Some(event) = self.events().into_iter().find(|event| event["event"] == name) {
@@ -52,7 +52,7 @@ impl Running {
     }
 
     /// The names of all events, once the agent has stopped its job and left.
-    fn stop(&mut self) -> Vec<String> {
+    pub fn stop(&mut self) -> Vec<String> {
         kill(Pid::from_raw(self.agent.id().cast_signed()), Signal::SIGTERM).unwrap();
         assert!(self.agent.wait().unwrap().success());
         self.names()
@@ -67,7 +67,7 @@ impl Drop for Running {
     }
 }
 
-fn command(folder: &TempDir, time_to_save: u32, job: &str) -> Command {
+pub fn command(folder: &TempDir, time_to_save: u32, job: &str) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_peakpause-agent"));
     command
         .args(["--site", "middle", "--time-to-save", &time_to_save.to_string()])
@@ -86,7 +86,7 @@ fn folder_with_window(opens_in: i64) -> TempDir {
     folder
 }
 
-fn time(event: &Value, field: &str) -> jiff::Timestamp {
+pub fn time(event: &Value, field: &str) -> jiff::Timestamp {
     event[field].as_str().unwrap().parse().unwrap()
 }
 

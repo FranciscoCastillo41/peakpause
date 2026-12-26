@@ -4,6 +4,7 @@ use crate::calls::{call_log, from_now};
 use allocation_counter::{AllocationInfo, measure};
 use jiff::{SignedDuration, Timestamp};
 use peakpause_agent::call::Window;
+use peakpause_agent::ercot::{Zone, read_page};
 use peakpause_agent::events::{Event, EventLog};
 use peakpause_agent::ledger::LedgerReader;
 use peakpause_agent::price::{Cents, Limits, Price, PriceRule, Reading};
@@ -31,7 +32,14 @@ fn deciding_and_logging_allocate_nothing() {
     let mut log = EventLog::open(&folder.path().join("events.jsonl")).unwrap();
     let now = Timestamp::now();
     let pause = Some(Window { opens: from_now(60), closes: from_now(3600) });
-    let seen = Situation { now, pause, exit: None, calls_checked: true, shutdown: false };
+    let seen = Situation {
+        now,
+        pause,
+        exit: None,
+        price_too_high: false,
+        all_checked: true,
+        shutdown: false,
+    };
     let mut supervisor = Supervisor::new(now, SignedDuration::from_secs(1));
     let power =
         Event::Power { state: "running", seconds: 300.0, system_watts: 41.25, gpu_watts: 30.0 };
@@ -43,6 +51,19 @@ fn deciding_and_logging_allocate_nothing() {
         }
     });
     assert_no_allocations("deciding and logging", &used);
+}
+
+#[test]
+fn reading_and_logging_a_price_allocates_nothing() {
+    let folder = TempDir::new().unwrap();
+    let mut log = EventLog::open(&folder.path().join("events.jsonl")).unwrap();
+    let page = include_str!("../../../prices/tests/prices.html");
+    let used = measure(|| {
+        let Reading { at, price } = read_page(page, Zone::West).unwrap();
+        let advice = Event::PriceAdvice { off: true, price: Some(price), priced_at: Some(at) };
+        log.write(at, &advice).unwrap();
+    });
+    assert_no_allocations("reading and logging a price", &used);
 }
 
 #[test]
@@ -80,6 +101,8 @@ fn a_waiting_agent_sleeps_and_stays_small() {
     let mut agent = Command::new(env!("CARGO_BIN_EXE_peakpause-agent"))
         .args(["--site", "middle", "--calls", "file:///nothing", "--state-dir"])
         .arg(folder.path())
+        .args(["--zone", "west", "--earns", "100", "--restart-cost", "25", "--longest-pause", "60"])
+        .args(["--pauses-a-day", "3", "--pause-on-price", "--prices", "file:///nothing"])
         .args(["--", "sleep", "60"])
         .spawn()
         .unwrap();

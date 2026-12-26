@@ -1,15 +1,26 @@
 //! The event log: one JSON object per line, on disk before the agent acts on it.
 
 use std::fs::{File, OpenOptions};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use jiff::{Timestamp, civil::Date};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
+use crate::price::Price;
 
 /// Longer than any event whose text we choose. Error messages may grow it once.
 const LINE_CAPACITY: usize = 512;
+/// Far more than the agent writes in the day that the owner's limits look back on.
+const HISTORY_BYTES: u64 = 1024 * 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Cause {
+    Call,
+    Price,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(tag = "event", rename_all = "snake_case")]
@@ -25,8 +36,20 @@ pub enum Event<'a> {
     CallsRefused {
         reason: &'a str,
     },
+    /// The price could not be fetched or trusted. The last one counts until it is 15 minutes old.
+    PriceRefused {
+        reason: &'a str,
+    },
+    /// What the price rule says changed. The price is null when there is no fresh one.
+    PriceAdvice {
+        off: bool,
+        price: Option<Price>,
+        priced_at: Option<Timestamp>,
+    },
     Started,
-    PauseRequested,
+    PauseRequested {
+        because: Cause,
+    },
     ShutdownRequested,
     Stopped {
         saved: bool,
@@ -53,6 +76,27 @@ struct Line<'a> {
     at: Timestamp,
     #[serde(flatten)]
     event: &'a Event<'a>,
+}
+
+/// A `price_advice` line from an earlier run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub struct PastAdvice {
+    pub at: Timestamp,
+    pub off: bool,
+    pub price: Option<Price>,
+}
+
+/// The price advice in the last part of the log. Other lines don't have its fields, and a line that was
+/// cut off by a crash isn't whole, so both are left out.
+pub fn past_advice(path: &Path) -> Result<Vec<PastAdvice>> {
+    let mut log = File::open(path)?;
+    let start = log.metadata()?.len().saturating_sub(HISTORY_BYTES);
+    log.seek(SeekFrom::Start(start))?;
+    let mut advice = Vec::new();
+    for line in BufReader::new(log.take(HISTORY_BYTES)).split(b'\n') {
+        advice.extend(serde_json::from_slice::<PastAdvice>(&line?));
+    }
+    Ok(advice)
 }
 
 #[derive(Debug)]

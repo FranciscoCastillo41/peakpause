@@ -1,10 +1,12 @@
 //! Decides when power costs more than a site earns from it. It has no clock, network or disk.
 
 use std::collections::VecDeque;
+use std::fmt;
 use std::str::FromStr;
 
 use anyhow::{Context, Result, ensure};
 use jiff::{SignedDuration, Timestamp};
+use serde::{Deserialize, Serialize};
 
 /// Two of ERCOT's five-minute runs may go missing before a price counts as unknown.
 const FRESH_FOR: SignedDuration = SignedDuration::from_mins(15);
@@ -12,7 +14,8 @@ const SECONDS_IN_AN_HOUR: i64 = 3600;
 const DAY: SignedDuration = SignedDuration::from_hours(24);
 
 /// Dollars per `MWh` in whole cents, so that adding up seven years is exact.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(try_from = "&str")]
 pub struct Price(i64);
 
 impl Price {
@@ -43,6 +46,29 @@ impl FromStr for Price {
     }
 }
 
+impl TryFrom<&str> for Price {
+    type Error = anyhow::Error;
+
+    fn try_from(text: &str) -> Result<Self> {
+        text.parse()
+    }
+}
+
+impl fmt::Display for Price {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let sign = if self.0 < 0 { "-" } else { "" };
+        let cents = self.0.unsigned_abs();
+        write!(f, "{sign}{}.{:02}", cents / 100, cents % 100)
+    }
+}
+
+/// Written as text, because a JSON number would be read back as a rounded one.
+impl Serialize for Price {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
 /// Whole cents for each MW.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Cents(pub i64);
@@ -55,7 +81,8 @@ pub struct Reading {
 }
 
 impl Reading {
-    fn is_fresh(&self, now: Timestamp) -> bool {
+    #[must_use]
+    pub fn is_fresh(&self, now: Timestamp) -> bool {
         (SignedDuration::ZERO..=FRESH_FOR).contains(&now.duration_since(self.at))
     }
 }
@@ -106,6 +133,18 @@ impl PriceRule {
         Self { limits, phase: Phase::Running { lost: 0 }, last_look: None, recent_pauses }
     }
 
+    /// Goes on where an earlier run stopped, so a restart gives no fresh allowance of pauses.
+    pub fn remember(&mut self, at: Timestamp, off: bool, price: Option<Price>) {
+        self.phase = if off {
+            self.recent_pauses.push_back(at);
+            Phase::Paused { since: at }
+        } else if price.is_some_and(|price| price > self.limits.earns) {
+            Phase::SittingOut
+        } else {
+            Phase::Running { lost: 0 }
+        };
+    }
+
     /// True while the site should be off. Without a fresh price it runs.
     ///
     /// It stops once running has lost as much as a stop would. Nobody knows how long a high price lasts,
@@ -123,6 +162,13 @@ impl PriceRule {
             same => same,
         };
         matches!(self.phase, Phase::Paused { .. })
+    }
+
+    /// Time until the owner's longest pause ends the one in force.
+    #[must_use]
+    pub fn pause_left(&self, now: Timestamp) -> Option<SignedDuration> {
+        let Phase::Paused { since } = self.phase else { return None };
+        Some(self.limits.longest_pause.saturating_sub(now.duration_since(since)))
     }
 
     /// The price seen last time counts until the new one took over. Time without a fresh price isn't
@@ -187,6 +233,8 @@ mod tests {
             [("106.40", 10_640), ("-21.02", -2_102), ("-0.05", -5), ("5000", 500_000)]
         {
             assert_eq!(text.parse::<Price>().unwrap().cents(), cents);
+            let written = Price::from_cents(cents).to_string();
+            assert_eq!(written.parse::<Price>().unwrap().cents(), cents, "{written}");
         }
         for text in
             ["", "-", ".50", "1.5", "1.234", "1,000.00", "+1.00", "NaN", "9223372036854775807.00"]
@@ -245,6 +293,32 @@ mod tests {
         for pauses in starts.windows(4) {
             assert!(pauses[3].duration_since(pauses[0]) >= DAY);
         }
+    }
+
+    #[test]
+    fn a_restarted_agent_continues_the_same_pause() {
+        let mut rule = PriceRule::new(LIMITS);
+        rule.remember(minute(0), true, Some(Price::from_cents(HIGH)));
+        assert!(rule.is_off(minute(239), Some(reading(239, HIGH))));
+        assert_eq!(rule.pause_left(minute(239)), Some(SignedDuration::from_mins(1)));
+        assert!(!rule.is_off(minute(240), Some(reading(240, HIGH))));
+    }
+
+    #[test]
+    fn a_restarted_agent_gets_no_new_allowance() {
+        let mut sat_out = PriceRule::new(LIMITS);
+        sat_out.remember(minute(0), true, Some(Price::from_cents(HIGH)));
+        sat_out.remember(minute(240), false, Some(Price::from_cents(HIGH)));
+        assert!(!sat_out.is_off(minute(245), Some(reading(245, HIGH))));
+
+        let mut used_up = PriceRule::new(LIMITS);
+        for pause in 0..3 {
+            used_up.remember(minute(pause * 10), true, Some(Price::from_cents(HIGH)));
+            used_up.remember(minute(pause * 10 + 5), false, Some(Price::from_cents(LOW)));
+        }
+        assert!(!used_up.is_off(minute(60), Some(reading(60, HIGH))));
+        assert!(!used_up.is_off(minute(1439), Some(reading(1439, LOW))));
+        assert!(used_up.is_off(minute(1440), Some(reading(1440, HIGH))));
     }
 
     #[test]

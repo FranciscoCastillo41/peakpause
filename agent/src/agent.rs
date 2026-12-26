@@ -8,12 +8,20 @@ use crate::events::{Event, EventLog};
 use crate::feed::Feed;
 use crate::job::Job;
 use crate::power::PowerAverage;
+use crate::price_watch::PriceWatch;
 use crate::supervisor::{Action, Situation, Supervisor};
+
+/// Where the reasons to pause come from.
+#[derive(Debug)]
+pub struct Sources {
+    pub calls: Feed,
+    pub prices: Option<PriceWatch>,
+}
 
 #[derive(Debug)]
 pub struct Agent {
     bell: Bell,
-    feed: Feed,
+    sources: Sources,
     job: Job,
     log: EventLog,
     power: PowerAverage,
@@ -21,12 +29,40 @@ pub struct Agent {
     time_to_save: SignedDuration,
 }
 
+impl Sources {
+    fn listen(&mut self, now: Timestamp, log: &mut EventLog) -> Result<()> {
+        if let Some(event) = self.calls.advance(now)? {
+            log.write(now, &event)?;
+        }
+        let Some(prices) = &mut self.prices else { return Ok(()) };
+        if let Some(event) = prices.advance(now)? {
+            log.write(now, &event)?;
+        }
+        prices.advise(now).map_or(Ok(()), |event| log.write(now, &event))
+    }
+
+    fn are_checked(&self) -> bool {
+        self.calls.is_checked() && self.prices.as_ref().is_none_or(PriceWatch::is_checked)
+    }
+
+    fn quiet_for(&self, now: Timestamp) -> SignedDuration {
+        let prices =
+            self.prices.as_ref().map_or(SignedDuration::MAX, |prices| prices.quiet_for(now));
+        self.calls.quiet_for(now).min(prices)
+    }
+}
+
 impl Agent {
-    pub fn new(feed: Feed, job: Job, log: EventLog, time_to_save: SignedDuration) -> Result<Self> {
+    pub fn new(
+        sources: Sources,
+        job: Job,
+        log: EventLog,
+        time_to_save: SignedDuration,
+    ) -> Result<Self> {
         let now = Timestamp::now();
         Ok(Self {
             bell: Bell::install()?,
-            feed,
+            sources,
             job,
             log,
             power: PowerAverage::start(),
@@ -45,14 +81,13 @@ impl Agent {
     fn supervise(&mut self) -> Result<()> {
         loop {
             let now = Timestamp::now();
-            if let Some(event) = self.feed.advance(now)? {
-                self.log.write(now, &event)?;
-            }
+            self.sources.listen(now, &mut self.log)?;
             let seen = Situation {
                 now,
-                pause: self.feed.pause(now),
+                pause: self.sources.calls.pause(now),
                 exit: self.job.take_exit()?,
-                calls_checked: self.feed.is_checked(),
+                price_too_high: self.sources.prices.as_ref().is_some_and(PriceWatch::must_be_off),
+                all_checked: self.sources.are_checked(),
                 shutdown: self.bell.shutdown_requested(),
             };
             let state = self.supervisor.state();
@@ -73,7 +108,7 @@ impl Agent {
     }
 
     fn sleep(&mut self, seen: &Situation) -> Result<()> {
-        let quiet = self.supervisor.quiet_for(seen).min(self.feed.quiet_for(seen.now));
+        let quiet = self.supervisor.quiet_for(seen).min(self.sources.quiet_for(seen.now));
         self.bell.wait(quiet.try_into().unwrap_or_default())
     }
 
