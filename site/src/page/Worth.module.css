@@ -4,3 +4,7 @@
   font-size: var(--text-small);
   line-height: var(--leading-small);
 }
+
+.bill {
+  margin-top: var(--space-3);
+}

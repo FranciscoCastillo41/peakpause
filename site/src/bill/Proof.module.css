@@ -1,0 +1,52 @@
+.proof {
+  display: grid;
+  grid-area: proof;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-12);
+  padding-top: var(--space-6);
+  border-top: var(--line) solid var(--hairline);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: var(--fact) minmax(0, 1fr);
+  padding: var(--space-2-half) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact + .fact {
+  border-top: var(--line) solid var(--hairline);
+}
+
+.text {
+  color: var(--ink-muted);
+}
+
+.source {
+  grid-column: 2;
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+.more {
+  margin-left: calc(-1 * var(--space-2-half));
+}
+
+.limits {
+  grid-column: 1 / -1;
+  max-width: var(--measure);
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+@media (width < 64rem) {
+  .proof {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

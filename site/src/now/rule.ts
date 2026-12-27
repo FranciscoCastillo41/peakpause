@@ -2,17 +2,24 @@ import type { Run, Zone } from './data.ts';
 
 export const hour = 3600;
 const freshFor = 900;
-// What a site can earn from a MWh here. Each has its own past jumps and past years.
-export const earnings = [40, 100, 250];
+// Past jumps and past years are only counted for these, so another site gets the nearest.
+const counted = [40, 100, 250];
+export const nearestCounted = (earns: number) => {
+  const apart = (each: number) => Math.abs(Math.log(each / earns));
+  return counted.reduce((best, each) => (apart(each) < apart(best) ? each : best));
+};
 
-export type Site = {
-  megawatts: number;
+export type Limits = {
   zone: Zone;
-  // Dollars from each MWh, and dollars one stop and restart loses for each MW.
-  earns: number;
+  // Dollars one stop and restart loses for each MW.
   restart: number;
   longestHours: number;
   stopsADay: number;
+};
+export type Site = Limits & {
+  megawatts: number;
+  // Dollars from each MWh.
+  earns: number;
 };
 
 // `lost` is in dollars for each MW, since the price went up.

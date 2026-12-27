@@ -25,6 +25,7 @@ type Props = {
   onSite: (site: Partial<Site>) => void;
   onDay: (day: RaceDay) => void;
   onStep: (by: 1 | -1) => void;
+  onBill: () => void;
 };
 
 const dayNames: { [standing in Standing]?: string } = { tomorrow: 'Tomorrow', today: 'Today' };
@@ -49,7 +50,7 @@ export function Tomorrow(props: Props) {
       <DayChart {...chart} dayName={dayName} paused={paused} />
       {open && (
         <div className={css.worth}>
-          <Worth day={day} site={site} onChange={onSite} />
+          <Worth day={day} site={site} onChange={onSite} onBill={props.onBill} />
         </div>
       )}
       <Race

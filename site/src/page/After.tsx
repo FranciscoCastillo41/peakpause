@@ -3,7 +3,7 @@ import { Button } from '../ui/Button.tsx';
 import { clock, monthName, shortDay, signedDollars } from '../ui/words.ts';
 import css from './After.module.css';
 import { OutcomeMark } from './OutcomeMark.tsx';
-import { pauseCost, peakValue, type MonthResult, type Site } from './policy.ts';
+import { canSwitchOff, pauseCost, peakValue, type MonthResult, type Site } from './policy.ts';
 
 type Props = {
   day: CallDay;
@@ -49,7 +49,7 @@ function Sums({ result, site, name }: { result: MonthResult; site: Site; name: s
   const { outcome, pauses, dollars } = result;
   const caught = outcome === 'caught';
   const sums = [
-    [caught ? 'Peak caught' : 'Peak missed', caught ? peakValue * site.megawatts : 0],
+    [caught ? 'Peak caught' : 'Peak missed', caught ? peakValue * canSwitchOff(site) : 0],
     [`${pauses} ${pauses === 1 ? 'day' : 'days'} off`, -pauses * pauseCost(site)],
     [`${name} total`, dollars],
   ] as const;

@@ -8,8 +8,10 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: 'index.html',
-      // Everything but the Now screen in one file, so the first visit makes no extra request.
-      output: { codeSplitting: { groups: [{ name: 'page', test: /^(?!.*\/src\/now\/)/ }] } },
+      // Everything but the screens opened later in one file, so the first visit makes no extra request.
+      output: {
+        codeSplitting: { groups: [{ name: 'page', test: /^(?!.*\/src\/(now|bill|rates)\/)/ }] },
+      },
     },
   },
 });

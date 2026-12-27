@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { LiveCall, LiveFile } from '../data/calls.ts';
 import type { History } from '../data/record.ts';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -6,13 +6,12 @@ import { monthAndYear } from '../ui/words.ts';
 import { About } from './About.tsx';
 import { Bar, viewNames } from './Bar.tsx';
 import { Commands, type Command } from './Commands.tsx';
-import { Now } from './Now.tsx';
 import css from './Page.module.css';
-import { Rates } from './Rates.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
 import { TrackRecord } from './TrackRecord.tsx';
 import type { Opened } from './evenings.ts';
 import { views, type Place } from './link.ts';
+import { Bill, Now, Rates } from './screens.tsx';
 import { noCalls } from './start.ts';
 import { useKeys } from './useKeys.ts';
 import { useScreen, type Screen } from './useScreen.ts';
@@ -71,19 +70,40 @@ export function Page({ history, live, place, opened }: Props) {
 type MainProps = Pick<Props, 'history' | 'live'> & { screen: Screen };
 
 function Main(props: MainProps) {
-  const { screen, live } = props;
-  const { shown } = screen;
-  if (shown === 'now' || shown === 'rates')
+  const { shown } = props.screen;
+  if (shown === 'tomorrow' || shown === 'record') return <Evenings {...props} />;
+  return (
+    <Suspense key={shown} fallback={<main className={css.surface} />}>
+      <OpenedLater {...props} />
+    </Suspense>
+  );
+}
+
+function OpenedLater({ screen, live, history }: MainProps) {
+  const { shown, site, see } = screen;
+  const shared = { site, onSite: screen.changeSite };
+  if (shown === 'now')
     return (
-      <main
-        key={shown}
-        className={css.surface}
-        {...(shown === 'rates' && { 'data-evidence': 'test' })}
-      >
-        {shown === 'now' ? <Now calls={(live ?? noCalls).calls} /> : <Rates />}
+      <main className={css.surface}>
+        <Now calls={(live ?? noCalls).calls} {...shared} />
       </main>
     );
-  return <Evenings {...props} />;
+  if (shown === 'bill')
+    return (
+      <main className={css.surface} data-evidence="estimate">
+        <Bill
+          history={history}
+          {...shared}
+          onOpen={(day) => void screen.open(day)}
+          onRates={() => see('rates')}
+        />
+      </main>
+    );
+  return (
+    <main className={css.surface} data-evidence="test">
+      <Rates onBack={() => see('bill')} />
+    </main>
+  );
 }
 
 function Evenings({ history, live, screen }: MainProps) {
@@ -109,6 +129,7 @@ function Evenings({ history, live, screen }: MainProps) {
           live={live ?? noCalls}
           onReplay={screen.replay}
           onSite={changeSite}
+          onBill={() => screen.see('bill')}
           onDay={show}
           onStep={step}
         />

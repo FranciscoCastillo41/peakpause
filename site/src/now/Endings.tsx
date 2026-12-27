@@ -18,7 +18,7 @@ const room = 600;
 export function Endings({ endings, view, x }: Props) {
   if (endings === 'too few')
     return <Words row={1}>Too few past jumps lasted this long to compare</Words>;
-  const { ends, half, total } = endings;
+  const { above, ends, half, total } = endings;
   const placed = ends.map((end) => (end > view.to - room ? view.to : end));
   const later = placed.filter((end) => end === view.to).length;
   const dots = placed.map((end, index) => ({ end, height: index - placed.indexOf(end) }));
@@ -31,7 +31,10 @@ export function Endings({ endings, view, x }: Props) {
       </Words>
       <Words row={2}>
         Each dot is 1 in 20
-        <tspan className={css.roomy}> of {total.toLocaleString('en-US')} jumps since 2025</tspan>
+        <tspan className={css.roomy}>
+          {' '}
+          of {total.toLocaleString('en-US')} jumps above ${above} since 2025
+        </tspan>
       </Words>
       {dots.map(({ end, height }) => (
         <circle

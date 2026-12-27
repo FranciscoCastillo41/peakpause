@@ -1,14 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { NowData, PriceDay } from './data.ts';
 import { lookAt, press, switchAutomatic, type Hands } from './moment.ts';
-import { hour, type Site } from './rule.ts';
+import { hour, type Limits, type Site } from './rule.ts';
 import { useLivePrices, type Clock } from './useLivePrices.ts';
 
 const firstReplay = { date: '2026-12-22', time: 14 * hour + 11 * 60 };
-const startSite: Site = {
-  megawatts: 10,
+const startLimits: Limits = {
   zone: 'south',
-  earns: 40,
   restart: 10,
   longestHours: 4,
   stopsADay: 3,
@@ -21,13 +19,17 @@ const minute = 60;
 
 export type ShownDay = ReturnType<typeof useShownDay>;
 
-export function useShownDay(data: NowData, first: PriceDay | null) {
+export function useShownDay(
+  data: NowData,
+  first: PriceDay | null,
+  size: Pick<Site, 'megawatts' | 'earns'>,
+) {
   const { day: today, clock } = useLivePrices(first);
   const days = withToday(data.days, today);
   // Null follows the clock.
   const [place, setPlace] = useState(today ? null : firstReplay);
-  const [site, setSite] = useState(startSite);
-  const [held, setHeld] = useState({ date: '', automatic: false, ...untouched });
+  const [limits, setLimits] = useState(startLimits);
+  const site = { ...limits, ...size };
 
   const index = days.findIndex(({ date }) => date === (place ?? today)?.date);
   const day = days[index];
@@ -35,10 +37,9 @@ export function useShownDay(data: NowData, first: PriceDay | null) {
   const end = endOf(day, clock);
   const lastMinute = Math.floor(end / minute) * minute;
   const time = place ? Math.min(place.time, end) : end;
-  const hands: Hands = held.date === day.date ? held : { ...held, ...untouched };
+  const { hands, hold, letGo } = useHands(day.date);
   const moment = lookAt(data, day, time, site, hands);
 
-  const hold = (next: Hands) => setHeld({ ...next, date: day.date });
   const go = (to: number) => {
     const next = { date: day.date, time: Math.max(minute, Math.min(lastMinute, to)) };
     setPlace(day.live && to >= lastMinute ? null : next);
@@ -72,11 +73,21 @@ export function useShownDay(data: NowData, first: PriceDay | null) {
     },
     press: () => hold(press(moment, hands)),
     switchAutomatic: () => hold(switchAutomatic(moment, hands)),
-    change: (part: Partial<Site>) => {
-      setSite({ ...site, ...part });
-      hold({ ...hands, ...untouched });
+    // A stop made for another site says nothing about this one.
+    letGo,
+    change: (part: Partial<Limits>) => {
+      setLimits({ ...limits, ...part });
+      letGo();
     },
   };
+}
+
+// What was switched by hand counts for that day only.
+function useHands(date: string) {
+  const [held, setHeld] = useState({ date: '', automatic: false, ...untouched });
+  const hands: Hands = held.date === date ? held : { ...held, ...untouched };
+  const hold = (next: Hands) => setHeld({ ...next, date });
+  return { hands, hold, letGo: () => hold({ ...hands, ...untouched }) };
 }
 
 const withToday = (days: PriceDay[], today: PriceDay | null) =>

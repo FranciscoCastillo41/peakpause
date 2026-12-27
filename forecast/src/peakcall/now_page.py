@@ -53,9 +53,6 @@ def _calls(ledger: Path) -> dict[str, Any]:
             "start": call["window_start"],
             "hours": call["window_hours"],
             "peakValue": call["peak_value_per_mw"],
-            "pausesAt": [
-                site["pause_cost_per_mwh"] for site in call["sites"].values() if site["pause"]["forecast"]
-            ],
         }
         for call in calls
         if call["day"] <= LAST_CALL

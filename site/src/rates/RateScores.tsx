@@ -3,7 +3,7 @@ import { Plot } from '../ui/Plot.tsx';
 import { AnswerMark, AnswerShape } from './AnswerMark.tsx';
 import css from './RateScores.module.css';
 import { verdict } from './rateWords.ts';
-import { share } from './scale.ts';
+import { share } from '../page/scale.ts';
 
 export type Chosen = { set: number; question: number };
 type Props = { sets: ReaderSet[]; chosen: Chosen; onChoose: (to: Chosen) => void };

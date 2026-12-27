@@ -11,8 +11,6 @@ export type NowCall = {
   start: number;
   hours: number;
   peakValue: number;
-  // The reference sites the call told to switch off, by what they earn from a MWh.
-  pausesAt: number[];
 };
 
 // The one line whose limit explains a recorded jump.

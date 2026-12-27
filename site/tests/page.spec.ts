@@ -4,20 +4,30 @@ import { pricesUrl } from '../src/now/pricesUrl.ts';
 
 const headlines = {
   Tomorrow: 'tomorrow',
-  Now: 'until the price drops',
+  Now: 'for now',
+  'Your bill': '$751K a year',
   'Track record': 'monthly peaks',
   Rates: '$6.26',
 };
 type View = keyof typeof headlines;
-const views: View[] = ['Tomorrow', 'Now', 'Track record', 'Rates'];
-const evidence = { Tomorrow: 'Backtest', Now: 'Replay', 'Track record': 'Backtest', Rates: 'Test' };
+const views: View[] = ['Tomorrow', 'Now', 'Your bill', 'Track record', 'Rates'];
+const evidence = {
+  Tomorrow: 'Backtest',
+  Now: 'Replay',
+  'Your bill': 'Estimate',
+  'Track record': 'Backtest',
+  Rates: 'Test',
+};
 
 // Without live prices the Now screen replays recorded days, which never change.
 test.beforeEach(({ page }) => page.route(pricesUrl, (route) => route.abort()));
 
 async function open(page: Page, view: View = 'Tomorrow') {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: view, exact: true }).click();
+  await page
+    .getByRole('button', { name: view === 'Rates' ? 'Your bill' : view, exact: true })
+    .click();
+  if (view === 'Rates') await page.getByRole('button', { name: /^See how well AI reads/ }).click();
   await expect(headline(page)).toContainText(headlines[view]);
 }
 
@@ -384,6 +394,47 @@ test('a miss of the rate reader shows its line and the right answer', async ({ p
   await expect(page).toHaveURL('/?view=rates');
 });
 
+test('Your bill: pausing changes what each month costs, today and under the new rules', async ({
+  page,
+}) => {
+  await open(page, 'Your bill');
+  const today = page.getByRole('figure').filter({ hasText: 'four peaks' });
+  const next = page.getByRole('figure').filter({ hasText: 'twelve peaks' });
+  await expect(today).toContainText('$0 a year');
+  await today.getByRole('slider').fill('2');
+  await expect(today).toContainText('February 2026 doesn’t count.');
+  await expect(next).toContainText('Missed');
+  await page.keyboard.press('p');
+  await expect(today).toContainText('$751K a year');
+  await page.getByRole('button', { name: 'Year before' }).click();
+  await expect(page.getByText('Jan 2025 to Dec 2025')).toBeVisible();
+});
+
+test('one site is used on every screen, and a type fills in the rest', async ({ page }) => {
+  await open(page, 'Your bill');
+  await page.getByRole('button', { name: /^Type of site/ }).click();
+  await page.getByRole('button', { name: 'steel mill', exact: true }).click();
+  await expect(headline(page)).toContainText('$4.51M a year');
+  await page.keyboard.press('2');
+  await expect(page.getByRole('button', { name: 'Switch off 48 MW' })).toBeVisible();
+  for (const key of ['1', '4']) {
+    await page.keyboard.press(key);
+    await expect(page.getByRole('button', { name: 'Type of site, steel mill' })).toBeVisible();
+  }
+  await expect(page).toHaveURL('/?view=record&mw=60&type=steel&share=80&cost=250');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Can switch off, 80% of it' })).toBeVisible();
+});
+
+test('the bill opens from a call, and an evening from the bill', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'See what this means for your bill' }).click();
+  await expect(headline(page)).toContainText(headlines['Your bill']);
+  await page.getByRole('figure').getByRole('slider').last().fill('0');
+  await page.getByRole('button', { name: 'Open that evening' }).click();
+  await expect(month(page, 'December')).toBeVisible();
+});
+
 test('says so when the rate reader’s answers do not load', async ({ page }) => {
   await page.route('**/data/reader.json', (route) => route.abort());
   await page.goto('/?view=rates');
@@ -391,7 +442,7 @@ test('says so when the rate reader’s answers do not load', async ({ page }) =>
 });
 
 async function openNow(page: Page) {
-  await page.goto('/?view=now', { waitUntil: 'networkidle' });
+  await page.goto('/?view=now&cost=40', { waitUntil: 'networkidle' });
   await expect(headline(page)).toContainText('Switch off');
 }
 
@@ -424,7 +475,7 @@ test('Now: a site’s own numbers change the advice, and the past years say Back
 }) => {
   await openNow(page);
   await page.keyboard.press('e');
-  const sheet = page.getByRole('dialog', { name: 'Your site' });
+  const sheet = page.getByRole('dialog', { name: 'Zone and stop limits' });
   await expect(sheet.getByText('Backtest', { exact: true })).toBeVisible();
   expect(await violations(page)).toEqual([]);
   await sheet.getByLabel('One stop and restart loses').selectOption('$50 a MW');

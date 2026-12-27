@@ -1,0 +1,37 @@
+.sums {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: var(--text-sums);
+  font-variant-numeric: tabular-nums;
+}
+
+.sums th,
+.sums td {
+  padding: var(--space-1-half) 0;
+  font-weight: var(--weight-regular);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rows th {
+  color: var(--ink-muted);
+}
+
+.sums th:first-child {
+  text-align: left;
+}
+
+.head {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+}
+
+.total {
+  border-top: var(--line) solid var(--hairline);
+}
+
+.sums .total th,
+.sums .total td {
+  font-weight: var(--weight-medium);
+}

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { readNow, readToday, type Run } from '../src/now/data.ts';
 import { endingsOf } from '../src/now/endings.ts';
 import { lookAt, press, switchAutomatic, type Hands } from '../src/now/moment.ts';
-import { followRule, hour, type Site } from '../src/now/rule.ts';
+import { followRule, hour, nearestCounted, type Site } from '../src/now/rule.ts';
 import { clockAt } from '../src/now/useLivePrices.ts';
 import { causeOf, entriesOf, statusOf, verdictOn } from '../src/now/words.ts';
 
@@ -172,4 +172,8 @@ test('reads the clock in Texas, in winter and in summer', () => {
     time: 24 * hour - 30,
   });
   expect(clockAt(new Date('2026-07-01T05:00:00Z'))).toEqual({ date: '2026-07-01', time: 0 });
+});
+
+test('a site between the counted prices is compared with the nearest one', () => {
+  expect([10, 60, 70, 150, 170, 1000].map(nearestCounted)).toEqual([40, 40, 100, 100, 250, 250]);
 });

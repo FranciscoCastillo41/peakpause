@@ -1143,24 +1143,21 @@
       "madeAt": "2026-12-23T20:07:38-06:00",
       "start": 7,
       "hours": 2,
-      "peakValue": 6260.84,
-      "pausesAt": [40, 250, 100]
+      "peakValue": 6260.84
     },
     "2026-12-25": {
       "chance": 0.0206,
       "madeAt": "2026-12-24T18:30:59-06:00",
       "start": 7,
       "hours": 2,
-      "peakValue": 6260.84,
-      "pausesAt": [40]
+      "peakValue": 6260.84
     },
     "2026-12-26": {
       "chance": 0.0,
       "madeAt": "2026-12-25T18:31:06-06:00",
       "start": 0,
       "hours": 2,
-      "peakValue": 6260.84,
-      "pausesAt": []
+      "peakValue": 6260.84
     }
   },
   "fullLine": {

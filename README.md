@@ -11,7 +11,7 @@ Texas is moving to sharing out the cost of its power lines by who is using elect
   </picture>
 </a>
 
-**[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost. Its Now screen follows ERCOT's five-minute price and asks the other question: is it worth running right now?
+**[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost. Its Now screen follows ERCOT's five-minute price and asks the other question: is it worth running right now? Your bill shows what the grid charge costs a site on today's four summer peaks and on the twelve that Texas is moving to.
 
 **Status:** live since December 23, 2026. Each evening [a job on Azure](infra/README.md), or [its replacement on GitHub](.github/workflows/evening.yml), logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
 

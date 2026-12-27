@@ -1,7 +1,8 @@
 import { zones, type FullLine, type NowCall, type Zone } from './data.ts';
+import { shouldPause } from '../page/policy.ts';
 import { clock, dollars, monthName, percent } from '../ui/words.ts';
 import { keptBy, lostByRunning, stopCost, type Moment } from './moment.ts';
-import { hour, type Site } from './rule.ts';
+import { hour } from './rule.ts';
 import { lengthOf, overlap, spanAt, upTo, within, without, type Span } from './spans.ts';
 
 export const zoneNames: { [zone in Zone]: string } = {
@@ -240,10 +241,7 @@ function tomorrowEntry({ date, time, site }: Moment, call: NowCall): Entry | nul
     at,
     when: 'Tomorrow',
     name: 'Evening call',
-    did: call.pausesAt.includes(site.earns) ? pause : 'Keep running',
+    did: shouldPause(call, site.earns, call.peakValue) ? pause : 'Keep running',
     result: `Made at ${clockTime(at)}`,
   };
 }
-
-export const siteWords = ({ megawatts, zone, earns }: Site) =>
-  `${megawatts} MW in ${zoneNames[zone]}, earns $${earns} per MWh`;

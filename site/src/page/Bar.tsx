@@ -8,6 +8,7 @@ import type { Theme } from './useTheme.ts';
 export const viewNames: { [view in View]: string } = {
   tomorrow: 'Tomorrow',
   now: 'Now',
+  bill: 'Your bill',
   record: 'Track record',
   rates: 'Rates',
 };
@@ -30,18 +31,22 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
         <span className={css.word}>peakpause</span>
       </span>
       <nav className={css.tabs} aria-label="Views">
-        {views.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={css.tab}
-            aria-label={viewNames[id]}
-            aria-current={view === id ? 'page' : undefined}
-            onClick={() => onView(id)}
-          >
-            <span className={css.face}>{id === 'record' ? <RecordName /> : viewNames[id]}</span>
-          </button>
-        ))}
+        {views
+          .filter((id) => id !== 'rates')
+          .map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={css.tab}
+              aria-label={viewNames[id]}
+              aria-current={(view === 'rates' ? 'bill' : view) === id ? 'page' : undefined}
+              onClick={() => onView(id)}
+            >
+              <span className={css.face}>
+                {shortNames[id] ? <Names view={id} /> : viewNames[id]}
+              </span>
+            </button>
+          ))}
       </nav>
       <button
         type="button"
@@ -70,9 +75,11 @@ export function Bar({ view, theme, onView, onSheet }: Props) {
 }
 
 // A phone's bar has room for one word.
-const RecordName = () => (
+const shortNames: { [view in View]?: string } = { bill: 'Bill', record: 'Record' };
+
+const Names = ({ view }: { view: View }) => (
   <>
-    <span className={css.word}>Track record</span>
-    <span className={css.short}>Record</span>
+    <span className={css.word}>{viewNames[view]}</span>
+    <span className={css.short}>{shortNames[view]}</span>
   </>
 );
