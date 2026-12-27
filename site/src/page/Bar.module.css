@@ -76,6 +76,9 @@
   .bar {
     position: sticky;
     top: 0;
+
+    /* Charts and greyed-out buttons would otherwise scroll over it. */
+    z-index: 1;
     gap: 0;
 
     /* The last icon, not the finger's space around it, ends at the edge of the page. */
