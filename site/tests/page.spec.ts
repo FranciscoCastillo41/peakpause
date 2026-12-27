@@ -273,6 +273,28 @@ test('lines and bars move together, or not at all for people who ask for less mo
   expect(await stops()).toBeLessThanOrEqual(2);
 });
 
+test('nothing scrolls over the bar on a phone', async ({ page }, { project }) => {
+  test.skip(project.name !== 'phone');
+  await open(page, 'Your bill');
+  const parts = {
+    'greyed-out button': page.getByRole('button', { name: 'Next year' }),
+    chart: page.getByRole('figure').getByRole('slider').first(),
+  };
+  for (const [name, part] of Object.entries(parts)) {
+    const onTop = await part.evaluate((element: HTMLElement) => {
+      // A greyed-out button lets touches through, so without this it would never be found.
+      element.style.pointerEvents = 'auto';
+      const bar = document.querySelector('header');
+      const middle = (bar?.offsetHeight ?? 0) / 2;
+      window.scrollBy(0, element.getBoundingClientRect().top + 5 - middle);
+      const { left, width } = element.getBoundingClientRect();
+      const found = document.elementFromPoint(left + width / 2, middle);
+      return bar?.contains(found) ? 'bar' : found?.outerHTML;
+    });
+    expect(onTop, name).toBe('bar');
+  }
+});
+
 test('a finger drags through the days, and scrolling past the chart picks none', async ({ page }, {
   project,
 }) => {
