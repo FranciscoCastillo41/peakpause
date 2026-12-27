@@ -27,6 +27,7 @@
   --text-key: 0.6875rem;
   --text-small: 0.75rem;
   --text-body: 0.875rem;
+  --text-sums: var(--text-body);
   --text-prose: 0.875rem;
   --text-title: 0.9375rem;
   --text-display: 2.5rem;
@@ -67,6 +68,8 @@
   --column: 23rem;
   --strip: clamp(8rem, 28dvh - 5.5rem, 16rem);
   --chart: clamp(21rem, 100dvh - 20.5rem - var(--strip), 34rem);
+  --fact: 8rem;
+  --bill: clamp(8rem, 50dvh - 14rem, 16rem);
   --field: 310px;
   --day: clamp(15rem, 100dvh - 25rem, 26rem);
   --price-axis: 2.5rem;
@@ -103,6 +106,9 @@
     --text-display: 2.25rem;
     --chart: 19rem;
     --strip: 10rem;
+    --bill: 8rem;
+    --fact: 6rem;
+    --text-sums: clamp(0.75rem, 3.6vw, 0.875rem);
     --dot: 5px;
     --day: 14rem;
     --jump: 4px;

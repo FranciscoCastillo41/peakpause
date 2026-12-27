@@ -1,3 +1,4 @@
+import { shouldPause } from '../page/policy.ts';
 import type { NowCall, NowData, PriceDay, Run } from './data.ts';
 import { followRule, hour, type Site, type Step } from './rule.ts';
 import { join, overlap, spanAt, within, without, type Span } from './spans.ts';
@@ -83,7 +84,7 @@ const endWithReason = (spans: Span[], reasons: Span[]) =>
   );
 
 function windowOf(call: NowCall | null, { earns }: Site): Span | null {
-  if (!call?.pausesAt.includes(earns)) return null;
+  if (!call || !shouldPause(call, earns, call.peakValue)) return null;
   return { from: call.start * hour, to: (call.start + call.hours) * hour };
 }
 

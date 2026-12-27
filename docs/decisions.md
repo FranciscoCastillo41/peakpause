@@ -25,6 +25,13 @@ What we chose and why. A decision that changes is edited here in the same pull r
 - **Two runs can't publish the same evening.** GitHub refuses a write if the log changed since it was read, and the log refuses a second call for a day ([`evening.py`](../forecast/src/peakcall/evening.py)).
 - **Build the page as plain files that load nothing from others.** An outage at a data source can't break it, and visitors aren't tracked ([page standards](../site/STANDARDS.md#decisions)).
 
+## The bill
+
+- **Show the new rules as a range, not one number.** Utilities have until June 2027 to ask for the new rates. The low end keeps today's rate. The high end spreads the same yearly cost over twelve peaks, which are lower on average than summer's four. Neither is a limit ([`bill.ts`](../site/src/bill/bill.ts)).
+- **Decide each pause with the rules of its own bill.** One summer peak is worth three times as much today, so a site pauses on more summer days than it will under twelve peaks, and never in winter.
+- **One site for every screen.** Entering it again on each screen would let two screens disagree about the same site.
+- **The AI rate reader's scores sit behind the bill, not beside it.** A site cares about its bill first. How the rate was read is the proof ([`Proof.tsx`](../site/src/bill/Proof.tsx)).
+
 ## The agent
 
 - **Fixed rules, no AI.** It stops someone's work without asking, so it has to be predictable ([agent](../agent/README.md)).

@@ -11,6 +11,7 @@ import { OutcomeMark } from './OutcomeMark.tsx';
 import { SiteSentence } from './SiteSentence.tsx';
 import css from './TrackRecord.module.css';
 import {
+  canSwitchOff,
   ercotRuleResult,
   leadMayBeLuckBelow,
   monthResult,
@@ -31,7 +32,7 @@ type Props = {
 
 export function TrackRecord({ history, live, site, onSite, onOpen }: Props) {
   const ours = ourResult(history, site.costPerMwh);
-  const yearly = dollars(ours.dollarsAYear * site.megawatts);
+  const yearly = dollars(ours.dollarsAYear * canSwitchOff(site));
   const results = history.months.map((month) => monthResult(month, site));
   const [chosen, setChosen] = useState(results.length - 1);
   const result = results[chosen];
@@ -136,7 +137,7 @@ function Comparison({ history, live, site, ours }: ComparisonProps) {
               </th>
               <td>{caught}</td>
               <td>{Math.round(hoursAYear)}</td>
-              <td>{signedDollars(dollarsAYear * site.megawatts)}</td>
+              <td>{signedDollars(dollarsAYear * canSwitchOff(site))}</td>
             </tr>
           ))}
         </tbody>

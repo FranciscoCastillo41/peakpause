@@ -1,11 +1,13 @@
 import type { Moment } from './moment.ts';
+import { nearestCounted } from './rule.ts';
 
 const quarter = 900;
 const dots = 20;
 const fewest = 40;
 
 // `ends` holds one time for each 1 in 20 past jumps that had lasted this long: when it was over.
-export type Endings = { total: number; ends: number[]; half: number };
+// The jumps are the ones above a counted price, the nearest to what the site earns.
+export type Endings = { above: number; total: number; ends: number[]; half: number };
 
 export function endingsOf(
   jumps: { [zoneAndPrice: string]: number[] },
@@ -14,7 +16,8 @@ export function endingsOf(
   if (!jump) return null;
   const passed = time - jump.from;
   const lasted = Math.floor(passed / quarter);
-  const counts = jumps[`${site.zone}${site.earns}`] ?? [];
+  const above = nearestCounted(site.earns);
+  const counts = jumps[`${site.zone}${above}`] ?? [];
   const longer = counts.map((count, index) => (index >= lasted ? count : 0));
   const total = longer.reduce((sum, count) => sum + count, 0);
   if (total < fewest) return 'too few';
@@ -23,5 +26,5 @@ export function endingsOf(
     const index = longer.findIndex((count) => (left -= count) <= 0);
     return jump.from + (index + 1) * quarter;
   });
-  return { total, ends, half: (ends[dots / 2 - 1] ?? 0) - time };
+  return { above, total, ends, half: (ends[dots / 2 - 1] ?? 0) - time };
 }

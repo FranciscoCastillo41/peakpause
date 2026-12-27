@@ -13,7 +13,7 @@ A rule here is either enforced by a check or listed under [What a person checks]
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Now follows ERCOT's five-minute price for a site that pays it: whether running is worth it at this minute, what a stop costs, and how long past jumps lasted. It can go back over today and four recorded days, labelled Replay. Its site is simulated, and it says so. Rates shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Now follows ERCOT's five-minute price for a site that pays it: whether running is worth it at this minute, what a stop costs, and how long past jumps lasted. It can go back over today and four recorded days, labelled Replay. Its site is simulated, and it says so. Your bill shows a year of the grid charge twice, on today's four summer peaks and on the twelve that Texas is moving to, with and without pausing on our calls. Rates, opened from Your bill, shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 
@@ -21,7 +21,7 @@ The ideas come from [Linear's](https://linear.app/now/behind-the-latest-design-r
 
 | Linear's idea                                          | Our rule                                                                                                                                                                                            | Check                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Not everything carries equal weight                    | Amber means one thing: demand above the month's high, and the hours of the call that follows from it. It also marks focus                                                                           | A person                         |
+| Not everything carries equal weight                    | Amber means one thing: demand above the month's high, and the hours of the call that follows from it. On Your bill it outlines a peak the site was off for. It also marks focus                     | A person                         |
 | Structure is felt, not seen                            | Space first, then a step in lightness, then a 1px line. No gradients, blur or glass, and a shadow only on an open dialog                                                                            | stylelint                        |
 | A theme comes from a few values in an even color space | Every color is a light and dark OKLCH pair in `src/tokens.css`. No raw color anywhere else                                                                                                          | stylelint, `tokens.test.ts`      |
 | Neutral greys                                          | Near-black greys with almost no hue, so amber is the only color you see. Dark first, with a light version one click away                                                                            | A person                         |
@@ -34,7 +34,7 @@ Text is 14px, with one 40px headline per screen, 36px on a phone, because the ca
 
 Motion only shows what changed. In the month's chart every day is the same mark, a dot for the demand in a bar as tall as what isn't known yet, so a forecast bar shrinks onto the day's result and the high climbs in a replay. Any key or click interrupts it. A tap answers first and the charts follow.
 
-A site's numbers are words in a sentence. Tapping one opens its slider.
+A site's numbers are words in a sentence. Tapping one opens its slider. There is one site: set on any screen, it holds on all of them, and it travels in the link.
 
 A slider or chart answers a finger anywhere on it, not only on its thumb, and ignores one that is scrolling past.
 
@@ -42,18 +42,20 @@ Everything can be done from the keyboard, and the `⌘K` or `Ctrl K` menu lists 
 
 ## Honesty
 
-| Rule                                                                                                         | Check            |
-| ------------------------------------------------------------------------------------------------------------ | ---------------- |
-| Every screen with a dollar figure is labelled Backtest, Live, Test or Replay at the top                      | `page.spec.ts`   |
-| Numbers are imported from `reports/` or the call log, never typed                                            | A person         |
-| A chance always stands next to the likely saving and the cost                                                | A person         |
-| The amber part of a range is never called the chance. The chance is corrected afterwards, the ranges aren't  | A person         |
-| Pointing at a day that hasn't happened shows only what was known that evening                                | `page.spec.ts`   |
-| The numbers the page works out itself match `reports/backtest.json`                                          | `policy.test.ts` |
-| No red or green verdicts. Red marks only a missed month, always with its own shape and words                 | A person         |
-| Open-Meteo is credited, and the page says it has no tie to ERCOT                                             | `page.spec.ts`   |
-| A replayed day shows nothing that came after its minute: not the price, not the cause, not the end of a jump | A person         |
-| No emoji, em dashes or sales words                                                                           | `page.spec.ts`   |
+| Rule                                                                                                                         | Check                    |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Every screen with a dollar figure is labelled Backtest, Live, Test, Replay or Estimate at the top                            | `page.spec.ts`           |
+| Numbers are imported from `reports/` or the call log, never typed                                                            | A person                 |
+| A chance always stands next to the likely saving and the cost                                                                | A person                 |
+| The amber part of a range is never called the chance. The chance is corrected afterwards, the ranges aren't                  | A person                 |
+| An amount under the new rules is a range until the utility's rate is set, and the page says the real one can land outside it | `bill.test.ts`, a person |
+| The rates for the grid charge match the ones read by hand from Oncor's own sheets                                            | `bill.test.ts`           |
+| Pointing at a day that hasn't happened shows only what was known that evening                                                | `page.spec.ts`           |
+| The numbers the page works out itself match `reports/backtest.json`                                                          | `policy.test.ts`         |
+| No red or green verdicts. Red marks only a missed month, always with its own shape and words                                 | A person                 |
+| Open-Meteo is credited, and the page says it has no tie to ERCOT                                                             | `page.spec.ts`           |
+| A replayed day shows nothing that came after its minute: not the price, not the cause, not the end of a jump                 | A person                 |
+| No emoji, em dashes or sales words                                                                                           | `page.spec.ts`           |
 
 ## Code
 
@@ -68,18 +70,20 @@ Everything can be done from the keyboard, and the `⌘K` or `Ctrl K` menu lists 
 
 ## Budgets
 
-| What                                                   | Limit  | Check           |
-| ------------------------------------------------------ | ------ | --------------- |
-| JavaScript of the first visit, compressed              | 90 kB  | size-limit      |
-| CSS of the first visit, compressed                     | 8 kB   | size-limit      |
-| Code of the Now screen, loaded when opened, compressed | 12 kB  | size-limit      |
-| Recorded days of the Now screen, compressed            | 20 kB  | size-limit      |
-| HTML, compressed                                       | 20 kB  | size-limit      |
-| Record of every day, compressed                        | 25 kB  | size-limit      |
-| Hours of the first month, compressed                   | 6 kB   | size-limit      |
-| Largest paint                                          | 2 s    | `speed.spec.ts` |
-| Slowest reaction to input                              | 100 ms | `speed.spec.ts` |
-| Layout shift                                           | 0.02   | `speed.spec.ts` |
+| What                                                     | Limit  | Check           |
+| -------------------------------------------------------- | ------ | --------------- |
+| JavaScript of the first visit, compressed                | 90 kB  | size-limit      |
+| CSS of the first visit, compressed                       | 8 kB   | size-limit      |
+| Code of the Now screen, loaded when opened, compressed   | 12 kB  | size-limit      |
+| Code of the bill screen, loaded when opened, compressed  | 7 kB   | size-limit      |
+| Code of the Rates screen, loaded when opened, compressed | 4 kB   | size-limit      |
+| Recorded days of the Now screen, compressed              | 20 kB  | size-limit      |
+| HTML, compressed                                         | 20 kB  | size-limit      |
+| Record of every day, compressed                          | 25 kB  | size-limit      |
+| Hours of the first month, compressed                     | 6 kB   | size-limit      |
+| Largest paint                                            | 2 s    | `speed.spec.ts` |
+| Slowest reaction to input                                | 100 ms | `speed.spec.ts` |
+| Layout shift                                             | 0.02   | `speed.spec.ts` |
 
 The last three run with the processor slowed four times on a 1.6 Mbps connection, after every other test. The page is visited five times: the worst paint and shift count, and the middle visit's slowest input, because a busy computer can add half to one visit. They are stricter than Google's [good scores](https://web.dev/articles/defining-core-web-vitals-thresholds) of 2.5 s, 200 ms and 0.1, because a lab run is kinder than real life.
 

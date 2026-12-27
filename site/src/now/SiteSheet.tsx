@@ -5,19 +5,17 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { dollars } from '../ui/words.ts';
 import css from './SiteSheet.module.css';
 import { stopCost } from './moment.ts';
-import { earnings, type Site } from './rule.ts';
+import { nearestCounted, type Limits, type Site } from './rule.ts';
 import { zoneNames } from './words.ts';
 
 type Props = {
   site: Site;
   past: PastYear[];
-  onChange: (part: Partial<Site>) => void;
+  onChange: (part: Partial<Limits>) => void;
   onClose: () => void;
 };
 
 const plain = (values: number[]) => values.map((value) => [value, String(value)] as const);
-const megawatts = [1, 5, 10, 20, 50, 75].map((size) => [size, `${size} MW`] as const);
-const earns = earnings.map((value) => [value, `$${value}`] as const);
 const restarts = [0, 10, 25, 50, 100].map(
   (value) => [value, value ? `$${value} a MW` : 'Nothing'] as const,
 );
@@ -25,25 +23,13 @@ const longest = [1, 2, 4, 8].map((count) => [count, `${count} h`] as const);
 
 export function SiteSheet({ site, past, onChange, onClose }: Props) {
   return (
-    <Sheet title="Your site" onClose={onClose}>
+    <Sheet title="Zone and stop limits" onClose={onClose}>
       <div className={css.body}>
-        <Select
-          label="Can switch off"
-          value={site.megawatts}
-          options={megawatts}
-          onChange={(value) => onChange({ megawatts: value })}
-        />
         <Select
           label="Texas zone"
           value={site.zone}
           options={zones.map((zone) => [zone, zoneNames[zone]] as const)}
           onChange={(zone) => onChange({ zone })}
-        />
-        <Select
-          label="Earns from each MWh"
-          value={site.earns}
-          options={earns}
-          onChange={(value) => onChange({ earns: value })}
         />
         <Select
           label="One stop and restart loses"
@@ -70,9 +56,9 @@ export function SiteSheet({ site, past, onChange, onClose }: Props) {
 }
 
 function Past({ site, past }: Pick<Props, 'site' | 'past'>) {
+  const earns = nearestCounted(site.earns);
   const years = past.filter(
-    ({ zone, earns: earned, restart }) =>
-      zone === site.zone && earned === site.earns && restart === site.restart,
+    (each) => each.zone === site.zone && each.earns === earns && each.restart === site.restart,
   );
   const amount = (perMegawatt: number) =>
     `${perMegawatt < 0 ? '−' : ''}${dollars(perMegawatt * site.megawatts)}`;
@@ -82,8 +68,8 @@ function Past({ site, past }: Pick<Props, 'site' | 'past'>) {
   return (
     <section className={css.past} data-evidence="backtest">
       <h3>
-        What it would have saved, {site.megawatts} MW in {zoneNames[site.zone]}{' '}
-        <Badge>Backtest</Badge>
+        What {site.megawatts} MW in {zoneNames[site.zone]} would have saved, at ${earns} for each
+        MWh <Badge>Backtest</Badge>
       </h3>
       <table>
         <thead>

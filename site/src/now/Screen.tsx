@@ -1,7 +1,9 @@
-import { use, useState } from 'react';
+import { use, useState, type ReactNode } from 'react';
 import type { LiveCall } from '../data/calls.ts';
 import { loadFirstToday, loadRecorded } from './load.ts';
 import type { NowCall, NowData, PriceDay } from './data.ts';
+import { SiteSentence } from '../page/SiteSentence.tsx';
+import { canSwitchOff, type Site } from '../page/policy.ts';
 import { useKeys } from '../page/useKeys.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -21,27 +23,37 @@ import { useShownDay, type ShownDay } from './useShownDay.ts';
 import {
   barOf,
   causeOf,
+  type Cause,
   clockTime,
   entriesOf,
-  siteWords,
   statusOf,
   verdictOn,
   type Verdict,
 } from './words.ts';
 
-export function Screen({ calls }: { calls: LiveCall[] }) {
+type Props = { calls: LiveCall[]; site: Site; onSite: (site: Partial<Site>) => void };
+
+export function Screen({ calls, ...rest }: Props) {
   const recorded = use(loadRecorded());
   const today = use(loadFirstToday());
   if (!recorded) return <p>The recorded prices didn&rsquo;t load. Reload to try again.</p>;
-  return <Loaded data={withCalls(recorded, calls)} today={today} />;
+  return <Loaded data={withCalls(recorded, calls)} today={today} {...rest} />;
 }
 
-function Loaded({ data, today }: { data: NowData; today: PriceDay | null }) {
-  const day = useShownDay(data, today);
+type LoadedProps = Omit<Props, 'calls'> & { data: NowData; today: PriceDay | null };
+
+function Loaded({ data, today, site, onSite }: LoadedProps) {
+  const day = useShownDay(data, today, {
+    megawatts: canSwitchOff(site),
+    earns: site.costPerMwh,
+  });
+  const changeSite = (part: Partial<Site>) => {
+    onSite(part);
+    day.letGo();
+  };
   const [wide, setWide] = useState(false);
   const [editing, setEditing] = useState(false);
   const { moment } = day;
-  const cause = causeOf(moment, data.fullLine);
   useKeys({
     s: day.press,
     a: day.switchAutomatic,
@@ -54,7 +66,12 @@ function Loaded({ data, today }: { data: NowData; today: PriceDay | null }) {
   });
   return (
     <div className={css.screen} data-evidence={day.isFollowing ? 'live' : 'replay'}>
-      <Decision day={day} onEdit={() => setEditing(true)} />
+      <Decision day={day}>
+        <SiteSentence site={site} onChange={changeSite} />
+        <Button look="quiet" shortcut="E" onPress={() => setEditing(true)}>
+          Zone and stop limits
+        </Button>
+      </Decision>
       <section className={css.day} aria-label="The day’s price">
         <PriceChart
           moment={moment}
@@ -65,11 +82,7 @@ function Loaded({ data, today }: { data: NowData; today: PriceDay | null }) {
         />
         <Player {...day} />
       </section>
-      <section className={css.cause}>
-        <h2>{cause.title}</h2>
-        <p>{cause.text}</p>
-        {cause.source && <p className={css.small}>{cause.source}</p>}
-      </section>
+      <Why {...causeOf(moment, data.fullLine)} />
       <Log day={day} nextCall={data.calls[dayAfter(moment.date)]} />
       <p className={`${css.small} ${css.limits}`}>
         The site is simulated: nothing is switched off. Prices are ERCOT&rsquo;s five-minute prices,{' '}
@@ -88,7 +101,15 @@ function Loaded({ data, today }: { data: NowData; today: PriceDay | null }) {
   );
 }
 
-function Decision({ day, onEdit }: { day: ShownDay; onEdit: () => void }) {
+const Why = ({ title, text, source }: Cause) => (
+  <section className={css.cause}>
+    <h2>{title}</h2>
+    <p>{text}</p>
+    {source && <p className={css.small}>{source}</p>}
+  </section>
+);
+
+function Decision({ day, children }: { day: ShownDay; children: ReactNode }) {
   const { moment, automatic } = day;
   const verdict = verdictOn(moment);
   const bar = barOf(moment, verdict);
@@ -107,12 +128,7 @@ function Decision({ day, onEdit }: { day: ShownDay; onEdit: () => void }) {
       </div>
       <div className={css.bar}>{bar !== null && <Meter part={bar} strong />}</div>
       <p className={css.status}>{statusOf(moment, verdict, automatic)}</p>
-      <div className={css.site}>
-        {siteWords(moment.site)}
-        <Button look="quiet" shortcut="E" onPress={onEdit}>
-          Edit
-        </Button>
-      </div>
+      <div className={css.site}>{children}</div>
     </section>
   );
 }
