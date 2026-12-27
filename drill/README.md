@@ -1,0 +1,26 @@
+# The failure test
+
+Starts 900 copies of [the pause agent](../agent/README.md) on one machine, breaks 800 of them on purpose, and scores what survives. The rules were [written down](RULES.md) before the first run.
+
+```sh
+bash drill/run.sh COMMIT SEED score.jsonl      # about 90 minutes, on Linux
+cargo run --release -- table score.jsonl       # in this folder, adds up a score
+```
+
+`COMMIT` is the version of the agent to test. The same `SEED` breaks the same sites at the same moments. It needs Rust, curl, openssl, faketime and about 2 GB of memory. GitHub runs it too, from the [drill workflow](../.github/workflows/drill.yml).
+
+## How it works
+
+- **The agents are the real program.** Each has its own folder and reads its calls from its own address, with the system's curl and a real certificate check.
+- **The list of calls** is made up, with one pause of an hour, 20 to 25 minutes after the site starts. An openssl server shows it.
+- **A line runs between each agent and that server.** The test can cut it, or change what the list shows.
+- **The job is a stand-in.** It does no work, says four times a second that it is alive, and takes 5 to 20 seconds to save.
+- **The referee** writes down each sign of life when it arrives. The agent's own log is checked against it.
+
+## What it can't show
+
+- All sites share one machine and one disk, and no real work is stopped.
+- The sites never talk to each other. This tests a fleet that fails safely, not a cluster that has to agree.
+- It doesn't test someone who can write to the public list. The list shows that an old call was changed, not who added a new one.
+- It leaves out the agent's [price rule](../agent/README.md#the-price-rule), which reads another page.
+- All jobs come back in the same minute. For large sites that would be a jump in demand of its own.

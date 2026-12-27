@@ -3,6 +3,7 @@
 - The forecast: `bash scripts/check.sh`
 - The public page: `cd site && pnpm install && pnpm check`, rules in `site/STANDARDS.md`
 - The agent and the job it pauses: `bash agent/check.sh` and `bash train/check.sh`, rules in `agent/STANDARDS.md`
+- The failure test: `bash drill/check.sh`. Its rules in `drill/RULES.md` were fixed before the first run, so never change one to make a score better
 - The live price reader: `cd prices && pnpm install && pnpm check`
 - The rate reader: `bash reader/check.sh`, rules in `reader/STANDARDS.md`. All three sealed sets in `questions/` had their one run and are practice now, so never quote a second score from them
 - One test file: `cd forecast && uv run pytest tests/test_policy.py`

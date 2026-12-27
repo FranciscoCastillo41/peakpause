@@ -1,0 +1,45 @@
+name: drill
+on:
+  pull_request:
+    paths: &paths [drill/**, .github/workflows/drill.yml]
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit whose agent is tested
+        required: true
+      seed:
+        description: A number that decides every random moment
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: cargo-deny@0.22.3,cargo-machete@0.10.1
+      - run: bash drill/check.sh
+
+  run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get install -y faketime
+      - run: bash drill/run.sh "$COMMIT" "$SEED" score.jsonl
+        env:
+          COMMIT: ${{ inputs.commit }}
+          SEED: ${{ inputs.seed }}
+      - run: cat score.jsonl

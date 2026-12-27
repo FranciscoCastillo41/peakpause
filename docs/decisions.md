@@ -50,6 +50,9 @@ What we chose and why. A decision that changes is edited here in the same pull r
 - **The price rule only gives advice until the owner allows pauses, and has no default limits.** Only the owner knows what a stop costs, and a program that stops work shouldn't start doing it after an update ([agent](../agent/README.md#the-price-rule)).
 - **The event log is the agent's memory of price pauses.** A second file could disagree with the record that people read ([`events.rs`](../agent/src/events.rs)).
 
+- **Break the real program on a real clock, not a model of it.** A run takes 90 minutes because the shortest pause is an hour. A simulated clock would be faster, but it would leave out curl, signals, files and process ids, which is where a killed agent goes wrong ([the failure test](../drill/README.md)).
+- **The failure test keeps its own time.** An agent that has lost track of its job writes a log that looks fine ([`referee.rs`](../drill/src/referee.rs)).
+
 ## The rate reader
 
 - **The model points at lines, and code copies them.** Asked to repeat a line, a small model changed some of its words. A line number can't be misquoted ([`reader.py`](../reader/src/ratereader/reader.py)).

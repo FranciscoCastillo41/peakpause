@@ -1,0 +1,33 @@
+[package]
+name = "peakpause-drill"
+version = "0.1.0"
+description = "Breaks the pause agent on purpose and scores what survives."
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+repository = "https://github.com/FranciscoCastillo41/peakpause"
+readme = "README.md"
+keywords = ["ercot", "chaos", "testing"]
+categories = ["command-line-utilities"]
+publish = false
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "serde", "static"] }
+nix = { version = "0.31", features = ["signal"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+signal-hook = "0.4"
+
+[lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+missing_errors_doc = "allow"
+# Whole seconds and counts of at most a few thousand.
+cast_precision_loss = "allow"
