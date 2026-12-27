@@ -13,6 +13,17 @@ const disallowed = [
   'box-shadow',
 ];
 
+const allowedValues = {
+  '/color$/': [token(''), ...keywords],
+  '/^(fill|stroke)$/': [token(''), ...keywords],
+  'font-family': [token('font')],
+  'font-size': [token('text-')],
+  'font-weight': [token('weight-')],
+  'line-height': [token('leading-')],
+  'letter-spacing': [token('tracking-')],
+  'border-radius': [token('radius-'), '0', '50%'],
+};
+
 const config: Config = {
   extends: 'stylelint-config-standard',
   rules: {
@@ -30,21 +41,20 @@ const config: Config = {
     ],
     'media-feature-name-value-allowed-list': { width: ['48rem', '64rem'] },
     'property-disallowed-list': disallowed,
-    'declaration-property-value-allowed-list': {
-      '/color$/': [token(''), ...keywords],
-      '/^(fill|stroke)$/': [token(''), ...keywords],
-      'font-family': [token('font')],
-      'font-size': [token('text-')],
-      'font-weight': [token('weight-')],
-      'line-height': [token('leading-')],
-      'letter-spacing': [token('tracking-')],
-      'border-radius': [token('radius-'), '0', '50%'],
-    },
+    'declaration-property-value-allowed-list': allowedValues,
     'selector-max-id': 0,
     'selector-max-specificity': '0,2,1',
     'selector-class-pattern': '^[a-z][a-zA-Z]*$',
   },
   overrides: [
+    {
+      // Charts are positioned and come later in the page, so only z-index keeps the bar above them.
+      files: ['src/page/Bar.module.css'],
+      rules: {
+        'property-disallowed-list': disallowed.filter((property) => property !== 'z-index'),
+        'declaration-property-value-allowed-list': { ...allowedValues, 'z-index': ['1'] },
+      },
+    },
     {
       files: ['src/tokens.css'],
       rules: { 'function-disallowed-list': null, 'unit-disallowed-list': null },

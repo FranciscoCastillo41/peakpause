@@ -9,7 +9,7 @@ A rule here is either enforced by a check or listed under [What a person checks]
 - **React and TypeScript, turned into plain HTML at build time.** The first evening is complete without JavaScript. JavaScript adds the other evenings.
 - **The browser only loads what is ours.** `peakcall backtest` writes one file for the record and one per month of hours, and `src/data/load.ts` is the only place that may fetch. The Now screen also asks [our price reader](../prices/README.md) on Cloudflare for today's prices, with nothing about the visitor in the request. The page's security policy blocks every other host, so an outage elsewhere can't break the page.
 - **No component library, CSS framework, state library or chart library.** These screens don't need them. A new runtime dependency needs its size and reason in the pull request.
-- **One screen on a laptop, one column on a phone.** Styles change at 48rem and 64rem, and everything works from 320 pixels. On a phone the bar, its icons and the page share the same left and right edge, and About closes the page because the bar has no room for it.
+- **One screen on a laptop, one column on a phone.** Styles change at 48rem and 64rem, and everything works from 320 pixels. On a phone the bar, its icons and the page share the same left and right edge, and About closes the page because the bar has no room for it. The bar is the only place that may use `z-index`, because nothing else keeps charts from scrolling over it in both Chrome and Safari's engine.
 
 ## The idea
 
