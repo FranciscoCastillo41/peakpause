@@ -20,6 +20,8 @@ const HISTORY_BYTES: u64 = 1024 * 1024;
 pub enum Cause {
     Call,
     Price,
+    /// An earlier agent was killed and left its job behind.
+    Leftover,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -35,6 +37,10 @@ pub enum Event<'a> {
     /// The call log could not be fetched or trusted. The calls already known stay in force.
     CallsRefused {
         reason: &'a str,
+    },
+    /// This machine's clock differs from the server's. Zero when it is right again.
+    ClockWrong {
+        seconds_behind: f64,
     },
     /// The price could not be fetched or trusted. The last one counts until it is 15 minutes old.
     PriceRefused {
@@ -52,7 +58,8 @@ pub enum Event<'a> {
     },
     ShutdownRequested,
     Stopped {
-        saved: bool,
+        /// Unknown for a job that another agent started.
+        saved: Option<bool>,
         killed: bool,
         seconds_to_stop: f64,
     },

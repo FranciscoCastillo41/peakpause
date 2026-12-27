@@ -7,6 +7,7 @@ use crate::events::{Cause, Event};
 
 const MAX_CRASHES_IN_A_ROW: u32 = 5;
 const FIRST_CRASH_WAIT: SignedDuration = SignedDuration::from_secs(10);
+const LEFTOVER_LOOK: SignedDuration = SignedDuration::from_secs(1);
 /// A job that ran this long before it crashed is not in a crash loop.
 const LONG_RUN: SignedDuration = SignedDuration::from_mins(10);
 
@@ -14,7 +15,12 @@ const LONG_RUN: SignedDuration = SignedDuration::from_mins(10);
 pub enum Exit {
     Finished,
     Saved,
-    Failed { code: Option<i32>, signal: Option<i32> },
+    Failed {
+        code: Option<i32>,
+        signal: Option<i32>,
+    },
+    /// Another agent started it, so nobody saw how it left.
+    Unseen,
 }
 
 /// What the agent sees when it wakes up.
@@ -53,13 +59,19 @@ pub struct Supervisor {
     phase: Phase,
     crashes: u32,
     time_to_save: SignedDuration,
+    /// The job was started by an earlier agent that was killed, and it is still there.
+    leftover: bool,
 }
 
 impl Supervisor {
     #[must_use]
-    pub fn new(now: Timestamp, time_to_save: SignedDuration) -> Self {
-        let phase = Phase::Stopped { since: now, wait: SignedDuration::ZERO };
-        Self { phase, crashes: 0, time_to_save }
+    pub fn new(now: Timestamp, time_to_save: SignedDuration, leftover: bool) -> Self {
+        let phase = if leftover {
+            Phase::Running { since: now }
+        } else {
+            Phase::Stopped { since: now, wait: SignedDuration::ZERO }
+        };
+        Self { phase, crashes: 0, time_to_save, leftover }
     }
 
     #[must_use]
@@ -104,6 +116,8 @@ impl Supervisor {
                 .map_or(SignedDuration::ZERO, |pause| pause.closes.duration_since(seen.now)),
             Phase::Stopped { since, wait } => wait.saturating_sub(seen.now.duration_since(since)),
             Phase::Running { .. } => until_pause,
+            // No signal says that somebody else's child has left.
+            Phase::Stopping { .. } if self.leftover => LEFTOVER_LOOK,
             Phase::Stopping { killed: true, .. } => SignedDuration::MAX,
             Phase::Stopping { since, allowed, .. } => {
                 allowed.saturating_sub(seen.now.duration_since(since))
@@ -119,6 +133,9 @@ impl Supervisor {
     }
 
     fn reason_to_be_off(&self, seen: &Situation) -> Option<Cause> {
+        if self.leftover {
+            return Some(Cause::Leftover);
+        }
         if self.window_is_near(seen) {
             return Some(Cause::Call);
         }
@@ -157,16 +174,20 @@ impl Supervisor {
     }
 
     fn after_exit(&mut self, now: Timestamp, exit: Exit) -> (Action, Event<'static>) {
+        self.leftover = false;
         let phase = std::mem::replace(
             &mut self.phase,
             Phase::Stopped { since: now, wait: SignedDuration::ZERO },
         );
         match (phase, exit) {
             (_, Exit::Finished) => (Action::Quit, Event::Finished),
+            (Phase::Running { .. } | Phase::Stopped { .. }, Exit::Unseen) => {
+                (Action::Wait, Event::Stopped { saved: None, killed: false, seconds_to_stop: 0.0 })
+            }
             (Phase::Stopping { since, killed, .. }, _) => {
                 self.crashes = 0;
                 let seconds_to_stop = now.duration_since(since).as_secs_f64();
-                let saved = exit == Exit::Saved;
+                let saved = (exit != Exit::Unseen).then_some(exit == Exit::Saved);
                 (Action::Wait, Event::Stopped { saved, killed, seconds_to_stop })
             }
             (Phase::Running { since } | Phase::Stopped { since, .. }, _) => {
@@ -191,7 +212,7 @@ impl Supervisor {
         let action = if give_up { Action::GiveUp } else { Action::Wait };
         let (code, signal) = match exit {
             Exit::Failed { code, signal } => (code, signal),
-            Exit::Finished | Exit::Saved => (None, None),
+            Exit::Finished | Exit::Saved | Exit::Unseen => (None, None),
         };
         (action, Event::Crashed { code, signal, in_a_row: self.crashes })
     }
@@ -225,7 +246,7 @@ mod tests {
     }
 
     fn running(second: i64) -> Supervisor {
-        let mut supervisor = Supervisor::new(at(second), TIME_TO_SAVE);
+        let mut supervisor = Supervisor::new(at(second), TIME_TO_SAVE, false);
         assert_eq!(supervisor.step(&seen(second, None, None)).0, Action::Start);
         supervisor
     }
@@ -241,7 +262,7 @@ mod tests {
             asked,
             (Action::AskToStop, Some(Event::PauseRequested { because: Cause::Call }))
         );
-        let stopped = Event::Stopped { saved: true, killed: false, seconds_to_stop: 3.0 };
+        let stopped = Event::Stopped { saved: Some(true), killed: false, seconds_to_stop: 3.0 };
         assert_eq!(
             supervisor.step(&seen(883, pause, Some(Exit::Saved))),
             (Action::Wait, Some(stopped))
@@ -326,8 +347,35 @@ mod tests {
     }
 
     #[test]
+    fn a_leftover_job_is_gone_before_a_new_one_starts() {
+        for (opens, killed_at) in [(5000, 120), (50, 50)] {
+            let pause = Some(window(opens, opens + 100));
+            let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE, true);
+            let asked = supervisor.step(&seen(0, pause, None));
+            let because = Cause::Leftover;
+            assert_eq!(asked, (Action::AskToStop, Some(Event::PauseRequested { because })));
+            assert_eq!(supervisor.quiet_for(&seen(0, pause, None)), LEFTOVER_LOOK);
+            assert_eq!(supervisor.step(&seen(killed_at - 1, pause, None)).0, Action::Wait);
+            assert_eq!(supervisor.step(&seen(killed_at, pause, None)).0, Action::Kill);
+            let gone = supervisor.step(&seen(killed_at + 1, pause, Some(Exit::Unseen)));
+            let seconds_to_stop = f64::from(i32::try_from(killed_at + 1).unwrap());
+            let stopped = Event::Stopped { saved: None, killed: true, seconds_to_stop };
+            assert_eq!(gone, (Action::Wait, Some(stopped)));
+        }
+    }
+
+    #[test]
+    fn a_leftover_job_that_left_by_itself_is_not_a_crash() {
+        let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE, true);
+        let (action, event) = supervisor.step(&seen(0, None, Some(Exit::Unseen)));
+        assert_eq!(action, Action::Wait);
+        assert!(matches!(event, Some(Event::Stopped { saved: None, .. })));
+        assert_eq!(supervisor.step(&seen(0, None, None)).0, Action::Start);
+    }
+
+    #[test]
     fn nothing_starts_before_everything_is_checked() {
-        let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE);
+        let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE, false);
         let unchecked = Situation { all_checked: false, ..seen(60, None, None) };
         assert_eq!(supervisor.step(&unchecked), (Action::Wait, None));
         assert_eq!(supervisor.step(&seen(61, None, None)).0, Action::Start);
@@ -356,7 +404,7 @@ mod tests {
 
     fn simulate(opens: i64, time_to_stop: i64, crash_every: i64) {
         let pause = Some(window(opens, opens + 100));
-        let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE);
+        let mut supervisor = Supervisor::new(at(0), TIME_TO_SAVE, false);
         let (mut started, mut leaves): (Option<i64>, Option<(i64, Exit)>) = (None, None);
         let mut starts_after_window = 0;
         let mut second = 0;

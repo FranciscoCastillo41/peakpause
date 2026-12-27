@@ -8,6 +8,8 @@ A small Rust program that runs a job on your machine and stops it for the hours 
 4. If you allow it, it also stops the job while power costs more than you earn from it. See [the price rule](#the-price-rule).
 5. Every start, stop and crash goes into `events.jsonl`, with the average power on an Apple silicon Mac.
 
+If the agent is killed, start it again with the same command: it stops the job it left behind, and then starts a new one. Let a service manager such as systemd or launchd do that, because nobody pauses the job while the agent is gone. If this machine's clock is wrong, the agent notices when it fetches the log and moves the pause to the right moment.
+
 If there is no call, or the log can't be fetched or trusted, the job keeps running and the log says so.
 
 ## Try it on a Mac
@@ -33,7 +35,7 @@ The job has to do two things:
 - On `SIGTERM`, save and exit with code 75. Any other code except 0 counts as not saved.
 - Continue from its last save when the same command runs again.
 
-Start the job itself rather than through a wrapper that hides its exit code.
+Leave the job's standard input alone: it holds the lock that lets the next agent find it. Start the job itself rather than through a wrapper that hides its exit code.
 
 ## The event log
 
@@ -41,11 +43,12 @@ Start the job itself rather than through a wrapper that hides its exit code.
 |---|---|
 | `call_received` | `number`, `day`, `opens` and `closes`, null when the site keeps running |
 | `calls_refused` | `reason`, once per new reason |
+| `clock_wrong` | `seconds_behind`, when that changed. Zero once the clock is right again. Other times in the log are this machine's |
 | `price_refused` | `reason`, once per new reason |
 | `price_advice` | `off`, true when the price rule wants the job off. `price` in dollars per MWh and `priced_at`, both null when there is no fresh price. Only when the advice changes |
-| `pause_requested` | `because`, `call` or `price` |
+| `pause_requested` | `because`, `call`, `price` or `leftover`, a job from an agent that was killed |
 | `started`, `shutdown_requested`, `finished` | |
-| `stopped` | `saved`, `killed`, `seconds_to_stop` |
+| `stopped` | `saved`, null for a leftover job, `killed`, `seconds_to_stop` |
 | `crashed` | `code`, `signal`, `in_a_row`. It gives up after 5 in a row |
 | `power` | `state`, `seconds`, `system_watts`, `gpu_watts`, at least every 5 minutes |
 

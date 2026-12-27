@@ -4,10 +4,11 @@ use std::fs::{self, File};
 use std::io::{BufReader, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Error, Result, ensure};
 use jiff::{SignedDuration, Timestamp};
 
 use crate::call::{Decision, Site, Window, decide};
+use crate::clock::{Clock, server_time};
 use crate::download::{Download, Trouble};
 use crate::events::Event;
 use crate::ledger::{LedgerReader, MAX_LEDGER_BYTES, Tip};
@@ -24,6 +25,10 @@ pub struct Feed {
     tip: Option<Tip>,
     decisions: [Option<Decision>; 2],
     trouble: Trouble,
+    /// Why the log kept by an earlier run was of no use.
+    damage: Option<Error>,
+    clock: Clock,
+    clock_news: Option<f64>,
 }
 
 impl Feed {
@@ -38,11 +43,13 @@ impl Feed {
             tip: None,
             decisions: [None; 2],
             trouble: Trouble::default(),
+            damage: None,
+            clock: Clock::default(),
+            clock_news: None,
         };
         match File::open(&feed.kept) {
             Ok(file) => {
-                let kept = feed.kept.display().to_string();
-                feed.take_in(file).with_context(|| format!("{kept} is damaged"))?;
+                feed.damage = feed.take_in(file).context("the saved calls are damaged").err();
             }
             Err(error) if error.kind() == ErrorKind::NotFound => {}
             Err(error) => return Err(error.into()),
@@ -52,6 +59,10 @@ impl Feed {
 
     /// Starts or finishes a download when it is time to. Returns what is worth logging.
     pub fn advance(&mut self, now: Timestamp) -> Result<Option<Event<'_>>> {
+        if let Some(damage) = self.damage.take() {
+            let reason = self.trouble.report(&damage);
+            return Ok(reason.map(|reason| Event::CallsRefused { reason }));
+        }
         let known = self.tip;
         let arrived = match self.download.advance(now)? {
             None => return Ok(None),
@@ -62,6 +73,7 @@ impl Feed {
             return Ok(reason.map(|reason| Event::CallsRefused { reason }));
         }
         self.trouble.is_over();
+        self.check_clock(now);
         Ok(self.newest_call().filter(|_| self.tip != known))
     }
 
@@ -76,11 +88,18 @@ impl Feed {
         self.download.has_finished_once()
     }
 
-    /// The pause in force, or the next one.
+    /// Says how far the clock of this machine is behind, when that changed.
+    pub fn clock_news(&mut self) -> Option<Event<'static>> {
+        self.clock_news.take().map(|seconds_behind| Event::ClockWrong { seconds_behind })
+    }
+
+    /// The pause in force, or the next one, in the time of this machine's clock.
     #[must_use]
     pub fn pause(&self, now: Timestamp) -> Option<Window> {
         let windows = self.decisions.iter().flatten().filter_map(|decision| decision.pause);
-        windows.filter(|window| now < window.closes).min_by_key(|window| window.opens)
+        let behind = self.clock.behind(now);
+        let here = windows.filter_map(|window| window.earlier(behind));
+        here.filter(|window| now < window.closes).min_by_key(|window| window.opens)
     }
 
     fn newest_call(&self) -> Option<Event<'static>> {
@@ -94,8 +113,20 @@ impl Feed {
     }
 
     fn take_in_arrived(&mut self, arrived: &Path) -> Result<()> {
-        self.take_in(File::open(arrived)?)?;
+        let file = File::open(arrived)?;
+        // Otherwise a power cut can leave the new name on a file that was never written out.
+        file.sync_all()?;
+        self.take_in(file)?;
         Ok(fs::rename(arrived, &self.kept)?)
+    }
+
+    /// A log that comes from a file has no headers, and then nothing is known.
+    fn check_clock(&mut self, now: Timestamp) {
+        if let Some((headers, fetched)) = self.download.headers(now)
+            && let Some(server) = server_time(headers)
+        {
+            self.clock_news = self.clock.compare(server, fetched);
+        }
     }
 
     /// Changes nothing unless the whole log is good.
@@ -111,5 +142,26 @@ impl Feed {
         self.tip = tip;
         self.decisions = decisions;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_slow_clock_moves_the_pause_to_the_right_moment() {
+        let directory = tempfile::TempDir::new().unwrap();
+        let mut feed = Feed::open("file:///nothing", Site::Cheap, directory.path()).unwrap();
+        let now = Timestamp::now();
+        let after = |minutes| now.checked_add(SignedDuration::from_mins(minutes)).unwrap();
+        let window = Window { opens: after(20), closes: after(80) };
+        feed.decisions[0] =
+            Some(Decision { day: jiff::civil::date(2027, 1, 5), pause: Some(window) });
+        assert_eq!(feed.pause(now), Some(window));
+
+        let fetched = crate::clock::Fetched { asked: now, arrived: now };
+        assert_eq!(feed.clock.compare(after(5), fetched), Some(300.0));
+        assert_eq!(feed.pause(now), Some(Window { opens: after(15), closes: after(75) }));
     }
 }

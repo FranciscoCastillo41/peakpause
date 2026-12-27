@@ -97,6 +97,7 @@ fn main() -> Result<()> {
     let log = EventLog::open(&options.state_dir.join(EVENTS))?;
     let calls = Feed::open(&options.calls, options.site, &options.state_dir)?;
     let prices = options.price.map(|price| price.watch(&options.state_dir)).transpose()?;
+    let job = Job::open(program, arguments, &options.state_dir)?;
     let time_to_save = SignedDuration::from_secs(options.time_to_save.into());
-    Agent::new(Sources { calls, prices }, Job::new(program, arguments), log, time_to_save)?.run()
+    Agent::new(Sources { calls, prices }, job, log, time_to_save)?.run()
 }

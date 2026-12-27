@@ -34,6 +34,9 @@ impl Sources {
         if let Some(event) = self.calls.advance(now)? {
             log.write(now, &event)?;
         }
+        if let Some(event) = self.calls.clock_news() {
+            log.write(now, &event)?;
+        }
         let Some(prices) = &mut self.prices else { return Ok(()) };
         if let Some(event) = prices.advance(now)? {
             log.write(now, &event)?;
@@ -63,10 +66,10 @@ impl Agent {
         Ok(Self {
             bell: Bell::install()?,
             sources,
+            supervisor: Supervisor::new(now, time_to_save, job.is_leftover()),
             job,
             log,
             power: PowerAverage::start(),
-            supervisor: Supervisor::new(now, time_to_save),
             time_to_save,
         })
     }
