@@ -39,6 +39,8 @@ function priceOf(html: string, zone: string): number {
   const [, row = ''] = new RegExp(`>${zone}</td>(.*?)</tr>`, 's').exec(html) ?? [];
   const cells = [...row.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, text = '']) => text.trim());
   const text = cells[2] ?? '';
-  if (cells.length !== 4 || !/^-?\d*\.\d+$/.test(text)) throw new Error(`no price for ${zone}`);
-  return Number(text);
+  // No saved page has a price of $1,000 or more, so whether ERCOT writes a comma isn't known.
+  const isPrice = /^-?(\d*|\d{1,3}(,\d{3})+)\.\d+$/.test(text);
+  if (cells.length !== 4 || !isPrice) throw new Error(`no price for ${zone}`);
+  return Number(text.replaceAll(',', ''));
 }

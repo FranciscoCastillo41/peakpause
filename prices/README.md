@@ -5,6 +5,8 @@ A small program on Cloudflare's free plan that keeps today's five-minute prices,
 - A timer reads [ERCOT's price page](https://www.ercot.com/content/cdr/html/hb_lz.html) twice in every five minutes and stores each price run once, one entry per day.
 - `GET /today` answers with the day so far in Texas: `{"date": "2026-12-25", "runs": [[78616, 9.45, 11.93, 11.3, 11.93]]}`. A run is seconds since midnight, then dollars per MWh in the west, north, south and Houston.
 
+ERCOT [blocks visitors from outside the United States](https://developer.ercot.com/applications/pubapi/known-limits/), and Cloudflare starts timers on idle machines anywhere. So the timer sends the worker a request, which [runs near Dallas](https://developers.cloudflare.com/workers/configuration/placement/). Without this, ERCOT started refusing the reader within ten minutes of its first run.
+
 It takes the price with ERCOT's adder, because that is what a site pays. If the page changes shape, it stores nothing and the failed run shows in Cloudflare's log.
 
 ```sh

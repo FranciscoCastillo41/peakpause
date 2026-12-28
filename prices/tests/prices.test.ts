@@ -7,6 +7,10 @@ import worker from '../src/index.ts';
 const html = readFileSync('tests/prices.html', 'utf8');
 const texasNight = new Date('2026-12-26T03:52:00Z');
 
+const westAt = (text: string) =>
+  parsePrices(html.replace('<td class="tdLeft">9.45</td>', `<td class="tdLeft">${text}</td>`))
+    .row[1];
+
 function storeOf(days: { [date: string]: Day } = {}) {
   const kept = new Map(Object.entries(days).map(([date, day]) => [date, JSON.stringify(day)]));
   const store = {
@@ -19,11 +23,18 @@ function storeOf(days: { [date: string]: Day } = {}) {
   return store as unknown as KVNamespace;
 }
 
+function bindingsOf(store: KVNamespace) {
+  const callItself = (url: string, init: RequestInit): Promise<Response> =>
+    worker.fetch(new Request(url, init), bindings);
+  const bindings = { DAYS: store, SELF: { fetch: callItself } as unknown as Fetcher };
+  return bindings;
+}
+
 // The worker doesn't use the timer's event.
 const noEvent = {} as never;
-const tick = (store: KVNamespace) => worker.scheduled(noEvent, { DAYS: store });
+const tick = (store: KVNamespace) => worker.scheduled(noEvent, bindingsOf(store));
 const ask = (store: KVNamespace, path = '/today', method = 'GET') =>
-  worker.fetch(new Request(`https://prices.test${path}`, { method }) as never, { DAYS: store });
+  worker.fetch(new Request(`https://prices.test${path}`, { method }), bindingsOf(store));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -38,10 +49,15 @@ test('reads the time and the four zones off ERCOT’s page', () => {
 });
 
 test('takes the price with the adder, and prices below zero', () => {
-  const scarce = html.replace('<td class="tdLeft">9.45</td>', '<td class="tdLeft">5001.20</td>');
-  expect(parsePrices(scarce).row[1]).toBe(5001.2);
-  const windy = html.replace('<td class="tdLeft">9.45</td>', '<td class="tdLeft">-.73</td>');
-  expect(parsePrices(windy).row[1]).toBe(-0.73);
+  expect(westAt('5001.20')).toBe(5001.2);
+  expect(westAt('-.73')).toBe(-0.73);
+});
+
+test('takes a comma between thousands and nowhere else', () => {
+  expect(westAt('1,234.56')).toBe(1234.56);
+  expect(westAt('-1,234.56')).toBe(-1234.56);
+  for (const text of ['12,34.56', '1234,567.00', ',123.00', '1,234,5.00', '9,45'])
+    expect(() => westAt(text)).toThrow('no price for LZ_WEST');
 });
 
 test.each([
@@ -78,6 +94,13 @@ test('the timer stores what the page shows, and nothing when ERCOT is down', asy
   vi.stubGlobal('fetch', async () => new Response(html));
   await tick(store);
   expect(await store.get('2026-12-25')).toContain('9.45');
+});
+
+test('only the timer can make it read ERCOT', async () => {
+  const readErcot = vi.fn();
+  vi.stubGlobal('fetch', readErcot);
+  expect((await ask(storeOf(), '/read', 'POST')).status).toBe(404);
+  expect(readErcot).not.toHaveBeenCalled();
 });
 
 test('answers with today in Texas, not today in London', async () => {
