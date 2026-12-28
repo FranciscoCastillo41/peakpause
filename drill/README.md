@@ -20,7 +20,7 @@ Sites that passed, out of 100 for each row. Both runs were on GitHub on December
 
 - **Agent killed.** The 34 failures are the sites where the job was running at that moment. The old job ran through the whole pause beside its replacement, while the log said "stopped". The 66 where the job was saving or already off were fine.
 - **Power lost.** The agent refused to start with a damaged list, so the job never came back.
-- **Clock slow.** The job stopped about 3 minutes into the pause and came back 5 minutes late.
+- **Clock slow.** The job stopped about 3 minutes into the pause. It wasn't back when the test stopped watching, 3 minutes after the end.
 - **Connection lost before the call** passes because the agent keeps running and says why, which is the rule. All 100 sites still missed the pause.
 
 The trials for the plan had already shown the first two faults, and the code the third, so the fixes were written before the first score was in. 100 out of 100 still allows a real failure rate of up to 3%. The result of every site is in [`reports/failure-test/`](../reports/failure-test/), and the table comes from `cargo run --release -- table`.
