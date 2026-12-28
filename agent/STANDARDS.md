@@ -21,6 +21,9 @@ The agent runs unattended on someone's machine and stops their work, so it has t
 | The price rule works on real prices: on December 22, 2026 it switches off once in the South zone, for 35 minutes | `price.rs` |
 | A replayed decision never sees the price it is about to pay | `replay.rs` |
 | On the CPU, a paused job ends with the same weights and losses as one that never stopped. On a Mac's GPU even two runs that never stop differ slightly | `test_resume.py`, on the CPU |
+| An agent that is started again after it was killed stops the job it left behind before it starts a new one, and before the window opens. Until it is started again, nobody pauses that job | `supervisor.rs`, and `pausing.rs` with real processes |
+| Damaged saved calls are fetched again. Until then nothing starts | `pausing.rs` |
+| On a clock that is wrong by more than 5 seconds, the pause is still at the right moment, once the calls were fetched over HTTPS | `clock.rs`, `feed.rs` and [the failure test](../drill/README.md) |
 | If the agent dies, the job saves and leaves, because nobody would pause it any more | `test_cli.py` |
 
 ## Budgets

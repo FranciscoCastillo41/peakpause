@@ -36,7 +36,9 @@ What we chose and why. A decision that changes is edited here in the same pull r
 
 - **Fixed rules, no AI.** It stops someone's work without asking, so it has to be predictable ([agent](../agent/README.md)).
 - **No call means keep running, and a job that won't stop is killed when the window opens.** The first avoids stopping work on a guess. The second is there because one job still running in the window can lose the month's saving ([agent standards](../agent/STANDARDS.md#promises)).
-
+- **The job holds a lock, so a restarted agent can find it.** A saved process number alone could belong to another program by now. The lock is on the job's empty input, so it disappears exactly when the job does and no job has to know about it ([`job.rs`](../agent/src/job.rs)).
+- **Stop a job left behind instead of taking it over.** Only a parent sees how a process ends, and the job continues from its save anyway ([`supervisor.rs`](../agent/src/supervisor.rs)).
+- **Take the time from the server that has the calls.** Whoever publishes the calls already decides when a job is off, so this trusts nobody new and needs no time service ([`clock.rs`](../agent/src/clock.rs)).
 - **Off when either the call or the price says so, not one formula for both.** A formula that added the two did slightly worse on past prices, and two plain rules can each be explained and scored alone ([`replay.rs`](../agent/src/replay.rs)).
 - **React to the last price, don't forecast the next one.** ERCOT publishes a price seconds after each five-minute run, and its own look-ahead did worse than the last price beyond half an hour. Waiting one quarter hour already keeps most of what perfect timing would save ([`prices.jsonl`](../reports/prices.jsonl)).
 - **Stop once running has lost what a stop costs.** Stopping at every high price ate most of the saving for a site that is slow to restart. This is the usual answer to renting or buying when nobody knows for how long, and it has no setting to tune ([`price.rs`](../agent/src/price.rs)).

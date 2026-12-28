@@ -40,7 +40,7 @@ fn deciding_and_logging_allocate_nothing() {
         all_checked: true,
         shutdown: false,
     };
-    let mut supervisor = Supervisor::new(now, SignedDuration::from_secs(1));
+    let mut supervisor = Supervisor::new(now, SignedDuration::from_secs(1), false);
     let power =
         Event::Power { state: "running", seconds: 300.0, system_watts: 41.25, gpu_watts: 30.0 };
     let used = measure(|| {

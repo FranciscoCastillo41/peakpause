@@ -153,6 +153,94 @@ fn a_changed_log_is_refused_and_the_job_keeps_running() {
     assert_eq!(names, ["calls_refused", "started", "shutdown_requested", "stopped"]);
 }
 
+/// Says every 20 milliseconds which process it is.
+fn telling_job(folder: &TempDir) -> String {
+    let heard = folder.path().join("heard").display().to_string();
+    format!("trap 'exit 75' TERM; while :; do echo $$ >> {heard}; sleep 0.02; done")
+}
+
+fn jobs_heard_since(folder: &TempDir, start: usize) -> (Vec<String>, usize) {
+    let heard = fs::read_to_string(folder.path().join("heard")).unwrap_or_default();
+    let mut jobs: Vec<_> = heard.lines().skip(start).map(str::to_owned).collect();
+    let length = start + jobs.len();
+    jobs.sort();
+    jobs.dedup();
+    (jobs, length)
+}
+
+fn kill_hard(run: &mut Running) {
+    kill(Pid::from_raw(run.agent.id().cast_signed()), Signal::SIGKILL).unwrap();
+    run.agent.wait().unwrap();
+}
+
+#[test]
+fn an_agent_that_was_killed_leaves_no_second_job() {
+    let folder = TempDir::new().unwrap();
+    let job = telling_job(&folder);
+    let mut run = Running::start(folder, 2, &job);
+    run.wait_for("started");
+    sleep(Duration::from_millis(200));
+    kill_hard(&mut run);
+
+    run.agent = command(&run.folder, 2, &job).spawn().unwrap();
+    assert_eq!(run.wait_for("pause_requested")["because"], "leftover");
+    assert_eq!(run.wait_for("stopped")["saved"], Value::Null);
+    let restarted = Instant::now();
+    while run.names().iter().filter(|name| *name == "started").count() < 2 {
+        assert!(restarted.elapsed().as_secs() < 5, "{:?}", run.names());
+        sleep(Duration::from_millis(20));
+    }
+    sleep(Duration::from_millis(100));
+    let (_, so_far) = jobs_heard_since(&run.folder, 0);
+    sleep(Duration::from_millis(300));
+    let (jobs, _) = jobs_heard_since(&run.folder, so_far);
+    assert_eq!(jobs.len(), 1, "{jobs:?}");
+}
+
+#[test]
+fn a_job_left_behind_is_gone_when_the_window_opens() {
+    let folder = folder_with_window(4);
+    let job = telling_job(&folder);
+    let mut run = Running::start(folder, 1, &job);
+    let opens = time(&run.wait_for("call_received"), "opens");
+    run.wait_for("started");
+    kill_hard(&mut run);
+    run.agent = command(&run.folder, 1, &job).spawn().unwrap();
+    let left = opens.duration_since(jiff::Timestamp::now()).as_millis() + 100;
+    sleep(Duration::from_millis(left.try_into().unwrap()));
+    let (_, so_far) = jobs_heard_since(&run.folder, 0);
+    sleep(Duration::from_millis(500));
+    assert_eq!(jobs_heard_since(&run.folder, so_far).0, Vec::<String>::new());
+}
+
+#[test]
+fn a_job_that_leaves_something_in_the_background_can_start_again() {
+    let mut run = Running::start(TempDir::new().unwrap(), 1, "sleep 12 <&0 & exit 3");
+    run.wait_for("crashed");
+    let deadline = Instant::now() + Duration::from_secs(14);
+    while run.names().iter().filter(|name| *name == "started").count() < 2 {
+        assert!(run.agent.try_wait().unwrap().is_none() && Instant::now() < deadline);
+        sleep(Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn damaged_saved_calls_are_fetched_again() {
+    let mut run = Running::start(folder_with_window(-60), 1, SAVES);
+    run.wait_for("call_received");
+    run.stop();
+    let saved = run.state_dir().join("calls.jsonl");
+    let whole = fs::read(&saved).unwrap();
+    fs::write(&saved, &whole[..whole.len() / 2]).unwrap();
+
+    run.agent = command(&run.folder, 1, SAVES).spawn().unwrap();
+    let refused = run.wait_for("calls_refused")["reason"].to_string();
+    assert!(refused.contains("the saved calls are damaged"), "{refused}");
+    sleep(Duration::from_millis(500));
+    assert!(!run.stop().contains(&"started".to_owned()));
+    assert_eq!(fs::read(&saved).unwrap(), whole);
+}
+
 #[test]
 fn a_finished_job_ends_the_agent() {
     let mut run = Running::start(TempDir::new().unwrap(), 1, "exit 0");

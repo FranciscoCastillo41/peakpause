@@ -25,6 +25,16 @@ pub struct Window {
     pub closes: Timestamp,
 }
 
+impl Window {
+    #[must_use]
+    pub fn earlier(self, by: SignedDuration) -> Option<Self> {
+        Some(Self {
+            opens: self.opens.checked_sub(by).ok()?,
+            closes: self.closes.checked_sub(by).ok()?,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decision {
     pub day: Date,

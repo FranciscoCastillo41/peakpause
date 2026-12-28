@@ -74,7 +74,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `prices/` | [The live prices](prices/README.md) for the page's Now screen, on Cloudflare (TypeScript) |
 | `infra/` | The evening job on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
-| `reports/` | The backtest, as written by `peakcall backtest`, and [the price rule's](agent/README.md#the-price-rule) |
+| `reports/` | The backtest, as written by `peakcall backtest`, [the price rule's](agent/README.md#the-price-rule), and [the failure test's](drill/README.md#the-scores) |
 | `docs/` | [Why it is built this way](docs/decisions.md) and [what is still missing](docs/known-gaps.md) |
 
 ## Data
