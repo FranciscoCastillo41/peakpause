@@ -13,7 +13,15 @@ A rule here is either enforced by a check or listed under [What a person checks]
 
 ## The idea
 
-The page answers one question: switch off tomorrow, or keep running? Every day of the month is a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own demand scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go. Track record is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber. Now follows ERCOT's five-minute price for a site that pays it: whether running is worth it at this minute, what a stop costs, and how long past jumps lasted. It can go back over today and four recorded days, labelled Replay. Its site is simulated, and it says so. Your bill shows a year of the grid charge twice, on today's four summer peaks and on the twelve that Texas is moving to, with and without pausing on our calls. Rates, opened from Your bill, shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses. Design from that question. Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
+The page answers one question: switch off tomorrow, or keep running? Design from that question.
+
+- **Tomorrow** draws every day of the month as a line over 24 hours on one true demand scale, so the picture shows the hours to switch off and whether tomorrow could pass the month's high, which is what the bill depends on. Under it, a chart of the month on its own scale shows how the high climbed and which later days could still pass it, and says in words how far tomorrow could go.
+- **Now** follows ERCOT's five-minute price for a site that pays it: whether running is worth it at this minute, what a stop costs, and how long past jumps lasted. It can go back over today and four recorded days, labelled Replay. Its site is simulated, and it says so.
+- **Your bill** shows a year of the grid charge twice, on today's four summer peaks and on the twelve that Texas is moving to, with and without pausing on our calls.
+- **Rates**, opened from Your bill, shows every question of the rate reader's three sealed tests, with its answer beside the lines it came from, and marks the misses.
+- **Track record** is a field with a square for every day, amber where the call was to switch off. Under it, each live month puts that square at the day's demand, so you see at a glance whether the highest day was amber.
+
+Two earlier versions failed: a landing page with a big headline, a boxed form and rows of numbers, and a copy of another product's console.
 
 ## Look
 
@@ -126,5 +134,3 @@ The build reads `ledger/calls.jsonl` and keeps the last 62 calls for the page. W
 | Without JavaScript the page stays a replayed evening, because plain HTML can't know that a call has expired | A person                       |
 
 A call can't be right or wrong the next day, because a monthly peak is only known once the month is over. What is certain earlier is that a day another day has beaten isn't the peak. So a beaten day gets its final word at once, and the highest day so far stays open.
-
-Still to come: the opponent's result next to each finished live month. `peakcall score` gives it until then.

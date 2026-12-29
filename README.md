@@ -13,7 +13,7 @@ Texas is moving to sharing out the cost of its power lines by who is using elect
 
 **[Open the page](https://franciscocastillo41.github.io/peakpause/)** to replay all 45 months, evening by evening, for your own site size and downtime cost. Its Now screen follows ERCOT's five-minute price and asks the other question: is it worth running right now? Your bill shows what the grid charge costs a site on today's four summer peaks and on the twelve that Texas is moving to.
 
-**Status:** live since December 23, 2026. Each evening [a job on Azure](infra/README.md), or [its replacement on GitHub](.github/workflows/evening.yml), logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
+**Status:** live since December 23, 2026. Each evening [a job](infra/README.md) logs a call for the next day in [`ledger/calls.jsonl`](ledger/calls.jsonl). No month of live calls has been scored yet, so every result below is a backtest.
 
 ## How it does on past data
 
@@ -72,7 +72,7 @@ cd ../site && pnpm install && pnpm dev   # the page
 | `train/` | The training job it pauses (Python, PyTorch) |
 | `reader/` | [A reader](reader/README.md) that finds rates and rules in a power company's documents and shows the line. Not connected to the call (Python) |
 | `prices/` | [The live prices](prices/README.md) for the page's Now screen, on Cloudflare (TypeScript) |
-| `infra/` | The evening job on Azure (Bicep) |
+| `infra/` | [How the evening job runs](infra/README.md) on GitHub, and its backup on Azure (Bicep) |
 | `ledger/` | Every live call, as logged the evening before |
 | `reports/` | The backtest, as written by `peakcall backtest`, [the price rule's](agent/README.md#the-price-rule), and [the failure test's](drill/README.md#the-scores) |
 | `docs/` | [Why it is built this way](docs/decisions.md) and [what is still missing](docs/known-gaps.md) |

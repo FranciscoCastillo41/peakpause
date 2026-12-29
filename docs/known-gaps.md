@@ -4,7 +4,7 @@ Things we know are missing and intend to fix. Every row ends one of two ways: it
 
 | Gap | Why it matters | Done when |
 |---|---|---|
-| The evening job's new home on GitHub is unproven, and its free hosting on Azure ends in January 2027 | GitHub's timer is often hours late, and a missed evening can't be filled in later | GitHub has published on real evenings with Azure only standing by, and Azure is switched off |
+| GitHub has only published the evening's call since December 27, 2026, and the free hosting of the backup on Azure ends in January 2027 | GitHub's timer is often hours late, and a missed evening can't be filled in later | GitHub has published every evening for some weeks with Azure only standing by, and Azure is switched off |
 | The Azure job's GitHub token expires in March 2027 | It costs an evening of the record if Azure is still in use by then | Azure is switched off and the token is deleted |
 | Once Azure is off, the job and its watcher both depend on GitHub's timer | If the timer stops, nobody is told that a call is missing | Something outside GitHub notices a missing call |
 | The page says how each live call and month went, but not how the opponent did. `peakcall score` does it by hand | The live record is the only fair test, and visitors can't see whether we beat the simple rule | The page shows each finished live month next to the opponent's |
