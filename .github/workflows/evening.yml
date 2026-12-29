@@ -17,7 +17,7 @@ jobs:
     # A run from another branch would publish with code that was never merged.
     if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 310 # the longest wait, plus time to make the call
+    timeout-minutes: 350 # the longest wait, plus time to make the call
     permissions:
       contents: write
     outputs:
@@ -40,8 +40,13 @@ jobs:
         with:
           path: data
           key: evening-data-
-      - run: uv run --locked --no-dev peakcall evening
-        timeout-minutes: 30 # a failed step still saves its downloads below, a cancelled job doesn't
+      # The weather service can be out for longer than the job's own retries, and the next run may come too late.
+      - run: |
+          until uv run --locked --no-dev peakcall evening; do
+            git checkout -- ../ledger/calls.jsonl # drops a call that was made but not published
+            sleep 300
+          done
+        timeout-minutes: 75 # a failed step still saves its downloads below, a cancelled job doesn't
         working-directory: forecast
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -54,8 +59,8 @@ jobs:
       - id: log
         run: git diff --quiet -- ledger/calls.jsonl || echo "changed=true" >> "$GITHUB_OUTPUT"
 
-  # GitHub starts no workflow for a commit made with a workflow's own token, so the page has to be asked for.
-  page:
+  # GitHub starts no workflow for a commit made with a workflow's own token, so these have to be asked for.
+  follow-up:
     needs: call
     if: ${{ needs.call.outputs.log-changed }}
     runs-on: ubuntu-latest
@@ -63,7 +68,9 @@ jobs:
     permissions:
       actions: write
     steps:
-      - run: gh workflow run pages.yml --ref main
+      - run: |
+          gh workflow run pages.yml --ref main
+          gh workflow run next-evening.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
